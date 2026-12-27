@@ -246,6 +246,16 @@ test.describe('Max Players & Layout', () => {
     await page.waitForTimeout(500);
     await expect(page).toHaveScreenshot('bid-popup-6-players.png');
   });
+
+  test('bid popup with 6 players on a sideways phone', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'visual-mobile', 'phones only');
+    await page.setViewportSize({ width: 832, height: 340 });
+    await setupGame(page, ['Alice', 'Bob', 'Charlie', 'Diana', 'Eve', 'Frank']);
+    await page.getByRole('button', { name: 'Start First Play' }).click();
+    await expect(page.getByText('Place Bids')).toBeVisible();
+    await page.waitForTimeout(500);
+    await expect(page).toHaveScreenshot('bid-popup-6-players-sideways.png');
+  });
 });
 
 test.describe('Winner Screen', () => {

@@ -25,7 +25,7 @@ export default function Stepper({ label, playerName, onAdjust, className = 'w-12
         tabIndex={-1}
         aria-label={`${label === 'bid' ? 'Bid' : 'Result'} for ${playerName}`}
         {...input}
-        className={`cursor-default border-y border-gray-300 px-1 py-1 text-center text-sm font-bold text-gray-900 focus:outline-none pointer-coarse:text-base ${className}`}
+        className={`bg-surface cursor-default border-y border-gray-300 px-1 py-1 text-center text-sm font-bold text-gray-900 focus:outline-none pointer-coarse:text-base ${className}`}
       />
       <button
         type="button"

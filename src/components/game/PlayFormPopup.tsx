@@ -200,13 +200,16 @@ export default function PlayFormPopup(props: PlayFormPopupProps) {
                     </Tooltip>
                   )}
                 </div>
-                <div className="short:@xl:grid-cols-2 short:@xl:gap-x-6 short:gap-1 grid grid-cols-1 gap-2">
+                <div className="short:@xl:grid-cols-2 short:@xl:gap-x-4 short:gap-1 grid grid-cols-1 gap-2">
                   {ordered.map((p) => {
                     const pd = mode !== 'bid' ? props.round.playerData.find((d) => d.playerId === p.id) : undefined;
                     const isDealer = mode === 'bid' ? p.id === dealerId : pd?.isDealer;
 
                     return (
-                      <div key={p.id} className="flex items-center gap-2">
+                      <div
+                        key={p.id}
+                        className="short:@xl:rounded-lg short:@xl:bg-gray-100 short:@xl:pl-1.5 flex items-center gap-2"
+                      >
                         <span className="flex min-w-0 flex-1 items-center gap-1.5 text-sm text-gray-700">
                           <PlayerAvatar avatar={p.avatar} name={p.name} size="xs" />
                           <span className="truncate">{p.name}</span>
