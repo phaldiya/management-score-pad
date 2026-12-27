@@ -1,3 +1,9 @@
+# [1.19.0](https://github.com/phaldiya/management-score-pad/compare/v1.18.0...v1.19.0) (2026-12-27)
+
+### Features
+
+* **game:** edit finished plays and allow up to 9 players ([49e91db](https://github.com/phaldiya/management-score-pad/commit/49e91db39ad6980ee838391a9b39ff461f058889))
+
 # [1.18.0](https://github.com/phaldiya/management-score-pad/compare/v1.17.1...v1.18.0) (2026-12-27)
 
 
