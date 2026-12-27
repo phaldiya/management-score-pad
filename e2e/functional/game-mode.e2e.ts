@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-import { setStepperValue } from '../helpers.ts';
+import { openFromMenu, setStepperValue } from '../helpers.ts';
 
 const PLAYERS = ['Alice', 'Bob', 'Charlie'];
 // 3 players → 17 cards. Bids must NOT total 17 (dealer rule); results MUST total 17.
@@ -156,9 +156,9 @@ test.describe('Game Mode', () => {
   test('mode toggle is not available after the first play starts', async ({ page }) => {
     await startGame(page);
     await playRound(page, BIDS, RESULTS);
-    await expect(page.getByRole('button', { name: 'Classic' })).toHaveCount(0);
-    await expect(page.getByRole('button', { name: 'Advance' })).toHaveCount(0);
-    await expect(page.getByRole('button', { name: 'Pro' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Classic', exact: true })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Advance', exact: true })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Pro', exact: true })).toHaveCount(0);
   });
 
   test('classic mode scores bid × 10', async ({ page }) => {
@@ -213,7 +213,7 @@ test.describe('Game Mode', () => {
     await expect(page).toHaveURL(/#\/game/);
     await expect(page.getByText('No plays yet')).toBeVisible();
     await expect(page.getByTestId('advance-mode-badge')).toHaveCount(0);
-    await expect(page.getByRole('button', { name: 'Classic' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('button', { name: 'Classic', exact: true })).toHaveAttribute('aria-pressed', 'true');
   });
 
   test('importing a game via QR code overrides the selected game mode', async ({ page }) => {
@@ -231,14 +231,14 @@ test.describe('Game Mode', () => {
     expect(await readActiveGameMode(page)).toBe('classic');
   });
 
-  test('hidden: 5 taps on the logo open the mode switch dialog mid-game', async ({ page }) => {
+  test('the mode button in the header switches the mode mid-game', async ({ page }) => {
+    const modeButton = page.getByRole('button', { name: /^Game mode:/ });
+    await expect(modeButton).toBeHidden();
     await startGame(page);
     await playRound(page, BIDS, RESULTS);
 
-    const logo = page.getByRole('button', { name: 'Management Score Pad logo' });
-    for (let i = 0; i < 5; i++) {
-      await logo.click();
-    }
+    await expect(modeButton).toHaveAccessibleName('Game mode: Classic');
+    await modeButton.click();
     await expect(page.getByRole('heading', { name: 'Switch Game Mode' })).toBeVisible();
 
     // Switch Classic → Pro and confirm; completed round is re-scored (50/50/0 → 15/15/−5).
@@ -251,22 +251,27 @@ test.describe('Game Mode', () => {
     await expect(cells.nth(2)).toContainText('15');
     await expect(cells.nth(3)).toContainText('-5');
     await expect(page.getByTestId('pro-mode-badge').first()).toBeVisible();
+    await expect(modeButton).toHaveAccessibleName('Game mode: Pro');
     expect(await readActiveGameMode(page)).toBe('pro');
   });
 
-  test('hidden: logo taps do nothing on the setup page', async ({ page }) => {
-    const logo = page.getByRole('button', { name: 'Management Score Pad logo' });
-    for (let i = 0; i < 5; i++) {
-      await logo.click();
-    }
-    await expect(page.getByRole('heading', { name: 'Switch Game Mode' })).toHaveCount(0);
+  test('has no hidden ways to switch the mode', async ({ page }) => {
+    await startGame(page);
+    const switchPopup = page.getByRole('heading', { name: 'Switch Game Mode' });
+    await page.locator('header img').click({ clickCount: 6 });
+    await expect(switchPopup).toBeHidden();
+
+    await openFromMenu(page, 'Game Rules');
+    await page.getByRole('tab', { name: 'Scoring' }).click();
+    await page.getByRole('columnheader', { name: 'Pro' }).click({ clickCount: 4 });
+    await expect(switchPopup).toBeHidden();
   });
 
-  test('hidden: Shift+M opens the mode switch dialog and Escape closes it', async ({ page }) => {
+  test('Shift+M opens the mode switch dialog and Escape closes it', async ({ page }) => {
     await startGame(page);
 
     // Opening over another popup replaces it — popups never stack.
-    await page.getByRole('button', { name: 'Game rules' }).click();
+    await openFromMenu(page, 'Game Rules');
     await expect(page.getByRole('heading', { name: 'Game Rules' })).toBeVisible();
     await page.keyboard.press('Shift+M');
     await expect(page.getByRole('heading', { name: 'Switch Game Mode' })).toBeVisible();
@@ -280,30 +285,12 @@ test.describe('Game Mode', () => {
     expect(await readActiveGameMode(page)).toBe('classic');
   });
 
-  test('hidden: triple-tapping a mode header in Game Rules pre-selects that mode', async ({ page }) => {
-    await startGame(page);
-    await playRound(page, BIDS, RESULTS);
-
-    await page.getByRole('button', { name: 'Game rules' }).click();
-    await page.getByRole('tab', { name: 'Scoring' }).click();
-    await page.getByRole('button', { name: 'Pro' }).click({ clickCount: 3 });
-
-    // Rules popup closes, switch dialog opens with Pro pre-selected — confirm directly.
-    await expect(page.getByRole('heading', { name: 'Switch Game Mode' })).toBeVisible();
-    await page.getByRole('button', { name: 'Switch Mode' }).click();
-
-    const cells = page.locator('tbody tr').first().locator('td');
-    await expect(cells.nth(1)).toContainText('15');
-    await expect(cells.nth(3)).toContainText('-5');
-    expect(await readActiveGameMode(page)).toBe('pro');
-  });
-
   test('a new game defaults to the last game mode', async ({ page }) => {
     await page.getByRole('button', { name: 'Advance' }).first().click();
     await startGame(page);
 
     // Abandon and start over — setup page should come back in Advance mode.
-    await page.getByRole('button', { name: 'New game' }).click();
+    await openFromMenu(page, 'New Game');
     await expect(page.getByRole('button', { name: 'Advance' }).first()).toHaveAttribute('aria-pressed', 'true');
     await expect(page.getByTestId('advance-mode-badge').first()).toBeVisible();
 

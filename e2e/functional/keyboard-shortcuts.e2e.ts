@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-import { setStepperValue } from '../helpers.ts';
+import { openFromMenu, setStepperValue } from '../helpers.ts';
 
 /** Set up a 3-player game and navigate to the game page. */
 async function setupGame(page: Page, players = ['Alice', 'Bob', 'Charlie']) {
@@ -200,7 +200,7 @@ test.describe('Keyboard Shortcuts', () => {
     test('closes new game confirmation popup', async ({ page }) => {
       await setupGame(page);
       await placeBids(page, [5, 5, 5]);
-      await page.getByRole('button', { name: 'New game' }).click();
+      await openFromMenu(page, 'New Game');
       await expect(page.getByText('Abandon Game?')).toBeVisible();
 
       await page.keyboard.press('Escape');
@@ -259,6 +259,37 @@ test.describe('Keyboard Shortcuts', () => {
       // No rounds in progress, so should reset directly to setup
       await expect(page).toHaveURL(/#?\/?$/);
       await expect(page.getByPlaceholder('Player 1')).toBeVisible();
+    });
+  });
+
+  test.describe('Menu', () => {
+    test('opens with Enter, moves with Tab, and Escape returns to the button', async ({ page }) => {
+      await setupGame(page);
+      const menuButton = page.getByRole('button', { name: 'Menu', exact: true });
+      await menuButton.focus();
+      await page.keyboard.press('Enter');
+      await expect(menuButton).toHaveAttribute('aria-expanded', 'true');
+
+      await page.keyboard.press('Tab');
+      await expect(page.getByRole('button', { name: 'Transfer Game' })).toBeFocused();
+
+      await page.keyboard.press('Escape');
+      await expect(menuButton).toHaveAttribute('aria-expanded', 'false');
+      await expect(menuButton).toBeFocused();
+    });
+
+    test('closes when focus moves on or a shortcut opens something else', async ({ page }) => {
+      await setupGame(page);
+      const menuButton = page.getByRole('button', { name: 'Menu', exact: true });
+      await menuButton.focus();
+      await page.keyboard.press('Enter');
+      for (let i = 0; i < 6; i++) await page.keyboard.press('Tab');
+      await expect(menuButton).toHaveAttribute('aria-expanded', 'false');
+
+      await menuButton.click();
+      await page.keyboard.press('n');
+      await expect(page.getByText('Place Bids')).toBeVisible();
+      await expect(menuButton).toHaveAttribute('aria-expanded', 'false');
     });
   });
 

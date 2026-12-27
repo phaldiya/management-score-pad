@@ -25,6 +25,7 @@ Score tracking app for the **Management** (a.k.a. **Judgement** or **Kachuful**)
 - Bid entry with validation (total bids cannot equal card count)
 - Result entry with validation (total results must equal card count)
 - Automatic score calculation and cumulative standings
+- Classic, Advance and Pro scoring modes, switchable at any time from the header
 - Correct the bids or results of any finished round, with every total updated
 - Crown indicator for the current leader
 - Dealer rotation tracking

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-import { setStepperValue } from '../helpers.ts';
+import { openFromMenu, setStepperValue } from '../helpers.ts';
 
 /** Set up a 3-player game, navigate to game page, and play one round. */
 async function setupGameWithOneRound(page: Page) {
@@ -35,7 +35,7 @@ test.describe('Game Management', () => {
   test('new game shows confirmation popup when game in progress', async ({ page }) => {
     await setupGameWithOneRound(page);
 
-    await page.getByRole('button', { name: 'New game' }).click();
+    await openFromMenu(page, 'New Game');
     await expect(page.getByText('Abandon Game?')).toBeVisible();
     await expect(page.getByText('You have a game in progress')).toBeVisible();
   });
@@ -43,7 +43,7 @@ test.describe('Game Management', () => {
   test('cancel keeps game intact', async ({ page }) => {
     await setupGameWithOneRound(page);
 
-    await page.getByRole('button', { name: 'New game' }).click();
+    await openFromMenu(page, 'New Game');
     await expect(page.getByText('Abandon Game?')).toBeVisible();
 
     await page.getByRole('button', { name: 'Cancel' }).click();
@@ -57,29 +57,12 @@ test.describe('Game Management', () => {
   test('confirm resets to setup page', async ({ page }) => {
     await setupGameWithOneRound(page);
 
-    await page.getByRole('button', { name: 'New game' }).click();
+    await openFromMenu(page, 'New Game');
     await page.getByRole('button', { name: 'Yes, New Game' }).click();
 
     // Should navigate back to setup
     await expect(page).toHaveURL(/#?\/?$/);
     await expect(page.getByPlaceholder('Player 1')).toBeVisible();
-  });
-
-  test('new game button is accessible at all viewports', async ({ page }) => {
-    await setupGameWithOneRound(page);
-
-    const btn = page.getByRole('button', { name: 'New game' });
-    await expect(btn).toBeVisible();
-    await expect(btn).toHaveAccessibleName('New game');
-
-    // Desktop: shows "New Game" text
-    await expect(btn.locator('span.hidden.sm\\:inline')).toHaveText('New Game');
-
-    // Mobile: shows "+" icon-sized button
-    await page.setViewportSize({ width: 375, height: 812 });
-    await expect(btn).toBeVisible();
-    await expect(btn).toHaveAccessibleName('New game');
-    await expect(btn.locator('span.sm\\:hidden')).toHaveText('+');
   });
 
   test('page reload shows restore popup', async ({ page }) => {

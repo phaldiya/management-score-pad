@@ -1,14 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { getMaxCardsPerPlayer, getTotalGames, isSuitRed, MAX_PLAYERS, MIN_PLAYERS } from '../../lib/gameLogic.ts';
 import { generateQrDataUrl } from '../../lib/transfer.ts';
-import type { GameMode } from '../../types/index.ts';
 import { AppIcon, SuitIcon } from './Icons.tsx';
 import { Popup, PopupHeader } from './Popup.tsx';
 
 interface GameRulesPopupProps {
   onClose: () => void;
-  onSecretModeSwitch?: (mode: GameMode) => void;
 }
 
 const SUITS = ['spades', 'hearts', 'clubs', 'diamonds'] as const;
@@ -173,21 +171,7 @@ function GameplayTab() {
   );
 }
 
-function ScoringTab({ onSecretModeSwitch }: { onSecretModeSwitch?: (mode: GameMode) => void }) {
-  const headerTaps = useRef<Partial<Record<GameMode, number[]>>>({});
-
-  // Hidden feature: 3 quick taps on a mode's column header switch the game to that mode.
-  const handleModeHeaderTap = (mode: GameMode) => {
-    if (!onSecretModeSwitch) return;
-    const now = Date.now();
-    const taps = [...(headerTaps.current[mode] ?? []).filter((t) => now - t < 1500), now];
-    headerTaps.current[mode] = taps;
-    if (taps.length >= 3) {
-      headerTaps.current[mode] = [];
-      onSecretModeSwitch(mode);
-    }
-  };
-
+function ScoringTab() {
   return (
     <div className="space-y-4">
       {/* Scoring */}
@@ -197,43 +181,35 @@ function ScoringTab({ onSecretModeSwitch }: { onSecretModeSwitch?: (mode: GameMo
           Meet your exact bid to score; missing your bid (winning more or fewer tricks than predicted) scores 0 for that
           round &mdash; or costs you points in Pro mode.
         </p>
+        <p className="mb-2 text-gray-600">
+          Choose a mode before the first play, or change it during a game with the <strong>mode button</strong> at the
+          top of the screen.
+        </p>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
               <tr>
                 <td />
                 <th scope="colgroup" colSpan={2} className="border-l border-gray-200 py-1 pr-2 pl-2 align-top">
-                  <button
-                    type="button"
-                    onClick={() => handleModeHeaderTap('classic')}
-                    className="flex items-center gap-1.5 font-semibold text-blue-600 dark:text-blue-400"
-                  >
+                  <span className="flex items-center gap-1.5 font-semibold text-blue-600 dark:text-blue-400">
                     <AppIcon className="h-5 w-5" mode="classic" />
                     Classic
                     <span className="rounded-full bg-blue-100 px-1.5 py-px text-[10px] font-medium text-blue-700 dark:text-blue-300">
                       default
                     </span>
-                  </button>
+                  </span>
                 </th>
                 <th scope="colgroup" colSpan={2} className="border-l border-gray-200 py-1 pr-2 pl-2 align-top">
-                  <button
-                    type="button"
-                    onClick={() => handleModeHeaderTap('advance')}
-                    className="flex items-center gap-1.5 font-semibold text-green-600 dark:text-green-400"
-                  >
+                  <span className="flex items-center gap-1.5 font-semibold text-green-600 dark:text-green-400">
                     <AppIcon className="h-5 w-5" mode="advance" badgeClassName="h-2.5 w-2.5" />
                     Advance
-                  </button>
+                  </span>
                 </th>
                 <th scope="colgroup" colSpan={2} className="border-l border-gray-200 py-1 pl-2 align-top">
-                  <button
-                    type="button"
-                    onClick={() => handleModeHeaderTap('pro')}
-                    className="flex items-center gap-1.5 font-semibold text-purple-600 dark:text-purple-400"
-                  >
+                  <span className="flex items-center gap-1.5 font-semibold text-purple-600 dark:text-purple-400">
                     <AppIcon className="h-5 w-5" mode="pro" badgeClassName="h-2.5 w-2.5" />
                     Pro
-                  </button>
+                  </span>
                 </th>
               </tr>
               <tr className="border-b border-gray-200">
@@ -467,7 +443,7 @@ function ShareTab() {
   );
 }
 
-export function GameRulesPopup({ onClose, onSecretModeSwitch }: GameRulesPopupProps) {
+export function GameRulesPopup({ onClose }: GameRulesPopupProps) {
   const [activeTab, setActiveTab] = useState<Tab>('Setup');
 
   useEffect(() => {
@@ -515,7 +491,7 @@ export function GameRulesPopup({ onClose, onSecretModeSwitch }: GameRulesPopupPr
       <div className="min-h-0 overflow-y-auto overscroll-contain p-4 text-sm" role="tabpanel" aria-label={activeTab}>
         {activeTab === 'Setup' && <SetupTab />}
         {activeTab === 'Gameplay' && <GameplayTab />}
-        {activeTab === 'Scoring' && <ScoringTab onSecretModeSwitch={onSecretModeSwitch} />}
+        {activeTab === 'Scoring' && <ScoringTab />}
         {activeTab === 'Share' && <ShareTab />}
       </div>
     </Popup>

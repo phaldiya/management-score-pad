@@ -1,4 +1,4 @@
-import { expect, type Locator } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 
 /** Set a read-only stepper input to `value` by clicking its sibling +/- buttons. */
 export async function setStepperValue(input: Locator, value: number) {
@@ -17,4 +17,11 @@ export async function setStepperValue(input: Locator, value: number) {
     }, Math.abs(delta));
   }
   await expect(input).toHaveValue(String(value));
+}
+
+type MenuItem = 'Transfer Game' | 'New Game' | 'Game Rules' | 'Game History' | 'Keyboard Shortcuts';
+
+export async function openFromMenu(page: Page, item: MenuItem) {
+  await page.getByRole('button', { name: 'Menu', exact: true }).click();
+  await page.getByRole('navigation').getByRole('button', { name: item }).click();
 }

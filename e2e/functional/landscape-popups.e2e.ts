@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
-import { setStepperValue } from '../helpers.ts';
+import { openFromMenu, setStepperValue } from '../helpers.ts';
 
 const PLAYERS = ['Isabella', 'Jonathan', 'Kimberly', 'Lawrence', 'Margaret', 'Nicholas'];
 
@@ -59,6 +59,14 @@ for (const { name, viewport } of PHONES) {
       await expectReachable(dialog, 'Save Changes');
     });
 
+    test('every menu item is on screen', async ({ page }) => {
+      await startSixPlayerGame(page);
+      await page.getByRole('button', { name: 'Menu', exact: true }).click();
+      const items = page.getByRole('navigation').getByRole('listitem');
+      await expect(items).toHaveCount(5);
+      for (const item of await items.all()) await expect(item).toBeInViewport({ ratio: 1 });
+    });
+
     test('the page itself does not scroll once the game starts', async ({ page }) => {
       await startSixPlayerGame(page);
       const { height, scrollTop } = await page.evaluate(() => ({
@@ -77,13 +85,13 @@ for (const { name, viewport } of PHONES) {
       await dialog.getByRole('button', { name: 'Play!' }).click();
 
       for (const [opener, button] of [
-        ['Transfer game', 'Copy Link'],
-        ['Game rules', undefined],
-        ['Keyboard shortcuts', undefined],
-        ['Game history', undefined],
-        ['New game', 'Yes, New Game'],
+        ['Transfer Game', 'Copy Link'],
+        ['Game Rules', undefined],
+        ['Keyboard Shortcuts', undefined],
+        ['Game History', undefined],
+        ['New Game', 'Yes, New Game'],
       ] as const) {
-        await page.getByRole('button', { name: opener }).click();
+        await openFromMenu(page, opener);
         await expectReachable(dialog, button);
         await dialog.getByRole('button', { name: 'Close' }).click();
         await expect(dialog).toBeHidden();

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-import { setStepperValue } from '../helpers.ts';
+import { openFromMenu, setStepperValue } from '../helpers.ts';
 
 /** Compress current localStorage game state into a transfer URL path. */
 async function getTransferUrl(page: Page): Promise<string> {
@@ -74,13 +74,16 @@ async function blurActiveElement(page: Page) {
 
 test.describe('Transfer Game', () => {
   test.describe('Transfer Popup', () => {
-    test('share button visible only during game', async ({ page }) => {
+    test('is in the menu only during a game', async ({ page }) => {
       await page.goto('/');
       await page.evaluate(() => localStorage.clear());
       await page.reload();
 
-      // On setup page, share button should not exist
-      await expect(page.getByRole('button', { name: 'Transfer game' })).not.toBeVisible();
+      const menuButton = page.getByRole('button', { name: 'Menu', exact: true });
+      await menuButton.click();
+      await expect(page.getByRole('button', { name: 'Game Rules' })).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Transfer Game' })).toBeHidden();
+      await page.keyboard.press('Escape');
 
       // Start a game
       await page.getByPlaceholder('Player 1').fill('Alice');
@@ -88,14 +91,14 @@ test.describe('Transfer Game', () => {
       await page.getByPlaceholder('Player 3').fill('Charlie');
       await page.getByRole('button', { name: /Start Game/ }).click();
 
-      // On game page, share button should be visible
-      await expect(page.getByRole('button', { name: 'Transfer game' })).toBeVisible();
+      await menuButton.click();
+      await expect(page.getByRole('button', { name: 'Transfer Game' })).toBeVisible();
     });
 
     test('opens transfer popup with QR code and game info', async ({ page }) => {
       await setupGameWithOneRound(page);
 
-      await page.getByRole('button', { name: 'Transfer game' }).click();
+      await openFromMenu(page, 'Transfer Game');
 
       const dialog = page.getByRole('dialog');
       await expect(dialog.getByRole('heading', { name: 'Transfer Game' })).toBeVisible();
@@ -120,7 +123,7 @@ test.describe('Transfer Game', () => {
     test('Escape closes transfer popup', async ({ page }) => {
       await setupGameWithOneRound(page);
 
-      await page.getByRole('button', { name: 'Transfer game' }).click();
+      await openFromMenu(page, 'Transfer Game');
       await expect(page.getByRole('heading', { name: 'Transfer Game' })).toBeVisible();
 
       await page.keyboard.press('Escape');
@@ -130,7 +133,7 @@ test.describe('Transfer Game', () => {
     test('close button closes transfer popup', async ({ page }) => {
       await setupGameWithOneRound(page);
 
-      await page.getByRole('button', { name: 'Transfer game' }).click();
+      await openFromMenu(page, 'Transfer Game');
       await expect(page.getByRole('heading', { name: 'Transfer Game' })).toBeVisible();
 
       await page.getByRole('button', { name: 'Close' }).click();

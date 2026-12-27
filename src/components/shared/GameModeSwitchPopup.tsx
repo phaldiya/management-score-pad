@@ -7,13 +7,12 @@ import { AppIcon } from './Icons.tsx';
 import { Popup, PopupBody, PopupFooter, PopupHeader } from './Popup.tsx';
 
 interface GameModeSwitchPopupProps {
-  initialMode?: GameMode;
   onClose: () => void;
 }
 
-export function GameModeSwitchPopup({ initialMode, onClose }: GameModeSwitchPopupProps) {
+export function GameModeSwitchPopup({ onClose }: GameModeSwitchPopupProps) {
   const { state, dispatch } = useAppContext();
-  const [selected, setSelected] = useState<GameMode>(initialMode ?? state.gameMode);
+  const [selected, setSelected] = useState<GameMode>(state.gameMode);
   const hasCompletedRounds = state.rounds.some((r) => r.phase === 'completed');
 
   const confirmSwitch = () => {

@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+import { openFromMenu } from '../helpers.ts';
+
 test.describe('Share App', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/');
@@ -8,7 +10,7 @@ test.describe('Share App', () => {
   });
 
   test('share tab shows app QR code and link', async ({ page }) => {
-    await page.getByRole('button', { name: 'Game rules' }).click();
+    await openFromMenu(page, 'Game Rules');
     await page.getByRole('tab', { name: 'Share' }).click();
 
     await expect(page.getByRole('img', { name: 'QR code to open Management Score Pad' })).toBeVisible();
@@ -16,7 +18,7 @@ test.describe('Share App', () => {
   });
 
   test('copy link button confirms copy', async ({ page }) => {
-    await page.getByRole('button', { name: 'Game rules' }).click();
+    await openFromMenu(page, 'Game Rules');
     await page.getByRole('tab', { name: 'Share' }).click();
 
     await page.getByRole('button', { name: 'Copy Link' }).click();

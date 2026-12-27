@@ -1,21 +1,27 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 
 import { useAppContext } from '../../context/AppContext.tsx';
 import { printScoreboard } from '../../lib/exportPdf.ts';
 import { rememberAvatars } from '../../lib/storage.ts';
-import type { GameMode } from '../../types/index.ts';
 import GameHistoryPopup from '../game/GameHistoryPopup.tsx';
 import { GameModeSwitchPopup } from '../shared/GameModeSwitchPopup.tsx';
+import { GAME_MODES } from '../shared/GameModeToggle.tsx';
 import { GameRulesPopup } from '../shared/GameRulesPopup.tsx';
-import { AppIcon, BookIcon, HistoryIcon, KeyboardIcon, ShareIcon } from '../shared/Icons.tsx';
+import {
+  AppIcon,
+  BookIcon,
+  ChevronDownIcon,
+  HistoryIcon,
+  KeyboardIcon,
+  PlusIcon,
+  ShareIcon,
+} from '../shared/Icons.tsx';
 import { KeyboardShortcutsPopup } from '../shared/KeyboardShortcutsPopup.tsx';
 import { Popup, PopupBody, PopupFooter, PopupHeader } from '../shared/Popup.tsx';
 import { Tooltip } from '../shared/Tooltip.tsx';
 import { TransferGamePopup } from '../shared/TransferGamePopup.tsx';
-
-const ICON_BUTTON =
-  'inline-flex items-center justify-center rounded bg-gray-100 p-1.5 text-gray-600 hover:bg-gray-200 focus:outline-2 focus:outline-offset-2 focus:outline-blue-600';
+import HeaderMenu, { type HeaderMenuItem } from './HeaderMenu.tsx';
 
 export default function Header() {
   const { state, dispatch } = useAppContext();
@@ -26,8 +32,9 @@ export default function Header() {
   const [showTransfer, setShowTransfer] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
   const [showModeSwitch, setShowModeSwitch] = useState(false);
-  const [modeSwitchTarget, setModeSwitchTarget] = useState<GameMode | undefined>(undefined);
-  const logoTaps = useRef<number[]>([]);
+
+  const isPlaying = state.gamePhase === 'playing';
+  const currentMode = GAME_MODES.find((mode) => mode.value === state.gameMode);
 
   const hasRoundsInProgress = state.rounds.length > 0 && state.rounds.some((r) => r.phase !== 'completed');
   const hasCompletedRounds = state.rounds.some((r) => r.phase === 'completed');
@@ -52,25 +59,10 @@ export default function Header() {
     }
   }, [closeAllPopups, gameInProgress, dispatch]);
 
-  const openModeSwitch = useCallback(
-    (target?: GameMode) => {
-      closeAllPopups();
-      setModeSwitchTarget(target);
-      setShowModeSwitch(true);
-    },
-    [closeAllPopups],
-  );
-
-  // Hidden feature: 5 quick taps on the logo open the mode switch dialog mid-game.
-  const handleLogoTap = useCallback(() => {
-    if (state.gamePhase !== 'playing') return;
-    const now = Date.now();
-    logoTaps.current = [...logoTaps.current.filter((t) => now - t < 2000), now];
-    if (logoTaps.current.length >= 5) {
-      logoTaps.current = [];
-      openModeSwitch();
-    }
-  }, [state.gamePhase, openModeSwitch]);
+  const openModeSwitch = useCallback(() => {
+    closeAllPopups();
+    setShowModeSwitch(true);
+  }, [closeAllPopups]);
 
   const handleRematchFromHistory = useCallback(
     (players: { name: string; avatar: string }[]) => {
@@ -144,7 +136,7 @@ export default function Header() {
         handleNewGame();
         return;
       }
-      // Shift+M for mode switch — hidden on purpose, not listed in the shortcuts popup
+      // Shift+M for mode switch (only on game page)
       if (e.key === 'M' && e.shiftKey && !e.metaKey && !e.ctrlKey && state.gamePhase === 'playing') {
         const target = e.target as HTMLElement;
         if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT') return;
@@ -169,86 +161,61 @@ export default function Header() {
     openModeSwitch,
   ]);
 
+  const duringGame: HeaderMenuItem[] = [
+    {
+      label: 'Transfer Game',
+      icon: <ShareIcon className="h-5 w-5" />,
+      shortcut: 'Shift+S',
+      onSelect: () => setShowTransfer(true),
+    },
+    { label: 'New Game', icon: <PlusIcon className="h-5 w-5" />, shortcut: 'Shift+N', onSelect: handleNewGame },
+  ];
+  const menuItems: HeaderMenuItem[] = [
+    ...(isPlaying ? duringGame : []),
+    { label: 'Game Rules', icon: <BookIcon className="h-5 w-5" />, onSelect: () => setShowRules(true) },
+    { label: 'Game History', icon: <HistoryIcon className="h-5 w-5" />, onSelect: () => setShowHistory(true) },
+    {
+      label: 'Keyboard Shortcuts',
+      icon: <KeyboardIcon className="h-5 w-5" />,
+      shortcut: '?',
+      needsKeyboard: true,
+      onSelect: () => setShowShortcuts(true),
+    },
+  ];
+
   return (
     <>
       <header className="bg-surface flex items-center justify-between border-b border-gray-200 px-4 py-3 shadow-sm pointer-coarse:px-2 pointer-coarse:py-1">
         <div className="flex min-w-0 items-center gap-2">
-          <button
-            type="button"
-            onClick={handleLogoTap}
-            aria-label="Management Score Pad logo"
-            className="flex min-h-0 min-w-0 shrink-0"
-          >
+          <span className="flex shrink-0" aria-hidden="true">
             <AppIcon className="h-8 w-8" mode={state.gameMode} />
-          </button>
+          </span>
           <h1 className="truncate text-lg font-bold text-gray-900">
             Management<span className="hidden sm:inline"> Score Pad</span>
           </h1>
         </div>
-        <div className="flex shrink-0 items-center gap-2 pointer-coarse:gap-1">
-          <Tooltip text="Game rules">
-            <button type="button" className={ICON_BUTTON} onClick={() => setShowRules(true)} aria-label="Game rules">
-              <BookIcon className="h-4 w-4" />
-            </button>
-          </Tooltip>
-          <Tooltip text="Keyboard shortcuts (?)">
-            <button
-              type="button"
-              className={`${ICON_BUTTON} pointer-coarse:hidden`}
-              onClick={() => setShowShortcuts(true)}
-              aria-label="Keyboard shortcuts"
-            >
-              <KeyboardIcon className="h-4 w-4" />
-            </button>
-          </Tooltip>
-          <Tooltip text="Game history">
-            <button
-              type="button"
-              className={ICON_BUTTON}
-              onClick={() => setShowHistory(true)}
-              aria-label="Game history"
-            >
-              <HistoryIcon className="h-4 w-4" />
-            </button>
-          </Tooltip>
-          {state.gamePhase === 'playing' && (
-            <Tooltip text="Transfer game (Shift+S)">
+        <div className="flex shrink-0 items-center gap-2">
+          {isPlaying && currentMode && (
+            <Tooltip text="Switch game mode (Shift+M)">
               <button
                 type="button"
-                className={ICON_BUTTON}
-                onClick={() => setShowTransfer(true)}
-                aria-label="Transfer game"
+                aria-label={`Game mode: ${currentMode.label}`}
+                onClick={openModeSwitch}
+                className="bg-surface inline-flex items-center justify-center gap-1.5 rounded-lg border border-gray-300 px-2 py-1 text-sm font-medium text-gray-700 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 sm:px-3"
               >
-                <ShareIcon className="h-4 w-4" />
+                <span className={`h-2 w-2 rounded-full ${currentMode.activeClass}`} />
+                {currentMode.label}
+                <ChevronDownIcon className="h-3.5 w-3.5 text-gray-500 max-[359px]:hidden" />
               </button>
             </Tooltip>
           )}
-          {state.gamePhase === 'playing' && (
-            <Tooltip text="New game (Shift+N)">
-              <button
-                type="button"
-                className="bg-surface flex h-7 items-center justify-center rounded border border-gray-300 p-1.5 text-sm font-medium text-gray-700 hover:bg-gray-100 sm:px-3"
-                onClick={handleNewGame}
-                aria-label="New game"
-              >
-                <span className="hidden sm:inline">New Game</span>
-                <span className="flex h-4 w-4 items-center justify-center sm:hidden">+</span>
-              </button>
-            </Tooltip>
-          )}
+          <HeaderMenu items={menuItems} />
         </div>
       </header>
 
-      {showRules && (
-        <GameRulesPopup
-          onClose={() => setShowRules(false)}
-          onSecretModeSwitch={state.gamePhase === 'playing' ? openModeSwitch : undefined}
-        />
-      )}
+      {showRules && <GameRulesPopup onClose={() => setShowRules(false)} />}
       {showShortcuts && <KeyboardShortcutsPopup onClose={() => setShowShortcuts(false)} />}
-      {showModeSwitch && (
-        <GameModeSwitchPopup initialMode={modeSwitchTarget} onClose={() => setShowModeSwitch(false)} />
-      )}
+      {showModeSwitch && <GameModeSwitchPopup onClose={() => setShowModeSwitch(false)} />}
       {showTransfer && <TransferGamePopup onClose={() => setShowTransfer(false)} />}
       {showHistory && (
         <GameHistoryPopup

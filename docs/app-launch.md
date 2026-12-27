@@ -6,7 +6,7 @@ The plan is to wrap the current web app with [Capacitor](https://capacitorjs.com
 
 | Stage                                                         | Done    | Status                 |
 | ------------------------------------------------------------- | ------- | ---------------------- |
-| [1. Must fix before submitting](#1-must-fix-before-submitting) | 0 of 6  | Not started            |
+| [1. Must fix before submitting](#1-must-fix-before-submitting) | 1 of 6  | In progress            |
 | [2. Protect people&#39;s games](#2-protect-peoples-games)      | 2 of 5  | In progress            |
 | [3. Make it feel like an app](#3-make-it-feel-like-an-app)     | 8 of 8  | Done (1.18.0)          |
 | [4. Launch](#4-launch)                                         | 0 of 11 | Not started            |
@@ -17,8 +17,7 @@ When a task is finished, tick it, add the commit or version next to it, and upda
 
 These could get the app rejected, or would break inside it.
 
-- [ ] **Show the game mode switch openly.** Five taps on the logo, or three on a scoring column, switch modes secretly. Apple bans hidden features (rule 2.5.19).
-  - Done when: a visible setting switches the mode and the secret taps are gone.
+- [X] **Show the game mode switch openly.** A button in the header shows the current mode and switches it during a game. The secret taps are gone, because Apple bans hidden features (rule 2.5.19) (not released yet).
 - [ ] **Give share links a fixed web address.** Links use the current page address, which would be wrong inside an app.
   - Done when: every shared link and QR code starts with the public website address.
 - [ ] **Make PDF export work on phones.** It only runs from Cmd+P or Ctrl+P.
@@ -38,10 +37,10 @@ These also help everyone using the website today.
   - Done when: the app uses proper device storage, and games can be backed up and restored.
 - [ ] **Warn when a save fails.** Today nothing is shown.
   - Done when: the player sees a clear message.
-- [X] **Allow fixing an earlier round.** Open any finished play from the scoreboard and choose Edit to correct its bids or results. Every total updates, and so does the game history (not released yet).
+- [X] **Allow fixing an earlier round.** Open any finished play from the scoreboard and choose Edit to correct its bids or results. Every total updates, and so does the game history (1.19.0).
 - [ ] **Keep every round in the game history.** It only stores the final scores.
   - Done when: a finished game can be opened with its full scoreboard.
-- [X] **Use one player limit.** It is 9 on both screens (not released yet).
+- [X] **Use one player limit.** It is 9 on both screens (1.19.0).
 
 ## 3. Make it feel like an app
 
@@ -53,7 +52,7 @@ Finished on December 26, 2026, and released in 1.18.0. Everything adapts to the 
 - [X] **Keep the screen awake** during a game. It stops when the game ends.
 - [X] **Use the phone's share sheet and vibration.** The final result opens the share sheet on phones and still downloads on computers. Vibration works on Android only, because Safari doesn't offer it. The iPhone part is in stage 4.
 - [X] **Add dark mode.** It follows the device setting.
-- [X] **Hide the keyboard shortcuts button** on touch screens.
+- [X] **Hide the keyboard shortcuts button** on touch screens. The other header buttons now share one menu with labels (not released yet).
 - [X] **Allow player names longer than 8 letters.** The limit is now 16.
 
 ## 4. Launch

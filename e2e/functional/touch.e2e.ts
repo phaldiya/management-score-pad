@@ -1,5 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 
+import { openFromMenu } from '../helpers.ts';
+
 const PLAYERS = ['Alexandria Stone', 'Bob', 'Christopher', 'Dave', 'Evangeline', 'Frank'];
 const MIN_TARGET = 44;
 
@@ -30,10 +32,9 @@ async function playFirstRound(page: Page) {
   await expect(dialog).toBeHidden();
 }
 
-/** The logo is left out: tapping it is a hidden extra, not a control players look for. */
 async function findSmallButtons(page: Page) {
   return page
-    .locator('button:visible:not([aria-label="Management Score Pad logo"])')
+    .locator('button:visible')
     .evaluateAll(
       (buttons, min) =>
         buttons
@@ -128,10 +129,16 @@ test.describe('landscape phone setup', () => {
 test.describe('on a phone', () => {
   test.use({ viewport: { width: 375, height: 667 } });
 
-  test('hides the keyboard shortcuts button', async ({ page }) => {
-    await page.goto('/');
-    await expect(page.getByRole('button', { name: 'Game rules' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Keyboard shortcuts' })).toBeHidden();
+  test('has a finger-sized menu without keyboard shortcuts', async ({ page }) => {
+    await startGame(page);
+    await page.getByRole('button', { name: 'Menu', exact: true }).tap();
+    await expect(page.getByRole('button', { name: 'Game Rules' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Keyboard Shortcuts' })).toBeHidden();
+    expect(await findSmallButtons(page)).toEqual([]);
+
+    await page.touchscreen.tap(40, 500);
+    await expect(page.getByRole('button', { name: 'Game Rules' })).toBeHidden();
+    await expect(page.getByRole('dialog')).toBeHidden();
   });
 
   test('tapping a played card opens its details, where the last play can be deleted', async ({ page }) => {
@@ -171,7 +178,7 @@ test.describe('on a phone', () => {
     expect(await heldLocks()).toBe(0);
     await page.getByRole('button', { name: /Start Game/ }).tap();
     await expect.poll(heldLocks).toBe(1);
-    await page.getByRole('button', { name: 'New game' }).tap();
+    await openFromMenu(page, 'New Game');
     await expect.poll(heldLocks).toBe(0);
   });
 });

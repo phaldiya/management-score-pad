@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-import { setStepperValue } from '../helpers.ts';
+import { openFromMenu, setStepperValue } from '../helpers.ts';
 
 /**
  * Avatars are auto-picked with Math.random at setup, which would vary every run.
@@ -166,9 +166,17 @@ test.describe('Visual Regression', () => {
 });
 
 test.describe('Game Rules', () => {
+  test('menu open during a game', async ({ page }) => {
+    await setupGame(page, ['Alice', 'Bob', 'Charlie']);
+    await page.getByRole('button', { name: 'Menu', exact: true }).click();
+    await expect(page.getByRole('navigation').getByRole('list')).toBeVisible();
+    await page.waitForTimeout(500);
+    await expect(page).toHaveScreenshot('menu-open.png');
+  });
+
   test('game rules setup tab', async ({ page }) => {
     await setupGame(page, ['Alice', 'Bob', 'Charlie']);
-    await page.getByRole('button', { name: 'Game rules' }).click();
+    await openFromMenu(page, 'Game Rules');
     await expect(page.getByRole('dialog')).toBeVisible();
     await page.waitForTimeout(500);
     await expect(page).toHaveScreenshot('game-rules-setup-tab.png');
@@ -176,7 +184,7 @@ test.describe('Game Rules', () => {
 
   test('game rules gameplay tab', async ({ page }) => {
     await setupGame(page, ['Alice', 'Bob', 'Charlie']);
-    await page.getByRole('button', { name: 'Game rules' }).click();
+    await openFromMenu(page, 'Game Rules');
     await expect(page.getByRole('dialog')).toBeVisible();
     await page.getByRole('tab', { name: 'Gameplay' }).click();
     await page.waitForTimeout(500);
@@ -185,7 +193,7 @@ test.describe('Game Rules', () => {
 
   test('game rules scoring tab', async ({ page }) => {
     await setupGame(page, ['Alice', 'Bob', 'Charlie']);
-    await page.getByRole('button', { name: 'Game rules' }).click();
+    await openFromMenu(page, 'Game Rules');
     await expect(page.getByRole('dialog')).toBeVisible();
     await page.getByRole('tab', { name: 'Scoring' }).click();
     await page.waitForTimeout(500);
@@ -194,7 +202,7 @@ test.describe('Game Rules', () => {
 
   test('game rules share tab', async ({ page }) => {
     await setupGame(page, ['Alice', 'Bob', 'Charlie']);
-    await page.getByRole('button', { name: 'Game rules' }).click();
+    await openFromMenu(page, 'Game Rules');
     await expect(page.getByRole('dialog')).toBeVisible();
     await page.getByRole('tab', { name: 'Share' }).click();
     await expect(page.getByRole('img', { name: 'QR code to open Management Score Pad' })).toBeVisible();
