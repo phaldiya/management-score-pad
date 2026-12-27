@@ -66,7 +66,7 @@ function expectRoundTrip(state: AppState): void {
 }
 
 describe('compactGame', () => {
-  it.each([3, 4, 5, 6, 7])('restores a finished game with %i players', (playerCount) => {
+  it.each([3, 4, 5, 6, 7, 8, 9])('restores a finished game with %i players', (playerCount) => {
     expectRoundTrip(playGame({ playerCount }));
   });
 
@@ -123,7 +123,7 @@ describe('compactGame', () => {
   });
 
   // Chat apps on Apple devices stop linking part-way through URLs from about 600 characters.
-  it.each([3, 4, 5, 6])('keeps the link for a finished %i-player game under 300 characters', (playerCount) => {
+  it.each([3, 4, 5, 6, 7, 8, 9])('keeps the link for a finished %i-player game under 300 characters', (playerCount) => {
     const baseLength = 'https://phaldiya.github.io/management-score-pad/#/import?d=.'.length;
     const encodedLength = Math.ceil((encodeCompactGame(playGame({ playerCount })).length * 4) / 3);
     expect(baseLength + encodedLength).toBeLessThan(300);

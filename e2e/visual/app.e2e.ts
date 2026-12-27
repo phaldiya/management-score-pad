@@ -204,11 +204,11 @@ test.describe('Game Rules', () => {
 });
 
 test.describe('Max Players & Layout', () => {
-  test('setup page with 6 players (max reached, no Add Player button)', async ({ page }) => {
+  test('setup page with 9 players (max reached, no Add Player button)', async ({ page }) => {
     await page.goto('/');
     await page.evaluate(() => localStorage.clear());
     await page.reload();
-    const names = ['Alice', 'Bob', 'Charlie', 'Diana', 'Eve', 'Frank'];
+    const names = ['Alice', 'Bob', 'Charlie', 'Diana', 'Eve', 'Frank', 'Grace', 'Henry', 'Isabella'];
     for (let i = 0; i < names.length; i++) {
       if (i >= 3) {
         await page.getByRole('button', { name: 'Add Player' }).click();
@@ -216,13 +216,19 @@ test.describe('Max Players & Layout', () => {
       await page.getByPlaceholder(`Player ${i + 1}`).fill(names[i]);
     }
     await page.waitForTimeout(500);
-    await expect(page).toHaveScreenshot('setup-6-players-max.png');
+    await expect(page).toHaveScreenshot('setup-9-players-max.png');
   });
 
   test('game scoreboard with 6 players', async ({ page }) => {
     await setupGame(page, ['Alice', 'Bob', 'Charlie', 'Diana', 'Eve', 'Frank']);
     await page.waitForTimeout(500);
     await expect(page).toHaveScreenshot('game-scoreboard-6-players.png');
+  });
+
+  test('game scoreboard with 9 players', async ({ page }) => {
+    await setupGame(page, ['Alice', 'Bob', 'Charlie', 'Diana', 'Eve', 'Frank', 'Grace', 'Henry', 'Isabella']);
+    await page.waitForTimeout(500);
+    await expect(page).toHaveScreenshot('game-scoreboard-9-players.png');
   });
 
   test('bid popup with 6 players', async ({ page }) => {

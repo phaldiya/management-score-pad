@@ -83,6 +83,18 @@ for (const { name, viewport } of SCREENS) {
       await check();
     });
 
+    test('has finger-sized buttons when correcting a play', async ({ page }) => {
+      await startGame(page);
+      await playFirstRound(page);
+      await page.getByRole('button', { name: 'View play 1 details' }).tap();
+      await expect(page.getByRole('button', { name: 'Edit play 1' })).toBeInViewport({ ratio: 1 });
+      expect(await findSmallButtons(page)).toEqual([]);
+      await page.getByRole('button', { name: 'Edit play 1' }).tap();
+      await expect(page.getByRole('dialog', { name: /Edit Play/ })).toBeVisible();
+      expect(await findSmallButtons(page)).toEqual([]);
+      expect(await findZoomingFields(page)).toEqual([]);
+    });
+
     test('shows all six players without scrolling sideways', async ({ page }) => {
       await startGame(page);
       await playFirstRound(page);

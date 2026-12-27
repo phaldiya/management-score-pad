@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 
 import { getCumulativeScore } from '../../lib/scoreCalculation.ts';
 import type { GameRound, Player } from '../../types/index.ts';
-import { CheckIcon, CrossIcon, TrashIcon } from '../shared/Icons.tsx';
+import { CheckIcon, CrossIcon, PencilIcon, TrashIcon } from '../shared/Icons.tsx';
 import PlayerAvatar from '../shared/PlayerAvatar.tsx';
 import { Popup, PopupBody, PopupFooter, PopupHeader } from '../shared/Popup.tsx';
 import PlayCard from './PlayCard.tsx';
@@ -12,10 +12,18 @@ interface RoundDetailsPopupProps {
   rounds: GameRound[];
   players: Player[];
   onClose: () => void;
+  onEdit: () => void;
   onDelete?: () => void;
 }
 
-export default function RoundDetailsPopup({ round, rounds, players, onClose, onDelete }: RoundDetailsPopupProps) {
+export default function RoundDetailsPopup({
+  round,
+  rounds,
+  players,
+  onClose,
+  onEdit,
+  onDelete,
+}: RoundDetailsPopupProps) {
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
@@ -36,6 +44,15 @@ export default function RoundDetailsPopup({ round, rounds, players, onClose, onD
             </span>
           </h2>
         </div>
+        <button
+          type="button"
+          onClick={onEdit}
+          aria-label={`Edit play ${round.gameNumber}`}
+          className="mr-2 ml-auto flex shrink-0 items-center gap-1.5 rounded-lg border border-gray-300 px-3 py-1 text-sm font-medium text-gray-700 hover:border-blue-400 hover:text-blue-600 dark:hover:text-blue-400"
+        >
+          <PencilIcon className="h-4 w-4" />
+          Edit
+        </button>
       </PopupHeader>
 
       <PopupBody>

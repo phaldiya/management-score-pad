@@ -67,6 +67,29 @@ test.describe('Setup Page', () => {
     await expect(page.getByRole('textbox')).toHaveCount(3);
   });
 
+  test('allows up to 9 players, on the setup page and in the game', async ({ page }) => {
+    const names = ['Alice', 'Bob', 'Charlie', 'Diana', 'Eve', 'Frank', 'Grace', 'Henry'];
+    const addButton = page.getByRole('button', { name: 'Add Player' });
+    const limitNote = page.getByText('9 players is the maximum.');
+    for (const [i, name] of names.entries()) {
+      if (i >= 3) await addButton.click();
+      await page.getByPlaceholder(`Player ${i + 1}`).fill(name);
+    }
+    await addButton.click();
+    await expect(addButton).toBeHidden();
+    await expect(limitNote).toBeVisible();
+
+    await page.getByRole('button', { name: 'Remove player 9' }).click();
+    await expect(addButton).toBeVisible();
+    await page.getByRole('button', { name: 'Start Game (8 players)' }).click();
+
+    await page.getByPlaceholder('Player 9').fill('Isabella');
+    await page.getByRole('button', { name: 'Add', exact: true }).click();
+    await expect(page.locator('thead th')).toHaveCount(10);
+    await expect(page.getByRole('textbox')).toHaveCount(0);
+    await expect(limitNote).toBeVisible();
+  });
+
   test('shows duplicate error (case-insensitive, trimmed)', async ({ page }) => {
     await page.getByPlaceholder('Player 1').fill('Alice');
     await page.getByPlaceholder('Player 2').fill('alice');

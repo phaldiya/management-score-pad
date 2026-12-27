@@ -10,6 +10,7 @@ import PlayerAvatar from '../shared/PlayerAvatar.tsx';
 import { Popup, PopupBody, PopupFooter, PopupHeader } from '../shared/Popup.tsx';
 import { Tooltip } from '../shared/Tooltip.tsx';
 import PlayCard from './PlayCard.tsx';
+import Stepper from './Stepper.tsx';
 
 interface Base {
   players: Player[];
@@ -98,7 +99,6 @@ export default function PlayFormPopup(props: PlayFormPopupProps) {
   const watchedValues = form.watch();
   const total = players.reduce((sum, p) => sum + (Number(watchedValues[`${prefix}_${p.id}`]) || 0), 0);
 
-  // Tap-to-increment: faster than typing on mobile, and keeps the value clamped to [0, cardCount].
   const adjust = (name: string, delta: number) => {
     const current = Number(form.getValues(name)) || 0;
     const next = Math.min(cardCount, Math.max(0, current + delta));
@@ -205,10 +205,6 @@ export default function PlayFormPopup(props: PlayFormPopupProps) {
                     const pd = mode !== 'bid' ? props.round.playerData.find((d) => d.playerId === p.id) : undefined;
                     const isDealer = mode === 'bid' ? p.id === dealerId : pd?.isDealer;
 
-                    const needsRegistration = activeMode !== 'details';
-                    const registration = needsRegistration ? form.register(`${prefix}_${p.id}`) : undefined;
-                    const { ref: registerRef, ...rest } = registration ?? { ref: undefined };
-
                     return (
                       <div key={p.id} className="flex items-center gap-2">
                         <span className="flex min-w-0 flex-1 items-center gap-1.5 text-sm text-gray-700">
@@ -224,35 +220,13 @@ export default function PlayFormPopup(props: PlayFormPopupProps) {
                         </span>
 
                         {(mode === 'bid' || isEditingBids) && (
-                          <div className="flex shrink-0 items-stretch">
-                            <button
-                              type="button"
-                              aria-label={`Decrease bid for ${p.name}`}
-                              onClick={() => adjust(`${prefix}_${p.id}`, -1)}
-                              className="flex w-9 touch-manipulation items-center justify-center rounded-l border border-red-200 bg-red-50 text-lg font-bold text-red-600 hover:bg-red-100 active:bg-red-200 dark:text-red-400"
-                            >
-                              &minus;
-                            </button>
-                            <input
-                              type="number"
-                              min={0}
-                              max={cardCount}
-                              readOnly
-                              tabIndex={-1}
-                              aria-label={`Bid for ${p.name}`}
-                              ref={(el) => registerRef?.(el)}
-                              {...rest}
-                              className="w-12 cursor-default border-y border-gray-300 px-1 py-1 text-center text-sm font-bold text-gray-900 focus:outline-none pointer-coarse:text-base"
-                            />
-                            <button
-                              type="button"
-                              aria-label={`Increase bid for ${p.name}`}
-                              onClick={() => adjust(`${prefix}_${p.id}`, 1)}
-                              className="flex w-9 touch-manipulation items-center justify-center rounded-r border border-green-200 bg-green-50 text-lg font-bold text-green-600 hover:bg-green-100 active:bg-green-200 dark:border-green-800 dark:text-green-400"
-                            >
-                              +
-                            </button>
-                          </div>
+                          <Stepper
+                            label="bid"
+                            playerName={p.name}
+                            max={cardCount}
+                            onAdjust={(delta) => adjust(`${prefix}_${p.id}`, delta)}
+                            {...form.register(`${prefix}_${p.id}`)}
+                          />
                         )}
 
                         {mode !== 'bid' && !isEditingBids && (
@@ -268,35 +242,13 @@ export default function PlayFormPopup(props: PlayFormPopupProps) {
                                 &mdash;
                               </span>
                             ) : (
-                              <div className="flex shrink-0 items-stretch">
-                                <button
-                                  type="button"
-                                  aria-label={`Decrease result for ${p.name}`}
-                                  onClick={() => adjust(`${prefix}_${p.id}`, -1)}
-                                  className="flex w-9 touch-manipulation items-center justify-center rounded-l border border-red-200 bg-red-50 text-lg font-bold text-red-600 hover:bg-red-100 active:bg-red-200 dark:text-red-400"
-                                >
-                                  &minus;
-                                </button>
-                                <input
-                                  type="number"
-                                  min={0}
-                                  max={cardCount}
-                                  readOnly
-                                  tabIndex={-1}
-                                  aria-label={`Result for ${p.name}`}
-                                  ref={(el) => registerRef?.(el)}
-                                  {...rest}
-                                  className="w-12 cursor-default border-y border-gray-300 px-1 py-1 text-center text-sm font-bold text-gray-900 focus:outline-none pointer-coarse:text-base"
-                                />
-                                <button
-                                  type="button"
-                                  aria-label={`Increase result for ${p.name}`}
-                                  onClick={() => adjust(`${prefix}_${p.id}`, 1)}
-                                  className="flex w-9 touch-manipulation items-center justify-center rounded-r border border-green-200 bg-green-50 text-lg font-bold text-green-600 hover:bg-green-100 active:bg-green-200 dark:border-green-800 dark:text-green-400"
-                                >
-                                  +
-                                </button>
-                              </div>
+                              <Stepper
+                                label="result"
+                                playerName={p.name}
+                                max={cardCount}
+                                onAdjust={(delta) => adjust(`${prefix}_${p.id}`, delta)}
+                                {...form.register(`${prefix}_${p.id}`)}
+                              />
                             )}
                           </div>
                         )}

@@ -5,11 +5,24 @@ interface SeatingChartProps {
   players: Player[];
 }
 
+const LONGEST_LABEL = 11;
+
+/** Full names of neighbours run into each other on a crowded table. The scoreboard above has them in full. */
+function shorten(name: string): string {
+  const letters = [...name];
+  return letters.length > LONGEST_LABEL
+    ? `${letters
+        .slice(0, LONGEST_LABEL - 1)
+        .join('')
+        .trimEnd()}…`
+    : name;
+}
+
 export default function SeatingChart({ players }: SeatingChartProps) {
   const count = players.length;
-  const size = 180;
+  const radius = 65 + Math.max(0, count - 6) * 14;
+  const size = 2 * (radius + 25);
   const center = size / 2;
-  const radius = 65;
   const startAngle = -Math.PI / 2; // top
 
   return (
@@ -75,7 +88,7 @@ export default function SeatingChart({ players }: SeatingChartProps) {
                 preserveAspectRatio="xMidYMid slice"
               />
               <text x={x} y={y + 22} textAnchor="middle" dominantBaseline="middle" className="fill-gray-700 text-xs">
-                {player.name}
+                {count > 4 ? shorten(player.name) : player.name}
               </text>
               {isFirst && (
                 <image

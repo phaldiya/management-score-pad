@@ -2,13 +2,13 @@
 
 [![Deploy to GitHub Pages](https://github.com/phaldiya/management-score-pad/actions/workflows/deploy.yml/badge.svg)](https://github.com/phaldiya/management-score-pad/actions/workflows/deploy.yml) [![GitHub Pages](https://img.shields.io/badge/demo-GitHub%20Pages-blue)](https://phaldiya.github.io/management-score-pad/) [![Coverage](https://img.shields.io/badge/coverage-94%25-brightgreen)](https://github.com/phaldiya/management-score-pad) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT) [![TypeScript](https://img.shields.io/badge/TypeScript-6-blue?logo=typescript)](https://www.typescriptlang.org/) [![React](https://img.shields.io/badge/React-19-61dafb?logo=react)](https://react.dev/) [![Bun](https://img.shields.io/badge/Bun-runtime-f9f1e1?logo=bun)](https://bun.sh/)
 
-Score tracking app for the **Management** (a.k.a. **Judgement**) card game. Enter player names, track bids and results round by round, and see live cumulative standings with automatic score calculation.
+Score tracking app for the **Management** (a.k.a. **Judgement** or **Kachuful**) card game, part of the **Oh Hell** family. Enter player names, track bids and results round by round, and see live cumulative standings with automatic score calculation.
 
 ## Game Rules
 
 | Rule | Detail |
 |---|---|
-| Players | 3–6 |
+| Players | 3–9 |
 | Max cards per player | `floor(52 / numPlayers)` |
 | Card sequence | `y, y-1, ..., 2, 1, 2, ..., y-1, y` (total `2y - 1` rounds) |
 | Trump rotation | Spades -> Hearts -> Clubs -> Diamonds (repeating) |
@@ -20,11 +20,12 @@ Score tracking app for the **Management** (a.k.a. **Judgement**) card game. Ente
 
 ## Features
 
-- 3–6 player support with dynamic add/remove and reorder before first round
+- 3–9 player support with dynamic add/remove and reorder before first round
 - Visual playing card display with trump suit and card count
 - Bid entry with validation (total bids cannot equal card count)
 - Result entry with validation (total results must equal card count)
 - Automatic score calculation and cumulative standings
+- Correct the bids or results of any finished round, with every total updated
 - Crown indicator for the current leader
 - Dealer rotation tracking
 - Game restore from localStorage on page reload

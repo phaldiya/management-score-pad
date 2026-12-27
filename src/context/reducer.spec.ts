@@ -1192,3 +1192,87 @@ describe('game mode', () => {
     expect(state.gameMode).toBe('classic');
   });
 });
+
+describe('EDIT_ROUND', () => {
+  const HISTORY_KEY = 'management-score-pad-history';
+  const readHistory = () => JSON.parse(localStorage.getItem(HISTORY_KEY) ?? '[]');
+  const play = (bids: number[], results: number[]): Parameters<typeof applyActions>[1] => [
+    { type: 'START_ROUND', bids: bids.map((bid, i) => ({ playerId: `p${i + 1}`, bid })), dealerId: 'p1' },
+    { type: 'COMPLETE_ROUND', results: results.map((result, i) => ({ playerId: `p${i + 1}`, result })) },
+  ];
+  const plays = (bids: number[], results: number[]) =>
+    bids.map((bid, i) => ({ playerId: `p${i + 1}`, bid, result: results[i] }));
+  const totals = (state: AppState) =>
+    state.players.map((p) => getCumulativeScore(state.rounds, p.id, state.rounds.length - 1));
+
+  const startGame = (overrides: Partial<AppState> = {}) =>
+    applyActions(createTestState(overrides), [{ type: 'SET_PLAYERS', players: testPlayers }, { type: 'START_GAME' }]);
+
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  it('corrects an early round and every total after it, leaving the other rounds alone', () => {
+    const before = applyActions(startGame(), [
+      ...play([5, 5, 5], [5, 5, 7]),
+      ...play([4, 4, 6], [4, 4, 8]),
+      ...play([3, 3, 3], [3, 3, 9]),
+    ]);
+    expect(totals(before)).toEqual([120, 120, 0]);
+
+    const after = appReducer(before, { type: 'EDIT_ROUND', roundIndex: 0, plays: plays([5, 4, 7], [5, 5, 7]) });
+    expect(after.rounds[0].playerData.map((pd) => pd.score)).toEqual([50, 0, 70]);
+    expect(totals(after)).toEqual([120, 70, 70]);
+    expect(after.rounds.slice(1)).toEqual(before.rounds.slice(1));
+    expect(after.currentRoundIndex).toBe(before.currentRoundIndex);
+  });
+
+  it('keeps the dealer, cards and trump of the round', () => {
+    const before = applyActions(startGame(), play([5, 5, 5], [5, 5, 7]));
+    const after = appReducer(before, { type: 'EDIT_ROUND', roundIndex: 0, plays: plays([1, 2, 3], [1, 2, 14]) });
+    const { playerData: _before, ...roundBefore } = before.rounds[0];
+    const { playerData, ...roundAfter } = after.rounds[0];
+    expect(roundAfter).toEqual(roundBefore);
+    expect(playerData.map((pd) => pd.isDealer)).toEqual([true, false, false]);
+  });
+
+  it('scores the correction in the mode the game is played in', () => {
+    const before = applyActions(startGame({ gameMode: 'pro' }), play([5, 5, 5], [5, 5, 7]));
+    const after = appReducer(before, { type: 'EDIT_ROUND', roundIndex: 0, plays: plays([5, 4, 0], [5, 5, 7]) });
+    expect(after.rounds[0].playerData.map((pd) => pd.score)).toEqual([15, -4, -1]);
+  });
+
+  it('can be done while a later play is in progress', () => {
+    const before = applyActions(startGame(), [
+      ...play([5, 5, 5], [5, 5, 7]),
+      { type: 'START_ROUND', bids: [{ playerId: 'p1', bid: 2 }], dealerId: 'p2' },
+    ]);
+    const after = appReducer(before, { type: 'EDIT_ROUND', roundIndex: 0, plays: plays([5, 5, 7], [5, 5, 7]) });
+    expect(after.rounds[0].playerData[2].score).toBe(70);
+    expect(after.rounds[1]).toEqual(before.rounds[1]);
+  });
+
+  it('ignores a round that is not completed or does not exist', () => {
+    const state = appReducer(startGame(), { type: 'START_ROUND', bids: [], dealerId: 'p1' });
+    for (const roundIndex of [-1, 0, 5]) {
+      expect(appReducer(state, { type: 'EDIT_ROUND', roundIndex, plays: plays([1, 1, 1], [1, 1, 15]) })).toBe(state);
+    }
+  });
+
+  it('corrects the winner in the history of a finished game without changing the day it was played', () => {
+    const finished = applyActions({ ...startGame(), totalGames: 1 }, play([5, 5, 5], [5, 5, 7]));
+    expect(readHistory()[0].winnerNames).toEqual(['Alice', 'Bob']);
+    const playedAt = '2026-01-02T03:04:05.000Z';
+    localStorage.setItem(HISTORY_KEY, JSON.stringify([{ ...readHistory()[0], completedAt: playedAt }]));
+
+    appReducer(finished, { type: 'EDIT_ROUND', roundIndex: 0, plays: plays([5, 5, 7], [5, 5, 7]) });
+    expect(readHistory()).toHaveLength(1);
+    expect(readHistory()[0]).toMatchObject({ winnerNames: ['Charlie'], completedAt: playedAt });
+  });
+
+  it('adds nothing to the history while the game is still going', () => {
+    const state = applyActions(startGame(), play([5, 5, 5], [5, 5, 7]));
+    appReducer(state, { type: 'EDIT_ROUND', roundIndex: 0, plays: plays([5, 5, 7], [5, 5, 7]) });
+    expect(readHistory()).toEqual([]);
+  });
+});

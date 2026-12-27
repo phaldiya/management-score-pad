@@ -1,5 +1,7 @@
 import type { Suit } from '../types/index.ts';
 
+export const MIN_PLAYERS = 3;
+export const MAX_PLAYERS = 9;
 export const MAX_PLAYER_NAME_LENGTH = 16;
 
 const TRUMP_ORDER: Suit[] = ['spades', 'hearts', 'clubs', 'diamonds'];

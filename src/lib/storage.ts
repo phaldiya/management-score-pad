@@ -139,14 +139,16 @@ export function saveCompletedGame(state: AppState): void {
       score: getCumulativeScore(state.rounds, p.id, lastIndex),
     }));
     const topScore = Math.max(...players.map((p) => p.score));
+    const history = loadGameHistory();
     const entry: GameHistoryEntry = {
       id: state.gameId,
-      completedAt: new Date().toISOString(),
+      // Correcting a finished game later must not change the day it was played.
+      completedAt: history.find((e) => e.id === state.gameId)?.completedAt ?? new Date().toISOString(),
       totalGames: state.totalGames,
       players,
       winnerNames: players.filter((p) => p.score === topScore).map((p) => p.name),
     };
-    const existing = loadGameHistory().filter((e) => e.id !== entry.id);
+    const existing = history.filter((e) => e.id !== entry.id);
     localStorage.setItem(HISTORY_KEY, JSON.stringify([entry, ...existing].slice(0, MAX_HISTORY)));
   } catch {
     // localStorage full or unavailable

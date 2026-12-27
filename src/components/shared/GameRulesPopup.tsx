@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
-import { isSuitRed } from '../../lib/gameLogic.ts';
+import { getMaxCardsPerPlayer, getTotalGames, isSuitRed, MAX_PLAYERS, MIN_PLAYERS } from '../../lib/gameLogic.ts';
 import { generateQrDataUrl } from '../../lib/transfer.ts';
 import type { GameMode } from '../../types/index.ts';
 import { AppIcon, SuitIcon } from './Icons.tsx';
@@ -12,6 +12,8 @@ interface GameRulesPopupProps {
 }
 
 const SUITS = ['spades', 'hearts', 'clubs', 'diamonds'] as const;
+
+const PLAYER_COUNTS = Array.from({ length: MAX_PLAYERS - MIN_PLAYERS + 1 }, (_, i) => MIN_PLAYERS + i);
 
 const TABS = ['Setup', 'Gameplay', 'Scoring', 'Share'] as const;
 type Tab = (typeof TABS)[number];
@@ -104,26 +106,13 @@ function SetupTab() {
             </tr>
           </thead>
           <tbody className="text-gray-700">
-            <tr>
-              <td className="py-0.5 pr-2">3</td>
-              <td className="py-0.5 pr-2">17</td>
-              <td className="py-0.5">33</td>
-            </tr>
-            <tr>
-              <td className="py-0.5 pr-2">4</td>
-              <td className="py-0.5 pr-2">13</td>
-              <td className="py-0.5">25</td>
-            </tr>
-            <tr>
-              <td className="py-0.5 pr-2">5</td>
-              <td className="py-0.5 pr-2">10</td>
-              <td className="py-0.5">19</td>
-            </tr>
-            <tr>
-              <td className="py-0.5 pr-2">6</td>
-              <td className="py-0.5 pr-2">8</td>
-              <td className="py-0.5">15</td>
-            </tr>
+            {PLAYER_COUNTS.map((count) => (
+              <tr key={count}>
+                <td className="py-0.5 pr-2">{count}</td>
+                <td className="py-0.5 pr-2">{getMaxCardsPerPlayer(count)}</td>
+                <td className="py-0.5">{getTotalGames(getMaxCardsPerPlayer(count))}</td>
+              </tr>
+            ))}
           </tbody>
         </table>
       </section>
@@ -170,6 +159,15 @@ function GameplayTab() {
           <li>Can't follow suit? Play a trump card &mdash; highest trump wins regardless of other cards</li>
           <li>Winner of the trick leads the next one</li>
         </ul>
+      </section>
+
+      {/* Corrections */}
+      <section>
+        <h3 className="mb-1 font-semibold text-gray-900">Fixing a Mistake</h3>
+        <p className="text-gray-600">
+          Select any finished play's card in the scoreboard, then <strong>Edit</strong>, to correct its bids or results.
+          All totals update.
+        </p>
       </section>
     </div>
   );

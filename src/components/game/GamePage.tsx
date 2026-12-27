@@ -8,13 +8,14 @@ import { keepScreenAwake } from '../../lib/wakeLock.ts';
 import { SuitIcon } from '../shared/Icons.tsx';
 import { Popup, PopupBody, PopupFooter, PopupHeader } from '../shared/Popup.tsx';
 import DealerIndicator from './DealerIndicator.tsx';
+import EditRoundPopup from './EditRoundPopup.tsx';
 import GameCompletePopup from './GameCompletePopup.tsx';
 import NextGameButton from './NextGameButton.tsx';
 import PlayFormPopup from './PlayFormPopup.tsx';
 import RoundDetailsPopup from './RoundDetailsPopup.tsx';
 import Scoreboard from './Scoreboard.tsx';
 
-type OpenPopup = 'none' | 'bid' | 'results' | 'complete' | 'details' | 'undo' | 'round-details';
+type OpenPopup = 'none' | 'bid' | 'results' | 'complete' | 'details' | 'undo' | 'round-details' | 'edit-round';
 
 export default function GamePage() {
   const { state, dispatch } = useAppContext();
@@ -226,7 +227,20 @@ export default function GamePage() {
           rounds={rounds}
           players={players}
           onClose={() => setPopup('none')}
+          onEdit={() => setPopup('edit-round')}
           onDelete={rounds[selectedRoundIndex] === lastCompletedRound ? () => setPopup('undo') : undefined}
+        />
+      )}
+
+      {popup === 'edit-round' && rounds[selectedRoundIndex] && (
+        <EditRoundPopup
+          round={rounds[selectedRoundIndex]}
+          players={players}
+          onSave={(plays) => {
+            dispatch({ type: 'EDIT_ROUND', roundIndex: selectedRoundIndex, plays });
+            setPopup('none');
+          }}
+          onClose={() => setPopup('none')}
         />
       )}
     </div>

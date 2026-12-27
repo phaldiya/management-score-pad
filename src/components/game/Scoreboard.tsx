@@ -51,7 +51,8 @@ const Scoreboard = forwardRef<HTMLTableElement, ScoreboardProps>(function Scoreb
   }, [activeIndex, rounds.length]);
 
   return (
-    <div ref={scrollRef} className={`flex-1 overflow-auto ${rounds.length === 0 ? 'flex flex-col' : ''}`}>
+    // Positioned, so screen-reader-only labels scroll with it instead of stretching the page.
+    <div ref={scrollRef} className={`relative flex-1 overflow-auto ${rounds.length === 0 ? 'flex flex-col' : ''}`}>
       <table
         ref={ref}
         id="scoreboard"

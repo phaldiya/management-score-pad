@@ -1,7 +1,13 @@
 import type { AppState, GameMode, GameRound } from '../types/index.ts';
 import { AVATAR_CATEGORIES } from './avatars.ts';
 import { BitReader, BitWriter, bitsFor } from './bitStream.ts';
-import { generateCardSequence, getMaxCardsPerPlayer, getTotalGames, getTrumpForGame } from './gameLogic.ts';
+import {
+  generateCardSequence,
+  getMaxCardsPerPlayer,
+  getTotalGames,
+  getTrumpForGame,
+  MIN_PLAYERS,
+} from './gameLogic.ts';
 import { computeRoundScores } from './scoreCalculation.ts';
 
 /*
@@ -18,8 +24,8 @@ const VERSION_BITS = 4;
 const GAME_MODES: GameMode[] = ['classic', 'advance', 'pro'];
 const MODE_BITS = 2;
 
-const MIN_PLAYERS = 3;
-const MAX_PLAYERS = 52;
+// One card each. Links made before games were limited to MAX_PLAYERS can hold more players than that.
+const MAX_SHARED_PLAYERS = 52;
 const COUNT_BITS = 6;
 
 const AVATAR_CATEGORY_BITS = 3;
@@ -136,7 +142,7 @@ export function decodeCompactGame(bytes: Uint8Array): AppState {
   const gameId = readGameId(reader);
 
   const playerCount = reader.read(COUNT_BITS);
-  if (playerCount < MIN_PLAYERS || playerCount > MAX_PLAYERS) throw new Error('Unsupported number of players');
+  if (playerCount < MIN_PLAYERS || playerCount > MAX_SHARED_PLAYERS) throw new Error('Unsupported number of players');
   const players = Array.from({ length: playerCount }, (_, i) => ({
     id: `p${i + 1}`,
     name: readText(reader),

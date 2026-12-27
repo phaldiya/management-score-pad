@@ -20,6 +20,12 @@ export interface PlayerRoundData {
   isDealer: boolean;
 }
 
+export interface RoundPlay {
+  playerId: string;
+  bid: number;
+  result: number;
+}
+
 export interface GameRound {
   gameIndex: number;
   gameNumber: number;
@@ -48,6 +54,7 @@ export type AppAction =
   | { type: 'COMPLETE_ROUND'; results: { playerId: string; result: number }[] }
   | { type: 'REORDER_PLAYERS'; fromIndex: number; toIndex: number }
   | { type: 'UPDATE_BIDS'; bids: { playerId: string; bid: number }[] }
+  | { type: 'EDIT_ROUND'; roundIndex: number; plays: RoundPlay[] }
   | { type: 'SET_GAME_MODE'; mode: GameMode }
   | { type: 'UNDO_LAST_ROUND' }
   | { type: 'RESET_GAME' }

@@ -24,6 +24,13 @@ export const initialState: AppState = {
   totalGames: 0,
 };
 
+function saveIfFinished(state: AppState): void {
+  const completedCount = state.rounds.filter((r) => r.phase === 'completed').length;
+  if (state.totalGames > 0 && completedCount === state.totalGames) {
+    saveCompletedGame(state);
+  }
+}
+
 export function appReducer(state: AppState, action: AppAction): AppState {
   switch (action.type) {
     case 'SET_PLAYERS':
@@ -89,10 +96,23 @@ export function appReducer(state: AppState, action: AppAction): AppState {
       current.phase = 'completed';
       rounds[state.currentRoundIndex] = current;
       const newState = { ...state, rounds };
-      const completedCount = rounds.filter((r) => r.phase === 'completed').length;
-      if (completedCount === state.totalGames) {
-        saveCompletedGame(newState);
-      }
+      saveIfFinished(newState);
+      return newState;
+    }
+
+    case 'EDIT_ROUND': {
+      if (state.rounds[action.roundIndex]?.phase !== 'completed') return state;
+      const rounds = state.rounds.map((round, index) => {
+        if (index !== action.roundIndex) return round;
+        const playerData = round.playerData.map((pd) => {
+          const play = action.plays.find((p) => p.playerId === pd.playerId);
+          return play ? { ...pd, bid: play.bid, result: play.result } : pd;
+        });
+        return { ...round, playerData: computeRoundScores(playerData, state.gameMode) };
+      });
+      const newState = { ...state, rounds };
+      // Correcting a finished game has to correct its history entry too.
+      saveIfFinished(newState);
       return newState;
     }
 
@@ -107,10 +127,7 @@ export function appReducer(state: AppState, action: AppAction): AppState {
       );
       const newState = { ...state, gameMode: action.mode, rounds };
       // Switching after the last play would leave the stored history entry with stale scores.
-      const completedCount = rounds.filter((r) => r.phase === 'completed').length;
-      if (state.totalGames > 0 && completedCount === state.totalGames) {
-        saveCompletedGame(newState);
-      }
+      saveIfFinished(newState);
       return newState;
     }
 

@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 import { useAppContext } from '../../context/AppContext.tsx';
 import { getRandomAvatar } from '../../lib/avatars.ts';
-import { MAX_PLAYER_NAME_LENGTH } from '../../lib/gameLogic.ts';
+import { MAX_PLAYER_NAME_LENGTH, MAX_PLAYERS } from '../../lib/gameLogic.ts';
 import { getStoredAvatar, rememberAvatars } from '../../lib/storage.ts';
 import AvatarPicker from '../shared/AvatarPicker.tsx';
 import { PlusIcon } from '../shared/Icons.tsx';
@@ -43,6 +43,10 @@ export default function AddPlayerInline() {
     setAvatar(getRandomAvatar([...state.players.map((p) => p.avatar), avatar]));
     setAvatarManual(false);
   };
+
+  if (state.players.length >= MAX_PLAYERS) {
+    return <p className="mt-4 text-sm text-gray-600">{MAX_PLAYERS} players is the maximum.</p>;
+  }
 
   return (
     <div className="mt-4 flex flex-col items-center">

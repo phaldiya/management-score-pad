@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router';
 
 import { useAppContext } from '../../context/AppContext.tsx';
 import { getRandomAvatar } from '../../lib/avatars.ts';
-import { MAX_PLAYER_NAME_LENGTH } from '../../lib/gameLogic.ts';
+import { MAX_PLAYER_NAME_LENGTH, MAX_PLAYERS, MIN_PLAYERS } from '../../lib/gameLogic.ts';
 import { clearActiveGame, getStoredAvatar, loadActiveGame, rememberAvatars } from '../../lib/storage.ts';
 import { useDragReorder } from '../../lib/useDragReorder.ts';
 import type { AppState } from '../../types/index.ts';
@@ -32,7 +32,7 @@ function createInitialPlayers(count: number): DraftPlayer[] {
 export default function SetupPage() {
   const { state, dispatch } = useAppContext();
   const navigate = useNavigate();
-  const [players, setPlayers] = useState<DraftPlayer[]>(() => createInitialPlayers(3));
+  const [players, setPlayers] = useState<DraftPlayer[]>(() => createInitialPlayers(MIN_PLAYERS));
   const [savedGame, setSavedGame] = useState<AppState | null>(null);
   const [pickerOpen, setPickerOpen] = useState<number | null>(null);
   const { dragIndex, overIndex, getDragProps, getHandleProps } = useDragReorder(players, setPlayers);
@@ -108,7 +108,7 @@ export default function SetupPage() {
 
   const hasDuplicates = duplicateIndices.size > 0;
   const hasTooShort = tooShortIndices.size > 0;
-  const canStart = filledPlayers.length >= 3 && !hasDuplicates && !hasTooShort;
+  const canStart = filledPlayers.length >= MIN_PLAYERS && !hasDuplicates && !hasTooShort;
 
   const handleStart = () => {
     const gamePlayers = filledPlayers.map((p) => ({
@@ -201,7 +201,7 @@ export default function SetupPage() {
                         : 'border-gray-300 focus:border-blue-500 focus:ring-blue-500'
                     }`}
                   />
-                  {index >= 3 && (
+                  {index >= MIN_PLAYERS && (
                     <Tooltip text="Remove player">
                       <button
                         type="button"
@@ -237,7 +237,7 @@ export default function SetupPage() {
             ))}
           </div>
 
-          {players.length < 6 && (
+          {players.length < MAX_PLAYERS ? (
             <button
               type="button"
               onClick={addPlayer}
@@ -247,6 +247,8 @@ export default function SetupPage() {
               <PlusIcon className="h-4 w-4" />
               Add Player
             </button>
+          ) : (
+            <p className="mt-3 text-center text-sm text-gray-600">{MAX_PLAYERS} players is the maximum.</p>
           )}
 
           <button

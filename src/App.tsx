@@ -17,7 +17,7 @@ function AppLayout() {
         Skip to main content
       </a>
       <Header />
-      <main id="main-content" className="flex flex-1 flex-col overflow-y-auto">
+      <main id="main-content" className="relative flex flex-1 flex-col overflow-y-auto">
         <ErrorBoundary>
           <Routes>
             <Route index element={<SetupPage />} />

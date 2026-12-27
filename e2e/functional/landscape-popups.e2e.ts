@@ -54,6 +54,19 @@ for (const { name, viewport } of PHONES) {
       await expect(dialog.getByRole('heading', { name: 'Details' })).toBeVisible();
       await expectReachable(dialog);
       await expect(dialog.getByText('Nicholas')).toBeInViewport({ ratio: 1 });
+
+      await dialog.getByRole('button', { name: 'Edit play 1' }).click();
+      await expectReachable(dialog, 'Save Changes');
+    });
+
+    test('the page itself does not scroll once the game starts', async ({ page }) => {
+      await startSixPlayerGame(page);
+      const { height, scrollTop } = await page.evaluate(() => ({
+        height: document.documentElement.scrollHeight,
+        scrollTop: document.documentElement.scrollTop,
+      }));
+      expect(height).toBe(viewport.height);
+      expect(scrollTop).toBe(0);
     });
 
     test('header popups keep their buttons on screen', async ({ page }) => {
