@@ -257,3 +257,27 @@ test.describe('Winner Screen', () => {
     await expect(page).toHaveScreenshot('winner-popup-6-players.png');
   });
 });
+
+test.describe('Dark Mode', () => {
+  test.use({ colorScheme: 'dark' });
+
+  test('setup page', async ({ page }) => {
+    await page.goto('/');
+    await expect(page).toHaveScreenshot('dark-setup.png');
+  });
+
+  test('bid popup with 6 players', async ({ page }) => {
+    await setupGame(page, ['Alice', 'Bob', 'Charlie', 'Diana', 'Eve', 'Frank']);
+    await page.getByRole('button', { name: 'Start First Play' }).click();
+    await expect(page.getByText('Place Bids')).toBeVisible();
+    await expect(page).toHaveScreenshot('dark-bid-popup-6-players.png');
+  });
+
+  test('winner popup with 3 players', async ({ page }) => {
+    await playFullGame(page, ['Alice', 'Bob', 'Charlie']);
+    await page.getByRole('button', { name: 'Game Complete!' }).click();
+    await page.waitForTimeout(500);
+    await page.evaluate(() => document.querySelectorAll('.confetti-piece').forEach((el) => el.remove()));
+    await expect(page).toHaveScreenshot('dark-winner-popup-3-players.png');
+  });
+});

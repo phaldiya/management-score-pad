@@ -4,6 +4,7 @@ import { appReducer, initialState } from '../context/AppContext.tsx';
 import type { AppState, GameMode } from '../types/index.ts';
 import { ALL_AVATARS } from './avatars.ts';
 import { decodeCompactGame, encodeCompactGame, isCompactGame } from './compactGame.ts';
+import { MAX_PLAYER_NAME_LENGTH } from './gameLogic.ts';
 
 const NAMES = ['Isabella', 'Jonathan', 'Kimberly', 'Lawrence', 'Margaret', 'Nicholas', 'Penelope'];
 
@@ -126,5 +127,18 @@ describe('compactGame', () => {
     const baseLength = 'https://phaldiya.github.io/management-score-pad/#/import?d=.'.length;
     const encodedLength = Math.ceil((encodeCompactGame(playGame({ playerCount })).length * 4) / 3);
     expect(baseLength + encodedLength).toBeLessThan(300);
+  });
+
+  it.each([
+    ['Latin', 'W'],
+    ['Hindi', 'प'],
+  ])('keeps the link linkable with 6 of the longest %s names', (_script, letter) => {
+    const state = playGame({ playerCount: 6 });
+    const longest = state.players.map((p, i) => ({ ...p, name: `${letter.repeat(MAX_PLAYER_NAME_LENGTH - 1)}${i}` }));
+    const game = { ...state, players: longest };
+    expectRoundTrip(game);
+    const baseLength = 'https://phaldiya.github.io/management-score-pad/#/import?d=.'.length;
+    const encodedLength = Math.ceil((encodeCompactGame(game).length * 4) / 3);
+    expect(baseLength + encodedLength).toBeLessThan(600);
   });
 });

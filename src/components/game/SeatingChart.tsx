@@ -64,6 +64,7 @@ export default function SeatingChart({ players }: SeatingChartProps) {
                   <circle cx={x} cy={y} r={14} />
                 </clipPath>
               </defs>
+              <circle cx={x} cy={y} r={14} className="fill-transparent dark:fill-gray-700" />
               <image
                 href={getAvatarDataUri(player.avatar)}
                 x={x - 14}

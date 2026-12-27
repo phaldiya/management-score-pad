@@ -3,6 +3,70 @@
 /* Phones held sideways, where there is only room for a few rows. */
 @custom-variant short (@media (orientation: landscape) and (max-height: 480px));
 
+/* Follows the device setting. Anything inside .light-only, such as a playing card, keeps its light colours. */
+@custom-variant dark {
+  @media (prefers-color-scheme: dark) {
+    &:not(.light-only, .light-only *) {
+      @slot;
+    }
+  }
+}
+
+@theme {
+  --color-surface: #ffffff;
+  --color-table-head: var(--color-gray-600);
+}
+
+@layer theme {
+  /* Dark mode flips the neutral scale and darkens the pale tints, so components keep one set of colour classes.
+     Strong colours (500 and up) stay as they are, because buttons put white text on them. */
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --color-surface: #18202d;
+      --color-table-head: #263143;
+      --color-gray-50: #0e141d;
+      --color-gray-100: #222c3b;
+      --color-gray-200: #303c4e;
+      --color-gray-300: #46546a;
+      --color-gray-400: #8d99ab;
+      --color-gray-500: #a3adbc;
+      --color-gray-600: #b9c1cd;
+      --color-gray-700: #d3d8e0;
+      --color-gray-800: #e4e8ed;
+      --color-gray-900: #f3f5f8;
+      --color-red-50: #35191d;
+      --color-red-100: #4a2126;
+      --color-red-200: #6b2d34;
+      --color-green-50: #122b1f;
+      --color-green-100: #183a29;
+      --color-blue-50: #16263f;
+      --color-blue-100: #1d3358;
+      --color-amber-50: #30240f;
+      --color-amber-100: #463413;
+      --color-amber-200: #6a4e1a;
+      --color-emerald-100: #123b2e;
+      --color-yellow-50: #30290f;
+    }
+
+    .light-only {
+      color-scheme: light;
+      --color-surface: #ffffff;
+      --color-gray-300: #d1d5db;
+      --color-gray-900: #111827;
+    }
+  }
+}
+
+@layer base {
+  /* Fingers need bigger targets than a mouse pointer. */
+  @media (pointer: coarse) {
+    button {
+      min-width: 44px;
+      min-height: 44px;
+    }
+  }
+}
+
 /* Bid/result fields use explicit +/- steppers, so hide the native number spinners. */
 input[type="number"] {
   appearance: textfield;
@@ -16,19 +80,13 @@ input[type="number"]::-webkit-outer-spin-button {
 }
 
 :root {
-  --color-primary: #2563eb;
-  --color-primary-hover: #1d4ed8;
-  --color-bg: #f8fafc;
-  --color-surface: #ffffff;
-  --color-border: #e2e8f0;
-  --color-text: #1e293b;
-  --color-text-secondary: #475569;
+  color-scheme: light dark;
 }
 
 body {
   margin: 0;
-  background-color: var(--color-bg);
-  color: var(--color-text);
+  background-color: var(--color-gray-50);
+  color: var(--color-gray-800);
   font-family: system-ui, -apple-system, sans-serif;
 }
 
@@ -50,12 +108,12 @@ button {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--color-border);
+  background: var(--color-gray-200);
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--color-text-secondary);
+  background: var(--color-gray-600);
 }
 
 /* Score transition animations */
@@ -86,7 +144,7 @@ button {
     background-color: inherit;
   }
   15% {
-    background-color: #fef08a;
+    background-color: light-dark(#fef08a, #6a5a14);
   }
   100% {
     background-color: inherit;

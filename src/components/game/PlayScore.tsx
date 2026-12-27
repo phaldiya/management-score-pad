@@ -91,12 +91,12 @@ export default function PlayScore({ playerData, phase, isLeader = false }: PlayS
   const resultDisplay = phase === 'completed' ? result : '-';
   return (
     <td
-      className={`relative h-16 min-w-20 border border-gray-200 px-2 py-1 ${bgColor} ${showCellHighlight ? 'animate-cell-highlight' : ''}`}
+      className={`relative h-16 border border-gray-200 px-0.5 py-1 sm:px-2 ${bgColor} ${showCellHighlight ? 'animate-cell-highlight' : ''}`}
     >
       {showConfetti && <MiniConfetti />}
       <div className="flex h-full flex-col items-center justify-center">
         <div
-          className={`inline-flex items-center text-lg leading-tight font-bold ${phase === 'completed' ? (made ? 'text-green-700' : 'text-red-600') : 'text-gray-900'}`}
+          className={`inline-flex items-center text-lg leading-tight font-bold ${phase === 'completed' ? (made ? 'text-green-700 dark:text-green-400' : 'text-red-600 dark:text-red-400') : 'text-gray-900'}`}
         >
           {/* Shape cue so made/missed does not rely on color alone (WCAG 1.4.1). */}
           {phase === 'completed' &&
@@ -107,13 +107,19 @@ export default function PlayScore({ playerData, phase, isLeader = false }: PlayS
             ))}
           {phase === 'completed' ? animateScore ? <AnimatedNumber value={score ?? 0} /> : score : '-'}
           {isDealer && (
-            <img src={`${import.meta.env.BASE_URL}dealer.png`} alt="Dealer" className="ml-0.5 h-3 w-3 self-start" />
+            <img
+              src={`${import.meta.env.BASE_URL}dealer.png`}
+              alt="Dealer"
+              className="absolute top-0.5 right-0.5 h-3 w-3 sm:static sm:ml-0.5 sm:self-start"
+            />
           )}
         </div>
-        <div className="mt-1.5 flex items-center gap-1 text-xs leading-tight">
-          <span className="rounded-full bg-blue-100 px-1.5 py-0.5 font-medium text-blue-700">{bid}</span>
+        <div className="mt-1.5 flex items-center gap-0.5 text-xs leading-tight sm:gap-1">
+          <span className="rounded-full bg-blue-100 px-1 py-0.5 font-medium text-blue-700 sm:px-1.5 dark:text-blue-300">
+            {bid}
+          </span>
           <span className="text-gray-300">/</span>
-          <span className="rounded-full bg-emerald-100 px-1.5 py-0.5 font-medium text-emerald-700">
+          <span className="rounded-full bg-emerald-100 px-1 py-0.5 font-medium text-emerald-700 sm:px-1.5 dark:text-emerald-300">
             {resultDisplay}
           </span>
         </div>

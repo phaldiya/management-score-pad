@@ -26,7 +26,7 @@ export default function GameStatsPanel({ players, rounds }: GameStatsPanelProps)
   const mostAccurate = [...stats.perPlayer].sort((a, b) => b.accuracy - a.accuracy)[0];
 
   return (
-    <section className="border-t border-gray-200 bg-white px-4 py-4" aria-label="Game insights">
+    <section className="bg-surface border-t border-gray-200 px-4 py-4" aria-label="Game insights">
       <h2 className="mb-3 text-xs font-semibold tracking-wider text-gray-500 uppercase">Insights</h2>
 
       <div className="flex flex-wrap gap-2">

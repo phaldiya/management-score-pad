@@ -1,3 +1,4 @@
+import { isSuitRed } from '../../lib/gameLogic.ts';
 import type { GameMode, Suit } from '../../types/index.ts';
 
 interface IconProps {
@@ -23,7 +24,7 @@ export function SuitIcon({ suit, className = 'h-5 w-5' }: { suit: Suit; classNam
     <img
       src={`${import.meta.env.BASE_URL}${SUIT_ICON_FILES[suit]}`}
       alt={SUIT_LABELS[suit]}
-      className={`inline-block ${className}`}
+      className={`inline-block ${isSuitRed(suit) ? '' : 'dark:invert'} ${className}`}
     />
   );
 }

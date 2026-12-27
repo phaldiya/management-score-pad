@@ -68,7 +68,7 @@ export default function GameHistoryPopup({ gameInProgress, onRematch, onClose }:
                       <button
                         type="button"
                         onClick={() => handleDelete(entry.id)}
-                        className="text-gray-400 hover:text-red-500"
+                        className="inline-flex items-center justify-center text-gray-400 hover:text-red-500 dark:hover:text-red-400"
                         aria-label="Delete game from history"
                       >
                         <TrashIcon className="h-4 w-4" />
@@ -96,7 +96,9 @@ export default function GameHistoryPopup({ gameInProgress, onRematch, onClose }:
                   </div>
                   {confirmId === entry.id ? (
                     <div className="mt-3 flex items-center gap-2">
-                      <span className="flex-1 text-xs text-amber-700">End current game and rematch?</span>
+                      <span className="flex-1 text-xs text-amber-700 dark:text-amber-300">
+                        End current game and rematch?
+                      </span>
                       <button
                         type="button"
                         onClick={() => handleRematch(entry)}
@@ -116,7 +118,7 @@ export default function GameHistoryPopup({ gameInProgress, onRematch, onClose }:
                     <button
                       type="button"
                       onClick={() => handleRematch(entry)}
-                      className="mt-3 w-full rounded-lg border border-gray-300 py-1.5 text-sm font-medium text-gray-700 hover:border-blue-400 hover:text-blue-600"
+                      className="mt-3 w-full rounded-lg border border-gray-300 py-1.5 text-sm font-medium text-gray-700 hover:border-blue-400 hover:text-blue-600 dark:hover:text-blue-400"
                     >
                       Rematch these players
                     </button>
@@ -133,7 +135,7 @@ export default function GameHistoryPopup({ gameInProgress, onRematch, onClose }:
           <button
             type="button"
             onClick={handleClear}
-            className="w-full rounded-lg py-2 text-sm font-medium text-gray-500 hover:bg-gray-100 hover:text-red-600"
+            className="w-full rounded-lg py-2 text-sm font-medium text-gray-500 hover:bg-gray-100 hover:text-red-600 dark:hover:text-red-400"
           >
             Clear all history
           </button>

@@ -18,7 +18,7 @@ export function Popup({ labelledBy, className, children }: PopupProps) {
       aria-modal="true"
       aria-labelledby={labelledBy}
     >
-      <div className={`flex max-h-full w-full flex-col overflow-hidden rounded-lg bg-white shadow-xl ${className}`}>
+      <div className={`bg-surface flex max-h-full w-full flex-col overflow-hidden rounded-lg shadow-xl ${className}`}>
         {children}
       </div>
     </div>
@@ -33,13 +33,18 @@ interface PopupHeaderProps {
 
 export function PopupHeader({ onClose, closeTooltip, children }: PopupHeaderProps) {
   const closeButton = (
-    <button type="button" onClick={onClose} className="text-gray-600 hover:text-gray-900" aria-label="Close">
+    <button
+      type="button"
+      onClick={onClose}
+      className="inline-flex shrink-0 items-center justify-center text-gray-600 hover:text-gray-900 pointer-coarse:-mr-3"
+      aria-label="Close"
+    >
       <CloseIcon />
     </button>
   );
 
   return (
-    <div className="short:py-1.5 flex shrink-0 items-center justify-between border-b border-gray-200 px-4 py-3">
+    <div className="short:py-1.5 short:pointer-coarse:py-0 flex shrink-0 items-center justify-between border-b border-gray-200 px-4 py-3 pointer-coarse:py-1">
       {children}
       {closeTooltip ? <Tooltip text={closeTooltip}>{closeButton}</Tooltip> : closeButton}
     </div>

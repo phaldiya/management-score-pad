@@ -75,7 +75,7 @@ export default function ImportPage() {
   if (error) {
     return (
       <div className="flex flex-1 items-center justify-center p-4">
-        <div className="w-full max-w-md rounded-lg bg-white p-6 shadow-lg">
+        <div className="bg-surface w-full max-w-md rounded-lg p-6 shadow-lg">
           <h2 className="mb-2 text-lg font-bold text-gray-900">Import Failed</h2>
           <p className="mb-4 text-sm text-gray-600">{error}</p>
           <button
@@ -97,7 +97,7 @@ export default function ImportPage() {
 
   return (
     <div className="flex flex-1 items-center justify-center p-4">
-      <div className="w-full max-w-md rounded-lg bg-white p-6 shadow-lg">
+      <div className="bg-surface w-full max-w-md rounded-lg p-6 shadow-lg">
         <h2 className="mb-4 text-lg font-bold text-gray-900">Import Game</h2>
 
         <div className="mb-4 rounded-lg bg-gray-50 p-3">
@@ -110,8 +110,8 @@ export default function ImportPage() {
 
         {hasExistingGame && (
           <div className="mb-4 rounded-lg border border-amber-200 bg-amber-50 p-3">
-            <p className="text-sm font-medium text-amber-800">Warning: Active game in progress</p>
-            <p className="text-xs text-amber-700">Importing will replace your current game.</p>
+            <p className="text-sm font-medium text-amber-800 dark:text-amber-200">Warning: Active game in progress</p>
+            <p className="text-xs text-amber-700 dark:text-amber-300">Importing will replace your current game.</p>
           </div>
         )}
 

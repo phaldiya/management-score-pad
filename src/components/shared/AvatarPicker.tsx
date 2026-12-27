@@ -35,7 +35,7 @@ export default function AvatarPicker({ selected, onSelect, onClose, playerName }
             <span className="mb-1 block text-[10px] font-semibold tracking-wider text-gray-600 uppercase">
               {cat.label}
             </span>
-            <div className="grid grid-cols-10 gap-1.5">
+            <div className="grid grid-cols-10 gap-1.5 pointer-coarse:grid-cols-[repeat(auto-fill,minmax(44px,1fr))]">
               {cat.avatars.map((avatar) => (
                 <button
                   key={avatar}
@@ -51,7 +51,11 @@ export default function AvatarPicker({ selected, onSelect, onClose, playerName }
                       : 'border-transparent hover:border-gray-300'
                   }`}
                 >
-                  <img src={getAvatarDataUri(avatar)} alt={avatar} className="h-full w-full object-cover" />
+                  <img
+                    src={getAvatarDataUri(avatar)}
+                    alt={avatar}
+                    className="h-full w-full object-cover dark:bg-gray-700"
+                  />
                 </button>
               ))}
             </div>

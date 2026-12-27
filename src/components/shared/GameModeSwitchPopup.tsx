@@ -48,7 +48,7 @@ export function GameModeSwitchPopup({ initialMode, onClose }: GameModeSwitchPopu
                     {mode.label}
                   </span>
                   {mode.value === state.gameMode && (
-                    <span className="ml-auto rounded-full bg-gray-700 px-2 py-0.5 text-[10px] font-medium text-white">
+                    <span className="ml-auto rounded-full bg-gray-700 px-2 py-0.5 text-[10px] font-medium text-gray-50">
                       Current
                     </span>
                   )}

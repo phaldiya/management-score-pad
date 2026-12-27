@@ -107,7 +107,7 @@ export function Tooltip({ text, children, offset = 6, block = false }: TooltipPr
             ref={tooltipRef}
             id={tooltipId}
             role="tooltip"
-            className="pointer-events-none fixed z-50 rounded bg-gray-800 px-2 py-1 text-xs whitespace-nowrap text-white shadow-lg transition-opacity duration-150"
+            className="pointer-events-none fixed z-50 rounded bg-gray-800 px-2 py-1 text-xs whitespace-nowrap text-gray-50 shadow-lg transition-opacity duration-150 pointer-coarse:hidden"
             style={{
               top: position?.top ?? -9999,
               left: position?.left ?? -9999,

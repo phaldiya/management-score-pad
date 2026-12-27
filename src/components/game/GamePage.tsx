@@ -3,6 +3,8 @@ import { Navigate } from 'react-router';
 
 import { useAppContext } from '../../context/AppContext.tsx';
 import { getTrumpForGame } from '../../lib/gameLogic.ts';
+import { vibrateOnSuccess } from '../../lib/haptics.ts';
+import { keepScreenAwake } from '../../lib/wakeLock.ts';
 import { SuitIcon } from '../shared/Icons.tsx';
 import { Popup, PopupBody, PopupFooter, PopupHeader } from '../shared/Popup.tsx';
 import DealerIndicator from './DealerIndicator.tsx';
@@ -77,6 +79,9 @@ export default function GamePage() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [handleKeyDown]);
 
+  const isGameRunning = state.gamePhase === 'playing' && completedRounds.length < state.totalGames;
+  useEffect(() => (isGameRunning ? keepScreenAwake() : undefined), [isGameRunning]);
+
   if (state.gamePhase !== 'playing' || state.players.length === 0) {
     return <Navigate to="/" replace />;
   }
@@ -103,7 +108,7 @@ export default function GamePage() {
         onUndoLastRound={() => setPopup('undo')}
       />
 
-      <div className="border-t border-gray-200 bg-white p-4">
+      <div className="bg-surface border-t border-gray-200 p-4">
         <DealerIndicator
           players={players}
           currentRound={currentRound}
@@ -146,6 +151,7 @@ export default function GamePage() {
           round={currentRound}
           onSubmit={(results) => {
             dispatch({ type: 'COMPLETE_ROUND', results });
+            vibrateOnSuccess();
             setPopup('none');
           }}
           onClose={() => setPopup('none')}
@@ -220,6 +226,7 @@ export default function GamePage() {
           rounds={rounds}
           players={players}
           onClose={() => setPopup('none')}
+          onDelete={rounds[selectedRoundIndex] === lastCompletedRound ? () => setPopup('undo') : undefined}
         />
       )}
     </div>

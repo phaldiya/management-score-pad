@@ -1,9 +1,10 @@
-import { toPng } from 'html-to-image';
+import { toBlob } from 'html-to-image';
 import { useEffect, useRef, useState } from 'react';
 
 import { getCumulativeScore } from '../../lib/scoreCalculation.ts';
+import { canShareImages, shareOrDownloadImage } from '../../lib/shareImage.ts';
 import type { GameRound, Player } from '../../types/index.ts';
-import { CloseIcon, DownloadIcon } from '../shared/Icons.tsx';
+import { CloseIcon, DownloadIcon, ShareIcon } from '../shared/Icons.tsx';
 import PlayerAvatar from '../shared/PlayerAvatar.tsx';
 import { Popup } from '../shared/Popup.tsx';
 import { Tooltip } from '../shared/Tooltip.tsx';
@@ -53,6 +54,7 @@ export default function GameCompletePopup({ players, rounds, onClose, onNewGame,
   const cardRef = useRef<HTMLDivElement>(null);
   const [downloading, setDownloading] = useState(false);
   const [downloadError, setDownloadError] = useState(false);
+  const [canShare] = useState(canShareImages);
 
   const lastIndex = rounds.length - 1;
   const standings = players
@@ -76,11 +78,9 @@ export default function GameCompletePopup({ players, rounds, onClose, onNewGame,
     setDownloadError(false);
     setDownloading(true);
     try {
-      const dataUrl = await toPng(cardRef.current, { pixelRatio: 2, backgroundColor: '#ffffff', cacheBust: true });
-      const link = document.createElement('a');
-      link.download = toFileName(winners.map((w) => w.player.name));
-      link.href = dataUrl;
-      link.click();
+      const image = await toBlob(cardRef.current, { pixelRatio: 2, cacheBust: true });
+      if (!image) throw new Error('The browser returned an empty image');
+      await shareOrDownloadImage(image, toFileName(winners.map((w) => w.player.name)));
     } catch {
       setDownloadError(true);
     } finally {
@@ -100,7 +100,7 @@ export default function GameCompletePopup({ players, rounds, onClose, onNewGame,
           <button
             type="button"
             onClick={onClose}
-            className="absolute top-3 right-3 z-10 text-gray-500 hover:text-gray-900"
+            className="absolute top-3 right-3 z-10 inline-flex items-center justify-center text-gray-500 hover:text-gray-900 pointer-coarse:top-0 pointer-coarse:right-0"
             aria-label="Close"
           >
             <CloseIcon />
@@ -109,14 +109,14 @@ export default function GameCompletePopup({ players, rounds, onClose, onNewGame,
 
         {/* Captured region for the downloadable PNG (excludes close + action buttons). */}
         <div className="short:pt-0 min-h-0 overflow-y-auto overscroll-contain pt-6">
-          <div ref={cardRef} className="bg-white px-6 pt-7 pb-5">
+          <div ref={cardRef} className="bg-surface px-6 pt-7 pb-5">
             <div className="animate-winner-bounce mb-4 flex flex-col items-center gap-1 py-2">
               <span className="animate-crown-float text-5xl">&#x1F451;</span>
               <span className="text-sm text-gray-500">Congratulations</span>
-              <h2 id="game-complete-title" className="text-center text-2xl font-bold text-gray-900">
+              <h2 id="game-complete-title" className="text-center text-2xl font-bold wrap-anywhere text-gray-900">
                 {winners.map((w) => w.player.name).join(' & ')}
               </h2>
-              <span className="text-lg font-bold text-amber-500">{topScore} pts</span>
+              <span className="text-lg font-bold text-amber-500 dark:text-amber-300">{topScore} pts</span>
             </div>
 
             <h3 className="mb-3 text-center text-sm font-semibold tracking-wider text-gray-700 uppercase">
@@ -133,7 +133,7 @@ export default function GameCompletePopup({ players, rounds, onClose, onNewGame,
                     }`}
                     style={{ animationDelay: `${index * 0.1}s` }}
                   >
-                    <div className="flex items-center gap-3">
+                    <div className="flex min-w-0 items-center gap-3">
                       <span
                         className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-bold ${
                           s.score === topScore ? 'bg-amber-400 text-white' : 'bg-gray-200 text-gray-600'
@@ -142,9 +142,9 @@ export default function GameCompletePopup({ players, rounds, onClose, onNewGame,
                         {rank}
                       </span>
                       <PlayerAvatar avatar={s.player.avatar} name={s.player.name} size="sm" />
-                      <span className="font-medium text-gray-900">{s.player.name}</span>
+                      <span className="truncate font-medium text-gray-900">{s.player.name}</span>
                     </div>
-                    <span className="text-lg font-bold text-blue-600">{s.score}</span>
+                    <span className="text-lg font-bold text-blue-600 dark:text-blue-400">{s.score}</span>
                   </div>
                 );
               })}
@@ -166,7 +166,7 @@ export default function GameCompletePopup({ players, rounds, onClose, onNewGame,
             <button
               type="button"
               onClick={onNewGame}
-              className="flex-1 rounded-lg border border-gray-300 py-2 font-medium text-gray-700 hover:border-blue-400 hover:text-blue-600"
+              className="flex-1 rounded-lg border border-gray-300 py-2 font-medium text-gray-700 hover:border-blue-400 hover:text-blue-600 dark:hover:text-blue-400"
             >
               New Game
             </button>
@@ -175,14 +175,14 @@ export default function GameCompletePopup({ players, rounds, onClose, onNewGame,
             type="button"
             onClick={handleDownload}
             disabled={downloading}
-            className="short:mt-0 short:w-auto short:shrink-0 short:px-4 mt-2 flex w-full items-center justify-center gap-2 rounded-lg border border-gray-300 py-2 font-medium text-gray-700 hover:border-blue-400 hover:text-blue-600 disabled:cursor-not-allowed disabled:opacity-50"
+            className="short:mt-0 short:w-auto short:shrink-0 short:px-4 mt-2 flex w-full items-center justify-center gap-2 rounded-lg border border-gray-300 py-2 font-medium text-gray-700 hover:border-blue-400 hover:text-blue-600 disabled:cursor-not-allowed disabled:opacity-50 dark:hover:text-blue-400"
           >
-            <DownloadIcon className="h-4 w-4" />
-            {downloading ? 'Preparing…' : 'Download PNG'}
+            {canShare ? <ShareIcon className="h-4 w-4" /> : <DownloadIcon className="h-4 w-4" />}
+            {downloading ? 'Preparing…' : canShare ? 'Share Result' : 'Download PNG'}
           </button>
         </div>
         {downloadError && (
-          <p className="shrink-0 px-4 pb-3 text-center text-xs text-red-600" role="alert">
+          <p className="shrink-0 px-4 pb-3 text-center text-xs text-red-600 dark:text-red-400" role="alert">
             Could not generate image. Please try again.
           </p>
         )}

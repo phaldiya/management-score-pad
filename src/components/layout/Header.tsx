@@ -14,6 +14,9 @@ import { Popup, PopupBody, PopupFooter, PopupHeader } from '../shared/Popup.tsx'
 import { Tooltip } from '../shared/Tooltip.tsx';
 import { TransferGamePopup } from '../shared/TransferGamePopup.tsx';
 
+const ICON_BUTTON =
+  'inline-flex items-center justify-center rounded bg-gray-100 p-1.5 text-gray-600 hover:bg-gray-200 focus:outline-2 focus:outline-offset-2 focus:outline-blue-600';
+
 export default function Header() {
   const { state, dispatch } = useAppContext();
   const navigate = useNavigate();
@@ -168,30 +171,30 @@ export default function Header() {
 
   return (
     <>
-      <header className="flex items-center justify-between border-b border-gray-200 bg-white px-4 py-3 shadow-sm">
-        <div className="flex items-center gap-2">
-          <button type="button" onClick={handleLogoTap} aria-label="Management Score Pad logo" className="flex">
+      <header className="bg-surface flex items-center justify-between border-b border-gray-200 px-4 py-3 shadow-sm pointer-coarse:px-2 pointer-coarse:py-1">
+        <div className="flex min-w-0 items-center gap-2">
+          <button
+            type="button"
+            onClick={handleLogoTap}
+            aria-label="Management Score Pad logo"
+            className="flex min-h-0 min-w-0 shrink-0"
+          >
             <AppIcon className="h-8 w-8" mode={state.gameMode} />
           </button>
-          <h1 className="text-lg font-bold text-gray-900">
+          <h1 className="truncate text-lg font-bold text-gray-900">
             Management<span className="hidden sm:inline"> Score Pad</span>
           </h1>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2 pointer-coarse:gap-1">
           <Tooltip text="Game rules">
-            <button
-              type="button"
-              className="rounded bg-gray-100 p-1.5 text-gray-600 hover:bg-gray-200 focus:outline-2 focus:outline-offset-2 focus:outline-blue-600"
-              onClick={() => setShowRules(true)}
-              aria-label="Game rules"
-            >
+            <button type="button" className={ICON_BUTTON} onClick={() => setShowRules(true)} aria-label="Game rules">
               <BookIcon className="h-4 w-4" />
             </button>
           </Tooltip>
           <Tooltip text="Keyboard shortcuts (?)">
             <button
               type="button"
-              className="rounded bg-gray-100 p-1.5 text-gray-600 hover:bg-gray-200 focus:outline-2 focus:outline-offset-2 focus:outline-blue-600"
+              className={`${ICON_BUTTON} pointer-coarse:hidden`}
               onClick={() => setShowShortcuts(true)}
               aria-label="Keyboard shortcuts"
             >
@@ -201,7 +204,7 @@ export default function Header() {
           <Tooltip text="Game history">
             <button
               type="button"
-              className="rounded bg-gray-100 p-1.5 text-gray-600 hover:bg-gray-200 focus:outline-2 focus:outline-offset-2 focus:outline-blue-600"
+              className={ICON_BUTTON}
               onClick={() => setShowHistory(true)}
               aria-label="Game history"
             >
@@ -212,7 +215,7 @@ export default function Header() {
             <Tooltip text="Transfer game (Shift+S)">
               <button
                 type="button"
-                className="rounded bg-gray-100 p-1.5 text-gray-600 hover:bg-gray-200 focus:outline-2 focus:outline-offset-2 focus:outline-blue-600"
+                className={ICON_BUTTON}
                 onClick={() => setShowTransfer(true)}
                 aria-label="Transfer game"
               >
@@ -224,7 +227,7 @@ export default function Header() {
             <Tooltip text="New game (Shift+N)">
               <button
                 type="button"
-                className="flex h-7 items-center rounded border border-gray-300 bg-white p-1.5 text-sm font-medium text-gray-700 hover:bg-gray-100 sm:px-3"
+                className="bg-surface flex h-7 items-center justify-center rounded border border-gray-300 p-1.5 text-sm font-medium text-gray-700 hover:bg-gray-100 sm:px-3"
                 onClick={handleNewGame}
                 aria-label="New game"
               >

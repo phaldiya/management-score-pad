@@ -87,10 +87,10 @@ export default function ScoreboardHeader({ players, rounds }: ScoreboardHeaderPr
 
   return (
     <thead>
-      <tr className="sticky top-0 z-20 bg-gray-600">
+      <tr className="bg-table-head sticky top-0 z-20">
         <th
           scope="col"
-          className="sticky left-0 z-30 w-[49px] border border-gray-500 bg-gray-600 px-1 py-2 text-center text-xs font-semibold tracking-wider text-gray-300 uppercase"
+          className="bg-table-head sticky left-0 z-30 w-[49px] border border-gray-500 px-1 py-2 text-center text-xs font-semibold tracking-wider text-gray-300 uppercase dark:border-gray-300 dark:text-gray-600"
         >
           Play
         </th>
@@ -104,7 +104,7 @@ export default function ScoreboardHeader({ players, rounds }: ScoreboardHeaderPr
               ref={(el) => {
                 thRefs.current[index] = el;
               }}
-              className={`min-w-[5rem] border border-gray-500 px-3 py-2 text-center ${canReorder ? 'focus:ring-2 focus:ring-blue-400 focus:outline-none focus:ring-inset' : ''} ${canReorder && dragIndex === index ? 'opacity-40' : ''} ${canReorder && overIndex === index && dragIndex !== index ? 'border-l-3 border-l-blue-400' : ''}`}
+              className={`border border-gray-500 px-0.5 py-2 text-center sm:px-2 lg:px-3 dark:border-gray-300 ${canReorder ? 'focus:ring-2 focus:ring-blue-400 focus:outline-none focus:ring-inset' : ''} ${canReorder && dragIndex === index ? 'opacity-40' : ''} ${canReorder && overIndex === index && dragIndex !== index ? 'border-l-3 border-l-blue-400' : ''}`}
               {...(canReorder
                 ? {
                     ...getDragProps(index),
@@ -114,45 +114,51 @@ export default function ScoreboardHeader({ players, rounds }: ScoreboardHeaderPr
                   }
                 : {})}
             >
-              <div className="flex items-center justify-center gap-2.5">
-                <span className="relative hidden sm:inline">
-                  <PlayerAvatar avatar={player.avatar} name={player.name} size={isLeader ? 'xs' : 'sm'} />
-                  {isLeader && (
-                    <span
-                      key={crownKeysRef.current[index]}
-                      className={`absolute -top-2 left-1/2 -translate-x-1/2 text-xs leading-none ${crownKeysRef.current[index] > 0 ? 'animate-crown-pop' : ''}`}
-                    >
-                      &#x1F451;
-                    </span>
-                  )}
-                </span>
-                <div>
-                  <div className="flex items-center justify-center gap-1">
-                    <span className="max-w-[6rem] truncate text-base font-bold text-white">
-                      {player.name}
-                      {isLeader && <sup className="pl-0.5 text-yellow-300">*</sup>}
-                    </span>
-                    {canReorder && (
-                      <Tooltip text="Drag or use ← → keys to reorder">
-                        <button
-                          type="button"
-                          className="cursor-grab touch-none text-gray-400 hover:text-white active:cursor-grabbing"
-                          aria-label={`Drag to reorder ${player.name}`}
-                          {...getHandleProps(index)}
-                        >
-                          <GripIcon className="h-3.5 w-3.5" />
-                        </button>
-                      </Tooltip>
+              <div className="@container">
+                <div className="flex items-center justify-center gap-1.5 @min-[9rem]:gap-2.5">
+                  <span className="relative hidden shrink-0 @min-[5.5rem]:inline">
+                    <PlayerAvatar avatar={player.avatar} name={player.name} size={isLeader ? 'xs' : 'sm'} />
+                    {isLeader && (
+                      <span
+                        key={crownKeysRef.current[index]}
+                        className={`absolute -top-2 left-1/2 -translate-x-1/2 text-xs leading-none ${crownKeysRef.current[index] > 0 ? 'animate-crown-pop' : ''}`}
+                      >
+                        &#x1F451;
+                      </span>
+                    )}
+                  </span>
+                  <div className="min-w-0">
+                    <div className="relative flex flex-col items-center justify-center gap-x-1 @min-[9rem]:flex-row">
+                      <span className="max-h-[2.5em] max-w-full overflow-hidden text-[11px] leading-tight font-bold tracking-tight text-ellipsis text-white @min-[4.5rem]:text-sm @min-[4.5rem]:tracking-normal @min-[9rem]:text-base">
+                        {player.name}
+                      </span>
+                      {isLeader && (
+                        <sup className="absolute -top-1 right-0 text-yellow-300 @min-[9rem]:static @min-[9rem]:self-start @min-[9rem]:pt-2">
+                          *
+                        </sup>
+                      )}
+                      {canReorder && (
+                        <Tooltip text="Drag or use ← → keys to reorder">
+                          <button
+                            type="button"
+                            className="inline-flex cursor-grab touch-none items-center justify-center text-gray-400 hover:text-white active:cursor-grabbing"
+                            aria-label={`Drag to reorder ${player.name}`}
+                            {...getHandleProps(index)}
+                          >
+                            <GripIcon className="h-3.5 w-3.5" />
+                          </button>
+                        </Tooltip>
+                      )}
+                    </div>
+                    {!canReorder && (
+                      <div
+                        key={flashKeysRef.current[index]}
+                        className={`text-xs font-medium text-blue-200 ${flashKeysRef.current[index] > 0 ? 'animate-score-flash' : ''}`}
+                      >
+                        <AnimatedNumber value={cumScore} />
+                      </div>
                     )}
                   </div>
-                  {!canReorder && (
-                    <div
-                      key={flashKeysRef.current[index]}
-                      className={`text-xs font-medium text-blue-200 ${flashKeysRef.current[index] > 0 ? 'animate-score-flash' : ''}`}
-                    >
-                      <AnimatedNumber value={cumScore} />
-                    </div>
-                  )}
                 </div>
               </div>
             </th>

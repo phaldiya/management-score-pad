@@ -1,5 +1,7 @@
 import type { Suit } from '../types/index.ts';
 
+export const MAX_PLAYER_NAME_LENGTH = 16;
+
 const TRUMP_ORDER: Suit[] = ['spades', 'hearts', 'clubs', 'diamonds'];
 
 export function getMaxCardsPerPlayer(numPlayers: number): number {

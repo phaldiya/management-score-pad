@@ -37,31 +37,35 @@ const Scoreboard = forwardRef<HTMLTableElement, ScoreboardProps>(function Scoreb
   ref,
 ) {
   const scrollRef = useRef<HTMLDivElement>(null);
-  const activeRowRef = useRef<HTMLTableRowElement>(null);
+  const lastRowRef = useRef<HTMLTableRowElement>(null);
   const lastCompletedIndex = getLastCompletedIndex(rounds);
   const leaderIds = getLeaderIds(players, rounds, lastCompletedIndex);
   const activeIndex = rounds.findIndex((r) => r.phase === 'in_progress');
 
-  // Keep the live play in view as the active round changes (new bid / results entered).
+  // Once a play is completed the insights below it come into view, but never at the cost of the latest scores.
   // biome-ignore lint/correctness/useExhaustiveDependencies: re-run when the active round changes
   useEffect(() => {
-    if (activeRowRef.current) {
-      activeRowRef.current.scrollIntoView({ block: 'nearest' });
-    } else if (scrollRef.current) {
-      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
-    }
+    if (!scrollRef.current || !lastRowRef.current) return;
+    if (activeIndex < 0) scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+    lastRowRef.current.scrollIntoView({ block: 'nearest' });
   }, [activeIndex, rounds.length]);
 
   return (
     <div ref={scrollRef} className={`flex-1 overflow-auto ${rounds.length === 0 ? 'flex flex-col' : ''}`}>
-      <table ref={ref} id="scoreboard" className="min-w-full border-collapse">
+      <table
+        ref={ref}
+        id="scoreboard"
+        className="w-full table-fixed border-collapse"
+        // Columns shrink to fit the screen, down to the width one score needs. Past that the table scrolls sideways.
+        style={{ minWidth: `calc(49px + ${players.length} * 3.25rem)` }}
+      >
         <caption className="sr-only">Scoreboard showing player bids, results, and scores across rounds</caption>
         <ScoreboardHeader players={players} rounds={rounds} />
         <tbody>
           {rounds.map((round, index) => (
             <ScoreboardRow
               key={round.gameIndex}
-              ref={index === activeIndex ? activeRowRef : undefined}
+              ref={index === rounds.length - 1 ? lastRowRef : undefined}
               round={round}
               players={players}
               leaderIds={leaderIds}
@@ -84,7 +88,10 @@ const Scoreboard = forwardRef<HTMLTableElement, ScoreboardProps>(function Scoreb
             <div className="text-gray-700">No plays yet. Start the first play!</div>
             <SeatingChart players={players} />
             <AddPlayerInline />
-            <div className="mt-3 text-sm text-gray-700">
+            <div className="mt-3 hidden text-sm text-gray-700 pointer-coarse:block">
+              Drag the handles to seat players clockwise.
+            </div>
+            <div className="mt-3 text-sm text-gray-700 pointer-coarse:hidden">
               Use the <span className="inline-block rounded bg-gray-100 px-1.5 font-medium text-gray-700">&larr;</span>{' '}
               <span className="inline-block rounded bg-gray-100 px-1.5 font-medium text-gray-700">&rarr;</span> arrows
               to reorder players in clockwise seating order.

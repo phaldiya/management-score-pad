@@ -19,7 +19,11 @@ const ScoreboardRow = forwardRef<HTMLTableRowElement, ScoreboardRowProps>(functi
   ref,
 ) {
   return (
-    <tr ref={ref} className={round.phase === 'in_progress' ? 'animate-pulse ring-2 ring-amber-400 ring-inset' : ''}>
+    <tr
+      ref={ref}
+      // The scroll margin leaves room for the sticky header row.
+      className={`scroll-mt-20 ${round.phase === 'in_progress' ? 'animate-pulse ring-2 ring-amber-400 ring-inset' : ''}`}
+    >
       <td
         className={`sticky left-0 z-10 w-[49px] border border-gray-200 bg-gray-100 ${onUndo ? 'overflow-visible' : ''} ${onPlayCardClick ? 'cursor-pointer' : ''}`}
         onClick={onPlayCardClick}
@@ -52,6 +56,7 @@ const ScoreboardRow = forwardRef<HTMLTableRowElement, ScoreboardRowProps>(functi
               highlight={round.phase === 'in_progress'}
             />
           )}
+          {/* Too small a cell for two finger-sized targets: on touch, delete lives in the details popup instead. */}
           {onUndo && (
             <Tooltip text="Delete this play (Shift+D)">
               <button
@@ -66,7 +71,7 @@ const ScoreboardRow = forwardRef<HTMLTableRowElement, ScoreboardRowProps>(functi
                     onUndo();
                   }
                 }}
-                className="absolute top-0.5 right-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-white shadow-sm hover:bg-red-600"
+                className="absolute top-0.5 right-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-white shadow-sm hover:bg-red-600 pointer-coarse:hidden"
                 aria-label={`Delete play ${round.gameNumber}`}
               >
                 <TrashIcon className="h-3 w-3" />

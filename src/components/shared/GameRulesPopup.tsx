@@ -27,7 +27,7 @@ function TrumpRotationDiagram() {
             </span>
           )}
           <span
-            className={`inline-flex items-center gap-1 rounded-full py-1 pr-1 pl-1.5 sm:pr-2 ${isSuitRed(suit) ? 'bg-red-50 text-red-600' : 'bg-gray-100 text-gray-900'}`}
+            className={`inline-flex items-center gap-1 rounded-full py-1 pr-1 pl-1.5 sm:pr-2 ${isSuitRed(suit) ? 'bg-red-50 text-red-600 dark:text-red-400' : 'bg-gray-100 text-gray-900'}`}
           >
             <SuitIcon suit={suit} className="h-4 w-4" />
             <span className="hidden text-xs font-medium sm:inline">{suit.charAt(0).toUpperCase() + suit.slice(1)}</span>
@@ -208,11 +208,11 @@ function ScoringTab({ onSecretModeSwitch }: { onSecretModeSwitch?: (mode: GameMo
                   <button
                     type="button"
                     onClick={() => handleModeHeaderTap('classic')}
-                    className="flex items-center gap-1.5 font-semibold text-blue-600"
+                    className="flex items-center gap-1.5 font-semibold text-blue-600 dark:text-blue-400"
                   >
                     <AppIcon className="h-5 w-5" mode="classic" />
                     Classic
-                    <span className="rounded-full bg-blue-100 px-1.5 py-px text-[10px] font-medium text-blue-700">
+                    <span className="rounded-full bg-blue-100 px-1.5 py-px text-[10px] font-medium text-blue-700 dark:text-blue-300">
                       default
                     </span>
                   </button>
@@ -221,7 +221,7 @@ function ScoringTab({ onSecretModeSwitch }: { onSecretModeSwitch?: (mode: GameMo
                   <button
                     type="button"
                     onClick={() => handleModeHeaderTap('advance')}
-                    className="flex items-center gap-1.5 font-semibold text-green-600"
+                    className="flex items-center gap-1.5 font-semibold text-green-600 dark:text-green-400"
                   >
                     <AppIcon className="h-5 w-5" mode="advance" badgeClassName="h-2.5 w-2.5" />
                     Advance
@@ -231,7 +231,7 @@ function ScoringTab({ onSecretModeSwitch }: { onSecretModeSwitch?: (mode: GameMo
                   <button
                     type="button"
                     onClick={() => handleModeHeaderTap('pro')}
-                    className="flex items-center gap-1.5 font-semibold text-purple-600"
+                    className="flex items-center gap-1.5 font-semibold text-purple-600 dark:text-purple-400"
                   >
                     <AppIcon className="h-5 w-5" mode="pro" badgeClassName="h-2.5 w-2.5" />
                     Pro
@@ -348,8 +348,9 @@ function ScoringTab({ onSecretModeSwitch }: { onSecretModeSwitch?: (mode: GameMo
             Large number = <strong>score</strong> for that round
           </li>
           <li>
-            Small colored badges: <span className="rounded bg-blue-100 px-1 text-xs text-blue-700">blue</span> = bid,{' '}
-            <span className="rounded bg-green-100 px-1 text-xs text-green-700">green</span> = result
+            Small colored badges:{' '}
+            <span className="rounded bg-blue-100 px-1 text-xs text-blue-700 dark:text-blue-300">blue</span> = bid,{' '}
+            <span className="rounded bg-green-100 px-1 text-xs text-green-700 dark:text-green-400">green</span> = result
           </li>
           <li>
             <span className="rounded bg-green-50 px-1 text-xs">Green cell</span> = bid met,{' '}
@@ -439,7 +440,9 @@ function ShareTab() {
       )}
 
       {!loading && !qrDataUrl && (
-        <p className="py-4 text-center text-amber-600">Couldn't generate the QR code. Use the link below instead.</p>
+        <p className="py-4 text-center text-amber-600 dark:text-amber-300">
+          Couldn't generate the QR code. Use the link below instead.
+        </p>
       )}
 
       <div className="rounded bg-gray-100 px-2 py-1.5 text-center text-xs break-all text-gray-600">{appUrl}</div>
@@ -500,7 +503,9 @@ export function GameRulesPopup({ onClose, onSecretModeSwitch }: GameRulesPopupPr
             role="tab"
             aria-selected={activeTab === tab}
             className={`flex-1 px-4 py-2 text-sm font-medium transition-colors ${
-              activeTab === tab ? 'border-b-2 border-red-500 text-red-600' : 'text-gray-500 hover:text-gray-700'
+              activeTab === tab
+                ? 'border-b-2 border-red-500 text-red-600 dark:text-red-400'
+                : 'text-gray-500 hover:text-gray-700'
             }`}
             onClick={() => setActiveTab(tab)}
           >

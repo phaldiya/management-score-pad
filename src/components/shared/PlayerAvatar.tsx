@@ -15,5 +15,12 @@ interface PlayerAvatarProps {
 
 export default function PlayerAvatar({ avatar, name, size = 'sm' }: PlayerAvatarProps) {
   const src = getAvatarDataUri(avatar || DEFAULT_AVATAR);
-  return <img data-avatar="" src={src} alt={name} className={`${SIZES[size]} rounded-full object-cover`} />;
+  return (
+    <img
+      data-avatar=""
+      src={src}
+      alt={name}
+      className={`${SIZES[size]} shrink-0 rounded-full object-cover dark:bg-gray-700`}
+    />
+  );
 }

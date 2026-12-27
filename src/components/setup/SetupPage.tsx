@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router';
 
 import { useAppContext } from '../../context/AppContext.tsx';
 import { getRandomAvatar } from '../../lib/avatars.ts';
+import { MAX_PLAYER_NAME_LENGTH } from '../../lib/gameLogic.ts';
 import { clearActiveGame, getStoredAvatar, loadActiveGame, rememberAvatars } from '../../lib/storage.ts';
 import { useDragReorder } from '../../lib/useDragReorder.ts';
 import type { AppState } from '../../types/index.ts';
@@ -122,12 +123,12 @@ export default function SetupPage() {
   };
 
   return (
-    <div className="flex min-h-[calc(100dvh-57px)] items-center justify-center bg-gray-50 p-4">
+    <div className="flex flex-[1_0_auto] items-center justify-center bg-gray-50 p-4">
       {savedGame && <RestoreGamePopup savedState={savedGame} onRestore={handleRestore} onStartNew={handleStartNew} />}
 
       <div className="flex w-full max-w-3xl items-center gap-8">
         <div className="hidden shrink-0 flex-col items-center justify-center gap-4 self-stretch md:flex">
-          <AppIcon className="h-80 w-80" mode={state.gameMode} badgeClassName="h-6 w-6" />
+          <AppIcon className="short:h-40 short:w-40 h-80 w-80" mode={state.gameMode} badgeClassName="h-6 w-6" />
           <GameModeToggle showHint />
         </div>
 
@@ -157,7 +158,7 @@ export default function SetupPage() {
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
-                    className="cursor-grab touch-none text-gray-400 hover:text-gray-600 active:cursor-grabbing"
+                    className="inline-flex shrink-0 cursor-grab touch-none items-center justify-center text-gray-400 hover:text-gray-600 active:cursor-grabbing pointer-coarse:-ml-3"
                     aria-label={`Drag to reorder ${player.name || `Player ${index + 1}`}`}
                     {...getHandleProps(index)}
                   >
@@ -183,7 +184,7 @@ export default function SetupPage() {
                   )}
                   <input
                     type="text"
-                    maxLength={8}
+                    maxLength={MAX_PLAYER_NAME_LENGTH}
                     // biome-ignore lint/a11y/noAutofocus: focusing the first name field is the expected entry point
                     autoFocus={index === 0}
                     placeholder={`Player ${index + 1}`}
@@ -194,7 +195,7 @@ export default function SetupPage() {
                     }
                     value={player.name}
                     onChange={(e) => updateName(index, e.target.value)}
-                    className={`flex-1 rounded-lg border px-3 py-2 text-gray-900 placeholder:text-gray-500 focus:ring-1 focus:outline-none ${
+                    className={`min-w-0 flex-1 rounded-lg border px-3 py-2 text-gray-900 placeholder:text-gray-500 focus:ring-1 focus:outline-none pointer-coarse:min-h-11 ${
                       duplicateIndices.has(index) || tooShortIndices.has(index)
                         ? 'border-red-400 focus:border-red-500 focus:ring-red-500'
                         : 'border-gray-300 focus:border-blue-500 focus:ring-blue-500'
@@ -205,7 +206,7 @@ export default function SetupPage() {
                       <button
                         type="button"
                         onClick={() => removePlayer(index)}
-                        className="rounded-lg border border-gray-300 p-2 text-gray-600 hover:border-red-300 hover:text-red-500"
+                        className="inline-flex shrink-0 items-center justify-center rounded-lg border border-gray-300 p-2 text-gray-600 hover:border-red-300 hover:text-red-500 dark:hover:text-red-400"
                         aria-label={`Remove player ${index + 1}`}
                       >
                         <TrashIcon className="h-5 w-5" />
@@ -213,14 +214,22 @@ export default function SetupPage() {
                     </Tooltip>
                   )}
                 </div>
-                {/* ml-20 = grip (20px) + avatar button (44px) + two gap-2 (16px), aligning the error with the input */}
+                {/* Aligns the error with the input: grip (20px, or 32px on touch) + avatar button (44px) + two gap-2 (16px) */}
                 {duplicateIndices.has(index) && (
-                  <p id={`player-error-${index}`} className="mt-1 ml-20 text-xs text-red-600" role="alert">
+                  <p
+                    id={`player-error-${index}`}
+                    className="mt-1 ml-20 text-xs text-red-600 dark:text-red-400 pointer-coarse:ml-23"
+                    role="alert"
+                  >
                     Duplicate player name
                   </p>
                 )}
                 {!duplicateIndices.has(index) && tooShortIndices.has(index) && (
-                  <p id={`player-error-${index}`} className="mt-1 ml-20 text-xs text-red-600" role="alert">
+                  <p
+                    id={`player-error-${index}`}
+                    className="mt-1 ml-20 text-xs text-red-600 dark:text-red-400 pointer-coarse:ml-23"
+                    role="alert"
+                  >
                     Name must be at least 2 characters
                   </p>
                 )}
@@ -233,7 +242,7 @@ export default function SetupPage() {
               type="button"
               onClick={addPlayer}
               disabled={!allFilled}
-              className="mt-3 flex w-full items-center justify-center gap-2 rounded-lg border border-dashed border-gray-300 py-2 text-sm text-gray-700 hover:border-blue-400 hover:text-blue-600 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-gray-300 disabled:hover:text-gray-700"
+              className="mt-3 flex w-full items-center justify-center gap-2 rounded-lg border border-dashed border-gray-300 py-2 text-sm text-gray-700 hover:border-blue-400 hover:text-blue-600 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-gray-300 disabled:hover:text-gray-700 dark:hover:text-blue-400"
             >
               <PlusIcon className="h-4 w-4" />
               Add Player
@@ -244,7 +253,7 @@ export default function SetupPage() {
             type="button"
             disabled={!canStart}
             onClick={handleStart}
-            className="mt-6 w-full rounded-lg bg-blue-600 py-3 font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:border-2 disabled:border-dashed disabled:border-blue-300 disabled:bg-white disabled:text-blue-400"
+            className="disabled:bg-surface mt-6 w-full rounded-lg bg-blue-600 py-3 font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:border-2 disabled:border-dashed disabled:border-blue-300 disabled:text-blue-400"
           >
             {canStart ? `Start Game (${filledPlayers.length} players)` : 'Enter player names to start'}
           </button>

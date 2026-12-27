@@ -27,7 +27,7 @@ export default class ErrorBoundary extends Component<Props, State> {
     if (this.state.hasError) {
       return (
         <div className="flex flex-col items-center justify-center gap-4 p-8">
-          <h2 className="text-xl font-bold text-red-600">Something went wrong</h2>
+          <h2 className="text-xl font-bold text-red-600 dark:text-red-400">Something went wrong</h2>
           <p className="text-gray-600">{this.state.error?.message}</p>
           <button
             type="button"

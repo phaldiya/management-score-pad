@@ -93,10 +93,10 @@ test.describe('Setup Page', () => {
     await expect(page.getByRole('button', { name: 'Start Game' })).toBeEnabled();
   });
 
-  test('limits player name to 8 characters', async ({ page }) => {
+  test('limits player name to 16 characters', async ({ page }) => {
     const input = page.getByPlaceholder('Player 1');
-    await input.fill('Alexander');
-    await expect(input).toHaveValue('Alexande');
+    await input.fill('Alexandria Montgomery');
+    await expect(input).toHaveValue('Alexandria Montg');
   });
 
   test('requires minimum 3 filled names to start', async ({ page }) => {

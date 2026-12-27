@@ -169,7 +169,7 @@ export function TransferGamePopup({ onClose }: TransferGamePopupProps) {
             </div>
           )}
 
-          {error && <p className="py-4 text-center text-sm text-red-600">{error}</p>}
+          {error && <p className="py-4 text-center text-sm text-red-600 dark:text-red-400">{error}</p>}
 
           {!loading && !error && (
             <>
@@ -187,7 +187,7 @@ export function TransferGamePopup({ onClose }: TransferGamePopupProps) {
                   </p>
                 </div>
               ) : (
-                <p className="mb-4 text-center text-sm text-amber-600">
+                <p className="mb-4 text-center text-sm text-amber-600 dark:text-amber-300">
                   Game state is too large for a QR code. Use the link below instead.
                 </p>
               )}
