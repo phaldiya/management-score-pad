@@ -19,7 +19,7 @@ export async function setStepperValue(input: Locator, value: number) {
   await expect(input).toHaveValue(String(value));
 }
 
-type MenuItem = 'Transfer Game' | 'New Game' | 'Game Rules' | 'Game History' | 'Keyboard Shortcuts';
+type MenuItem = 'Transfer Game' | 'Export PDF' | 'New Game' | 'Game Rules' | 'Game History' | 'Keyboard Shortcuts';
 
 export async function openFromMenu(page: Page, item: MenuItem) {
   await page.getByRole('button', { name: 'Menu', exact: true }).click();

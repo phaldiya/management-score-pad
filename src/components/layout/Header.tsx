@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 
 import { useAppContext } from '../../context/AppContext.tsx';
-import { printScoreboard } from '../../lib/exportPdf.ts';
+import { exportScoreboardPdf } from '../../lib/exportPdf.ts';
 import { rememberAvatars } from '../../lib/storage.ts';
 import GameHistoryPopup from '../game/GameHistoryPopup.tsx';
 import { GameModeSwitchPopup } from '../shared/GameModeSwitchPopup.tsx';
@@ -12,6 +12,7 @@ import {
   AppIcon,
   BookIcon,
   ChevronDownIcon,
+  DownloadIcon,
   HistoryIcon,
   KeyboardIcon,
   PlusIcon,
@@ -32,8 +33,10 @@ export default function Header() {
   const [showTransfer, setShowTransfer] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
   const [showModeSwitch, setShowModeSwitch] = useState(false);
+  const [showPdfError, setShowPdfError] = useState(false);
 
   const isPlaying = state.gamePhase === 'playing';
+  const canExportPdf = isPlaying && state.rounds.length > 0;
   const currentMode = GAME_MODES.find((mode) => mode.value === state.gameMode);
 
   const hasRoundsInProgress = state.rounds.length > 0 && state.rounds.some((r) => r.phase !== 'completed');
@@ -48,6 +51,7 @@ export default function Header() {
     setShowTransfer(false);
     setShowHistory(false);
     setShowModeSwitch(false);
+    setShowPdfError(false);
   }, []);
 
   const handleNewGame = useCallback(() => {
@@ -63,6 +67,15 @@ export default function Header() {
     closeAllPopups();
     setShowModeSwitch(true);
   }, [closeAllPopups]);
+
+  const exportPdf = useCallback(async () => {
+    try {
+      await exportScoreboardPdf(state.players, state.rounds, currentMode?.label);
+    } catch {
+      closeAllPopups();
+      setShowPdfError(true);
+    }
+  }, [state.players, state.rounds, currentMode, closeAllPopups]);
 
   const handleRematchFromHistory = useCallback(
     (players: { name: string; avatar: string }[]) => {
@@ -103,6 +116,7 @@ export default function Header() {
           setShowConfirm(false);
           return;
         }
+        if (showPdfError) setShowPdfError(false);
         return;
       }
       if (e.key === '?' && !e.metaKey && !e.ctrlKey) {
@@ -113,10 +127,10 @@ export default function Header() {
         setShowShortcuts(true);
         return;
       }
-      // Cmd/Ctrl+P for Download PDF (only on game page with rounds)
-      if (e.key === 'p' && (e.metaKey || e.ctrlKey) && state.gamePhase === 'playing' && state.rounds.length > 0) {
+      // Cmd/Ctrl+P for Export PDF (only on game page with rounds)
+      if (e.key === 'p' && (e.metaKey || e.ctrlKey) && canExportPdf) {
         e.preventDefault();
-        printScoreboard(state.players, state.rounds);
+        if (!e.repeat) exportPdf();
         return;
       }
       // Shift+S for Share/Transfer (only on game page)
@@ -153,9 +167,10 @@ export default function Header() {
     showTransfer,
     showHistory,
     showModeSwitch,
+    showPdfError,
     state.gamePhase,
-    state.players,
-    state.rounds,
+    canExportPdf,
+    exportPdf,
     handleNewGame,
     closeAllPopups,
     openModeSwitch,
@@ -168,6 +183,9 @@ export default function Header() {
       shortcut: 'Shift+S',
       onSelect: () => setShowTransfer(true),
     },
+    ...(canExportPdf
+      ? [{ label: 'Export PDF', icon: <DownloadIcon className="h-5 w-5" />, shortcut: '⌘P', onSelect: exportPdf }]
+      : []),
     { label: 'New Game', icon: <PlusIcon className="h-5 w-5" />, shortcut: 'Shift+N', onSelect: handleNewGame },
   ];
   const menuItems: HeaderMenuItem[] = [
@@ -223,6 +241,21 @@ export default function Header() {
           onRematch={handleRematchFromHistory}
           onClose={() => setShowHistory(false)}
         />
+      )}
+
+      {showPdfError && (
+        <Popup labelledBy="pdf-error-title" className="max-w-[min(24rem,calc(100vw-40px))]">
+          <PopupHeader onClose={() => setShowPdfError(false)}>
+            <h2 id="pdf-error-title" className="font-bold text-gray-900">
+              PDF Not Created
+            </h2>
+          </PopupHeader>
+          <PopupBody>
+            <p className="text-sm text-gray-600" role="alert">
+              Something went wrong while creating the PDF. Your game is safe. Please try again.
+            </p>
+          </PopupBody>
+        </Popup>
       )}
 
       {showConfirm && (

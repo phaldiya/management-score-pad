@@ -61,9 +61,11 @@ for (const { name, viewport } of PHONES) {
 
     test('every menu item is on screen', async ({ page }) => {
       await startSixPlayerGame(page);
+      await page.getByRole('button', { name: 'Start First Play' }).click();
+      await page.getByRole('button', { name: 'Play!' }).click();
       await page.getByRole('button', { name: 'Menu', exact: true }).click();
       const items = page.getByRole('navigation').getByRole('listitem');
-      await expect(items).toHaveCount(5);
+      await expect(items).toHaveCount(6);
       for (const item of await items.all()) await expect(item).toBeInViewport({ ratio: 1 });
     });
 

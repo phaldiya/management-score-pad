@@ -1,171 +1,186 @@
-import type { GameRound, Player } from '../types/index.ts';
+import type { GameRound, Player, Suit } from '../types/index.ts';
 import { isSuitRed, SUIT_SYMBOLS } from './gameLogic.ts';
+import { createImagePdf } from './imagePdf.ts';
 import { getCumulativeScore } from './scoreCalculation.ts';
+import { shareOrDownload, todayForFileName } from './shareFile.ts';
 
-function esc(text: string | number | null): string {
-  return String(text ?? '-')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+interface ScoreCell {
+  status: 'made' | 'missed' | 'playing';
+  score: string;
+  bidAndWon: string;
+  isDealer: boolean;
 }
 
-const PRINT_STYLES = `
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: system-ui, -apple-system, sans-serif; margin: 24px; color: #1e293b; }
-  h1 { font-size: 20px; text-align: center; margin-bottom: 16px; font-weight: 700; }
-  table { width: 100%; border-collapse: collapse; }
-  th, td { border: 1px solid #d1d5db; padding: 8px 12px; text-align: center; vertical-align: middle; }
-  thead th { background: #f3f4f6; font-weight: 600; font-size: 14px; }
-  .game-col { width: 60px; font-size: 11px; text-transform: uppercase; color: #6b7280; letter-spacing: 0.05em; }
-  .cum-score { color: #2563eb; font-size: 12px; font-weight: 500; }
-  .card-cell { width: 60px; font-size: 13px; white-space: nowrap; }
-  .card-num { font-weight: 700; }
-  .suit-red { color: #dc2626; font-size: 16px; }
-  .suit-black { color: #111827; font-size: 16px; }
-  .score { font-size: 18px; font-weight: 700; margin-bottom: 2px; display: inline-flex; align-items: flex-start; }
-  .score .dealer { width: 10px; height: 10px; margin-left: 2px; margin-top: -2px; }
-  .bid { background: #dbeafe; color: #1d4ed8; padding: 1px 6px; border-radius: 9999px; }
-  .result { background: #d1fae5; color: #047857; padding: 1px 6px; border-radius: 9999px; }
-  .sep { color: #d1d5db; margin: 0 2px; }
-  .dealer { display: inline-block; width: 14px; height: 14px; vertical-align: middle; margin-right: 3px; }
-  .bid-result { font-size: 11px; display: inline-flex; align-items: center; }
-  .bg-green { background: #f0fdf4; }
-  .bg-red { background: #fef2f2; }
-  .bg-yellow { background: #fefce8; }
-  @media print {
-    body { margin: 12px; }
-    @page { margin: 10mm; }
-  }
-`;
+interface ScoreTable {
+  players: { name: string; total: number; isLeader: boolean }[];
+  plays: { cardCount: number; trump: Suit; cells: (ScoreCell | null)[] }[];
+}
 
-export function printScoreboard(players: Player[], rounds: GameRound[]): void {
-  const printWindow = window.open('', '_blank');
-  if (!printWindow) return;
-  const doc = printWindow.document;
+export function buildScoreTable(players: Player[], rounds: GameRound[]): ScoreTable {
+  const lastCompleted = rounds.findLastIndex((round) => round.phase === 'completed');
+  const totals = players.map((player) => getCumulativeScore(rounds, player.id, lastCompleted));
+  const topScore = Math.max(...totals);
 
-  // Style
-  const style = doc.createElement('style');
-  style.textContent = PRINT_STYLES;
-  doc.head.appendChild(style);
+  return {
+    players: players.map(({ name }, i) => ({
+      name,
+      total: totals[i],
+      isLeader: topScore > 0 && totals[i] === topScore,
+    })),
+    plays: rounds.map(({ cardCount, trump, phase, playerData }) => ({
+      cardCount,
+      trump,
+      cells: players.map((player) => {
+        const data = playerData.find((d) => d.playerId === player.id);
+        if (!data) return null;
+        const { bid, result, score, isDealer } = data;
+        if (phase !== 'completed') return { status: 'playing', score: '–', bidAndWon: `${bid} / –`, isDealer };
+        return {
+          status: (score ?? 0) > 0 ? 'made' : 'missed',
+          score: String(score ?? 0),
+          bidAndWon: `${bid} / ${result}`,
+          isDealer,
+        };
+      }),
+    })),
+  };
+}
 
-  // Title
-  const title = doc.createElement('h1');
-  title.textContent = 'Management Score Pad';
-  doc.body.appendChild(title);
+// Sizes are in points on an A4 page.
+const PAGE = { short: 595, long: 842 };
+const MARGIN = 28;
+const TITLE_HEIGHT = 44;
+const NAMES_HEIGHT = 36;
+const FOOTER_HEIGHT = 20;
+const MAX_ROW_HEIGHT = 26;
+const PLAY_COLUMN_WIDTH = 44;
+const DEALER_MARK_WIDTH = 14;
+const MAX_PLAYERS_UPRIGHT = 6;
+const PIXELS_PER_POINT = 3;
 
-  // Compute leader
-  const lastCompletedIndex = rounds.reduce((acc, r, i) => (r.phase === 'completed' ? i : acc), -1);
-  const cumScores =
-    lastCompletedIndex >= 0 ? players.map((p) => getCumulativeScore(rounds, p.id, lastCompletedIndex)) : [];
-  const maxScore = cumScores.length > 0 ? Math.max(...cumScores) : 0;
-  const hasScores = maxScore > 0;
+const STATUS_STYLES = {
+  made: { background: '#f0fdf4', color: '#15803d', mark: '✓ ' },
+  missed: { background: '#fef2f2', color: '#dc2626', mark: '✕ ' },
+  playing: { background: '#fefce8', color: '#111827', mark: '' },
+};
 
-  // Table
-  const table = doc.createElement('table');
+interface PageSize {
+  width: number;
+  height: number;
+}
 
-  // Header
-  const thead = doc.createElement('thead');
-  const headerRow = doc.createElement('tr');
-  const gameHeader = doc.createElement('th');
-  gameHeader.className = 'game-col';
-  gameHeader.textContent = 'Game';
-  headerRow.appendChild(gameHeader);
+interface TextStyle {
+  size: number;
+  color: string;
+  bold?: boolean;
+  align?: CanvasTextAlign;
+  maxWidth?: number;
+}
 
-  players.forEach((p, i) => {
-    const th = doc.createElement('th');
-    const cumScore = cumScores[i] ?? 0;
-    const crown = hasScores && cumScore === maxScore ? '\u{1F451} ' : '';
-    const nameSpan = doc.createElement('span');
-    nameSpan.textContent = `${crown}${p.name}`;
-    th.appendChild(nameSpan);
-    th.appendChild(doc.createElement('br'));
-    const scoreSpan = doc.createElement('span');
-    scoreSpan.className = 'cum-score';
-    scoreSpan.textContent = String(cumScore);
-    th.appendChild(scoreSpan);
-    headerRow.appendChild(th);
+/** The longest game, 33 plays for 3 players, still fits on one page. */
+function drawScoreTable(ctx: CanvasRenderingContext2D, table: ScoreTable, subtitle: string, page: PageSize) {
+  const text = (value: string, x: number, y: number, { size, color, bold, align = 'center', maxWidth }: TextStyle) => {
+    ctx.font = `${bold ? 'bold ' : ''}${size}px system-ui, -apple-system, sans-serif`;
+    ctx.fillStyle = color;
+    ctx.textAlign = align;
+    ctx.fillText(value, x, y, maxWidth);
+  };
+  const box = (x: number, y: number, width: number, height: number, background: string) => {
+    ctx.fillStyle = background;
+    ctx.fillRect(x, y, width, height);
+    ctx.strokeRect(x, y, width, height);
+  };
+
+  ctx.textBaseline = 'middle';
+  ctx.strokeStyle = '#d1d5db';
+  ctx.lineWidth = 0.75;
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, page.width, page.height);
+
+  text('Management Score Pad', page.width / 2, MARGIN + 8, { size: 16, color: '#111827', bold: true });
+  text(subtitle, page.width / 2, MARGIN + 27, { size: 9, color: '#6b7280' });
+
+  const top = MARGIN + TITLE_HEIGHT;
+  const columnWidth = (page.width - 2 * MARGIN - PLAY_COLUMN_WIDTH) / table.players.length;
+  const columnStart = (index: number) => MARGIN + PLAY_COLUMN_WIDTH + index * columnWidth;
+
+  box(MARGIN, top, PLAY_COLUMN_WIDTH, NAMES_HEIGHT, '#f3f4f6');
+  text('PLAY', MARGIN + PLAY_COLUMN_WIDTH / 2, top + NAMES_HEIGHT / 2, { size: 8, color: '#6b7280', bold: true });
+  table.players.forEach(({ name, total, isLeader }, i) => {
+    const center = columnStart(i) + columnWidth / 2;
+    box(columnStart(i), top, columnWidth, NAMES_HEIGHT, '#f3f4f6');
+    text(`${isLeader ? '👑 ' : ''}${name}`, center, top + 12, {
+      size: 10,
+      color: '#111827',
+      bold: true,
+      maxWidth: columnWidth - 8,
+    });
+    text(String(total), center, top + 26, { size: 11, color: '#2563eb', bold: true });
   });
 
-  thead.appendChild(headerRow);
-  table.appendChild(thead);
+  const firstRow = top + NAMES_HEIGHT;
+  const spaceForRows = page.height - firstRow - FOOTER_HEIGHT - MARGIN;
+  const rowHeight = Math.min(MAX_ROW_HEIGHT, spaceForRows / table.plays.length);
+  table.plays.forEach(({ cardCount, trump, cells }, row) => {
+    const y = firstRow + row * rowHeight;
+    const middle = y + rowHeight / 2;
+    box(MARGIN, y, PLAY_COLUMN_WIDTH, rowHeight, '#ffffff');
+    text(String(cardCount), MARGIN + 20, middle, { size: 11, color: '#111827', bold: true, align: 'right' });
+    // The variation selector keeps phones from swapping the suit for an emoji.
+    text(`${SUIT_SYMBOLS[trump]}\uFE0E`, MARGIN + 24, middle, {
+      size: 12,
+      color: isSuitRed(trump) ? '#dc2626' : '#111827',
+      align: 'left',
+    });
 
-  // Body
-  const tbody = doc.createElement('tbody');
-
-  for (const round of rounds) {
-    const tr = doc.createElement('tr');
-
-    // Card cell
-    const cardTd = doc.createElement('td');
-    cardTd.className = 'card-cell';
-    const numSpan = doc.createElement('span');
-    numSpan.className = 'card-num';
-    numSpan.textContent = String(round.cardCount);
-    cardTd.appendChild(numSpan);
-    cardTd.appendChild(doc.createTextNode(' '));
-    const suitSpan = doc.createElement('span');
-    suitSpan.className = isSuitRed(round.trump) ? 'suit-red' : 'suit-black';
-    suitSpan.textContent = SUIT_SYMBOLS[round.trump];
-    cardTd.appendChild(suitSpan);
-    tr.appendChild(cardTd);
-
-    // Player cells
-    for (const p of players) {
-      const td = doc.createElement('td');
-      const pd = round.playerData.find((d) => d.playerId === p.id);
-      if (!pd) {
-        tr.appendChild(td);
-        continue;
+    cells.forEach((cell, i) => {
+      const x = columnStart(i);
+      const center = x + (columnWidth - DEALER_MARK_WIDTH) / 2;
+      const { background, color, mark } = STATUS_STYLES[cell?.status ?? 'playing'];
+      box(x, y, columnWidth, rowHeight, background);
+      if (!cell) return;
+      text(`${mark}${cell.score}`, center - 1, middle, { size: 11, color, bold: true, align: 'right' });
+      text(cell.bidAndWon, center + 7, middle, { size: 9, color: '#4b5563', align: 'left' });
+      if (cell.isDealer) {
+        ctx.beginPath();
+        ctx.arc(x + columnWidth - 9, middle, 5, 0, 2 * Math.PI);
+        ctx.fillStyle = '#f59e0b';
+        ctx.fill();
+        text('D', x + columnWidth - 9, middle + 0.5, { size: 7, color: '#ffffff', bold: true });
       }
+    });
+  });
 
-      const isCompleted = round.phase === 'completed';
-      td.className = isCompleted ? (pd.score && pd.score > 0 ? 'bg-green' : 'bg-red') : 'bg-yellow';
+  const legend = 'Each box shows the score, then bid / won. D marks the dealer.';
+  text(legend, MARGIN, firstRow + table.plays.length * rowHeight + 12, { size: 8, color: '#6b7280', align: 'left' });
+}
 
-      const scoreDiv = doc.createElement('div');
-      scoreDiv.className = 'score';
-      scoreDiv.textContent = isCompleted ? String(pd.score) : '-';
-      if (pd.isDealer) {
-        const dealer = doc.createElement('img');
-        dealer.className = 'dealer';
-        dealer.src = `${window.location.origin}${import.meta.env.BASE_URL}dealer.png`;
-        dealer.alt = 'Dealer';
-        scoreDiv.appendChild(dealer);
-      }
-      td.appendChild(scoreDiv);
+function toJpeg(canvas: HTMLCanvasElement): Promise<Blob> {
+  return new Promise((resolve, reject) => {
+    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('Empty picture'))), 'image/jpeg', 0.92);
+  });
+}
 
-      const brDiv = doc.createElement('div');
-      brDiv.className = 'bid-result';
+export async function exportScoreboardPdf(players: Player[], rounds: GameRound[], modeLabel = 'Classic') {
+  const isUpright = players.length <= MAX_PLAYERS_UPRIGHT;
+  const page: PageSize = isUpright
+    ? { width: PAGE.short, height: PAGE.long }
+    : { width: PAGE.long, height: PAGE.short };
 
-      const bidSpan = doc.createElement('span');
-      bidSpan.className = 'bid';
-      bidSpan.textContent = esc(pd.bid);
-      brDiv.appendChild(bidSpan);
+  const canvas = document.createElement('canvas');
+  canvas.width = page.width * PIXELS_PER_POINT;
+  canvas.height = page.height * PIXELS_PER_POINT;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Drawing is not available');
+  ctx.scale(PIXELS_PER_POINT, PIXELS_PER_POINT);
 
-      const sep = doc.createElement('span');
-      sep.className = 'sep';
-      sep.textContent = '/';
-      brDiv.appendChild(sep);
+  const date = new Date().toLocaleDateString(undefined, { dateStyle: 'medium' });
+  drawScoreTable(ctx, buildScoreTable(players, rounds), `${modeLabel} scoring · Saved ${date}`, page);
 
-      const resultSpan = doc.createElement('span');
-      resultSpan.className = 'result';
-      resultSpan.textContent = isCompleted ? esc(pd.result) : '-';
-      brDiv.appendChild(resultSpan);
-
-      td.appendChild(brDiv);
-      tr.appendChild(td);
-    }
-
-    tbody.appendChild(tr);
-  }
-
-  table.appendChild(tbody);
-  doc.body.appendChild(table);
-
-  doc.close();
-  printWindow.focus();
-  setTimeout(() => {
-    printWindow.print();
-    printWindow.close();
-  }, 300);
+  const jpeg = new Uint8Array(await (await toJpeg(canvas)).arrayBuffer());
+  const pdf = createImagePdf(
+    { jpeg, pixelWidth: canvas.width, pixelHeight: canvas.height, ...page },
+    'Management Score Pad',
+  );
+  await shareOrDownload(pdf, `management-${todayForFileName()}-scoreboard.pdf`);
 }

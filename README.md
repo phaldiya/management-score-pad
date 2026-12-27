@@ -32,7 +32,7 @@ Score tracking app for the **Management** (a.k.a. **Judgement** or **Kachuful**)
 - Game restore from localStorage on page reload
 - Transfer game to another device via QR code or shareable link
 - Import transferred game with validation and active-game warnings
-- Download scoreboard as PDF
+- Export the scoreboard as a PDF: share it from a phone or download it on a computer
 - Winner celebration with confetti animation on game completion
 
 ## Tech Stack

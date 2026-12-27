@@ -6,7 +6,7 @@ The plan is to wrap the current web app with [Capacitor](https://capacitorjs.com
 
 | Stage                                                         | Done    | Status                 |
 | ------------------------------------------------------------- | ------- | ---------------------- |
-| [1. Must fix before submitting](#1-must-fix-before-submitting) | 1 of 6  | In progress            |
+| [1. Must fix before submitting](#1-must-fix-before-submitting) | 2 of 6  | In progress            |
 | [2. Protect people&#39;s games](#2-protect-peoples-games)      | 2 of 5  | In progress            |
 | [3. Make it feel like an app](#3-make-it-feel-like-an-app)     | 8 of 8  | Done (1.18.0)          |
 | [4. Launch](#4-launch)                                         | 0 of 11 | Not started            |
@@ -17,11 +17,10 @@ When a task is finished, tick it, add the commit or version next to it, and upda
 
 These could get the app rejected, or would break inside it.
 
-- [X] **Show the game mode switch openly.** A button in the header shows the current mode and switches it during a game. The secret taps are gone, because Apple bans hidden features (rule 2.5.19) (not released yet).
+- [X] **Show the game mode switch openly.** A button in the header shows the current mode and switches it during a game. The secret taps are gone, because Apple bans hidden features (rule 2.5.19) (1.20.0).
 - [ ] **Give share links a fixed web address.** Links use the current page address, which would be wrong inside an app.
   - Done when: every shared link and QR code starts with the public website address.
-- [ ] **Make PDF export work on phones.** It only runs from Cmd+P or Ctrl+P.
-  - Done when: a button exports the scoreboard on a phone.
+- [X] **Make PDF export work on phones.** Export PDF in the menu creates a real PDF file. Phones open the share sheet and computers download it (not released yet).
 - [ ] **Clear the artwork rights.** The dealer icon came from Flaticon, and the Croodles avatars (CC BY 4.0) require credit.
   - Done when: the icon is replaced or its licence is confirmed, and the app has a credits page.
 - [ ] **Publish a privacy policy.** Apple requires a link in the app and in the store listing (rule 5.1.1).
@@ -52,7 +51,7 @@ Finished on December 26, 2026, and released in 1.18.0. Everything adapts to the 
 - [X] **Keep the screen awake** during a game. It stops when the game ends.
 - [X] **Use the phone's share sheet and vibration.** The final result opens the share sheet on phones and still downloads on computers. Vibration works on Android only, because Safari doesn't offer it. The iPhone part is in stage 4.
 - [X] **Add dark mode.** It follows the device setting.
-- [X] **Hide the keyboard shortcuts button** on touch screens. The other header buttons now share one menu with labels (not released yet).
+- [X] **Hide the keyboard shortcuts button** on touch screens. The other header buttons now share one menu with labels (1.20.0).
 - [X] **Allow player names longer than 8 letters.** The limit is now 16.
 
 ## 4. Launch

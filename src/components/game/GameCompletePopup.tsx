@@ -2,7 +2,7 @@ import { toBlob } from 'html-to-image';
 import { useEffect, useRef, useState } from 'react';
 
 import { getCumulativeScore } from '../../lib/scoreCalculation.ts';
-import { canShareImages, shareOrDownloadImage } from '../../lib/shareImage.ts';
+import { canShareFiles, shareOrDownload, todayForFileName } from '../../lib/shareFile.ts';
 import type { GameRound, Player } from '../../types/index.ts';
 import { CloseIcon, DownloadIcon, ShareIcon } from '../shared/Icons.tsx';
 import PlayerAvatar from '../shared/PlayerAvatar.tsx';
@@ -43,10 +43,9 @@ function spawnConfetti(container: HTMLDivElement) {
 }
 
 function toFileName(names: string[]): string {
-  const date = new Date().toISOString().slice(0, 10); // YYYY-MM-DD
   // Single winner uses their name; a tie falls back to "winners".
   const who = names.length === 1 ? names[0].replace(/[^a-z0-9-]+/gi, '_').replace(/^_+|_+$/g, '') : 'winners';
-  return `management-${date}-${who || 'winners'}.png`;
+  return `management-${todayForFileName()}-${who || 'winners'}.png`;
 }
 
 export default function GameCompletePopup({ players, rounds, onClose, onNewGame, onRematch }: GameCompletePopupProps) {
@@ -54,7 +53,7 @@ export default function GameCompletePopup({ players, rounds, onClose, onNewGame,
   const cardRef = useRef<HTMLDivElement>(null);
   const [downloading, setDownloading] = useState(false);
   const [downloadError, setDownloadError] = useState(false);
-  const [canShare] = useState(canShareImages);
+  const [canShare] = useState(() => canShareFiles('image/png'));
 
   const lastIndex = rounds.length - 1;
   const standings = players
@@ -80,7 +79,7 @@ export default function GameCompletePopup({ players, rounds, onClose, onNewGame,
     try {
       const image = await toBlob(cardRef.current, { pixelRatio: 2, cacheBust: true });
       if (!image) throw new Error('The browser returned an empty image');
-      await shareOrDownloadImage(image, toFileName(winners.map((w) => w.player.name)));
+      await shareOrDownload(image, toFileName(winners.map((w) => w.player.name)));
     } catch {
       setDownloadError(true);
     } finally {

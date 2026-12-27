@@ -10,7 +10,7 @@ interface KeyboardShortcutsPopupProps {
 const shortcuts = [
   { label: 'Next Action', keys: ['N'], description: 'Start Play / Enter Results / Next Play' },
   { label: 'Play Details', keys: ['P'], description: 'View current play details' },
-  { label: 'Download PDF', keys: ['⌘', 'P'], description: 'Download scoreboard as PDF' },
+  { label: 'Export PDF', keys: ['⌘', 'P'], description: 'Save or share the scoreboard as a PDF' },
   { label: 'Transfer Game', keys: ['Shift', 'S'], description: 'Share game to another device' },
   { label: 'Game Mode', keys: ['Shift', 'M'], description: 'Switch between Classic, Advance and Pro' },
   { label: 'New Game', keys: ['Shift', 'N'], description: 'Start a new game' },
