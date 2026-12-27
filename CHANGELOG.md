@@ -1,3 +1,13 @@
+# [1.20.0](https://github.com/phaldiya/management-score-pad/compare/v1.19.0...v1.20.0) (2026-12-27)
+
+### Bug Fixes
+
+* **game:** separate players in the two-column bid popup ([8cfe1e9](https://github.com/phaldiya/management-score-pad/commit/8cfe1e98af4615904fc3f796b978d922420d0345))
+
+### Features
+
+* **header:** add a game mode button and a single options menu ([8140124](https://github.com/phaldiya/management-score-pad/commit/8140124edcebc5ca4ba8e4df7bc11884691d2e7c))
+
 # [1.19.0](https://github.com/phaldiya/management-score-pad/compare/v1.18.0...v1.19.0) (2026-12-27)
 
 ### Features
