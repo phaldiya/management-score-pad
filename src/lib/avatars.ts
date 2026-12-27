@@ -4,13 +4,14 @@ import croodlesDefinition from '@dicebear/styles/croodles.json';
 import loreleiDefinition from '@dicebear/styles/lorelei.json';
 import pixelArtDefinition from '@dicebear/styles/pixel-art.json';
 
-const STYLES = {
+type StyleName = 'bottts' | 'croodles' | 'lorelei' | 'pixelArt';
+
+const STYLES: Record<StyleName, Style> = {
   bottts: new Style(botttsDefinition),
   croodles: new Style(croodlesDefinition),
   lorelei: new Style(loreleiDefinition),
   pixelArt: new Style(pixelArtDefinition),
-} as const;
-type StyleName = keyof typeof STYLES;
+};
 
 // Avatar ID format: "style:seed" e.g. "bottts:Zoe"
 function parse(id: string): { style: StyleName; seed: string } {
