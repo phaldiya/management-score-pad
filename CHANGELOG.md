@@ -1,3 +1,9 @@
+# [1.21.0](https://github.com/phaldiya/management-score-pad/compare/v1.20.0...v1.21.0) (2026-12-27)
+
+### Features
+
+* **export:** create a PDF that phones can share ([048230e](https://github.com/phaldiya/management-score-pad/commit/048230e91138de358ae215b571f67039527d9f88))
+
 # [1.20.0](https://github.com/phaldiya/management-score-pad/compare/v1.19.0...v1.20.0) (2026-12-27)
 
 ### Bug Fixes
