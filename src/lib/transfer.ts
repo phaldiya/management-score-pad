@@ -2,8 +2,7 @@ import QRCode from 'qrcode';
 import { z } from 'zod';
 
 import type { AppState, GameMode } from '../types/index.ts';
-
-const TRANSFER_VERSION = 1;
+import { decodeCompactGame, encodeCompactGame, isCompactGame } from './compactGame.ts';
 
 const PlayerSchema = z.object({
   id: z.string(),
@@ -41,8 +40,9 @@ const AppStateSchema = z.object({
   totalGames: z.number(),
 });
 
-const TransferPayloadSchema = z.object({
-  v: z.literal(TRANSFER_VERSION),
+// Links shared before the compact format carry the whole state as deflated JSON. Keep them importable.
+const FullStatePayloadSchema = z.object({
+  v: z.literal(1),
   state: AppStateSchema,
 });
 
@@ -64,45 +64,14 @@ function base64urlDecode(str: string): Uint8Array {
   return bytes;
 }
 
-export async function compressState(state: AppState): Promise<string> {
-  const payload = { v: TRANSFER_VERSION, state };
-  const json = JSON.stringify(payload);
-  const encoder = new TextEncoder();
-  const input = encoder.encode(json);
-
-  if (typeof CompressionStream === 'undefined') {
-    return base64urlEncode(input);
-  }
-
-  const cs = new CompressionStream('deflate');
-  const writer = cs.writable.getWriter();
-  writer.write(input as unknown as BufferSource);
-  writer.close();
-
-  const reader = cs.readable.getReader();
-  const chunks: Uint8Array[] = [];
-  let totalLength = 0;
-
-  while (true) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    chunks.push(value);
-    totalLength += value.length;
-  }
-
-  const compressed = new Uint8Array(totalLength);
-  let offset = 0;
-  for (const chunk of chunks) {
-    compressed.set(chunk, offset);
-    offset += chunk.length;
-  }
-
-  return base64urlEncode(compressed);
+export function compressState(state: AppState): string {
+  return base64urlEncode(encodeCompactGame(state));
 }
 
 export async function decompressState(encoded: string): Promise<AppState> {
   const cleaned = encoded.replace(/[^A-Za-z0-9_-].*$/, '');
   const bytes = base64urlDecode(cleaned);
+  if (isCompactGame(bytes)) return decodeCompactGame(bytes);
 
   let json: string;
 
@@ -145,12 +114,12 @@ export async function decompressState(encoded: string): Promise<AppState> {
   }
 
   const parsed = JSON.parse(json);
-  const result = TransferPayloadSchema.parse(parsed);
+  const result = FullStatePayloadSchema.parse(parsed);
   return result.state;
 }
 
-export async function buildTransferUrl(state: AppState): Promise<string> {
-  const encoded = await compressState(state);
+export function buildTransferUrl(state: AppState): string {
+  const encoded = compressState(state);
   const base = window.location.href.split('#')[0];
   return `${base}#/import?d=${encoded}.`;
 }

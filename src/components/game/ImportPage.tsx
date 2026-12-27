@@ -21,6 +21,11 @@ export default function ImportPage() {
     let cancelled = false;
 
     async function decode() {
+      // Pasting another link into the same tab reuses this page, so clear the previous link's outcome.
+      setLoading(true);
+      setError(null);
+      setImportedState(null);
+
       if (!encoded) {
         setError('No game data found in the link.');
         setLoading(false);

@@ -1,3 +1,5 @@
+import { deflateSync } from 'node:zlib';
+
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('qrcode', () => ({
@@ -8,6 +10,11 @@ vi.mock('qrcode', () => ({
 
 import type { AppState } from '../types/index.ts';
 import { buildTransferUrl, compressState, decompressState, generateQrDataUrl } from './transfer.ts';
+
+function legacyEncode(payload: unknown, compress = false): string {
+  const bytes = Buffer.from(JSON.stringify(payload));
+  return (compress ? deflateSync(bytes) : bytes).toString('base64url');
+}
 
 const mockState: AppState = {
   gameId: 'test-game-123',
@@ -22,19 +29,19 @@ const mockState: AppState = {
     {
       gameIndex: 0,
       gameNumber: 1,
-      cardCount: 1,
+      cardCount: 17,
       trump: 'spades',
       phase: 'completed',
       playerData: [
-        { playerId: 'p1', bid: 1, result: 1, score: 10, isDealer: true },
+        { playerId: 'p1', bid: 5, result: 5, score: 50, isDealer: true },
         { playerId: 'p2', bid: 0, result: 0, score: 10, isDealer: false },
-        { playerId: 'p3', bid: 0, result: 0, score: 10, isDealer: false },
+        { playerId: 'p3', bid: 9, result: 12, score: 0, isDealer: false },
       ],
     },
   ],
   currentRoundIndex: 0,
   cardSequence: [
-    1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1,
+    17, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17,
   ],
   maxCardsPerPlayer: 17,
   totalGames: 33,
@@ -43,13 +50,13 @@ const mockState: AppState = {
 describe('transfer', () => {
   describe('compressState / decompressState', () => {
     it('round-trips state correctly', async () => {
-      const encoded = await compressState(mockState);
+      const encoded = compressState(mockState);
       const decoded = await decompressState(encoded);
       expect(decoded).toEqual(mockState);
     });
 
-    it('produces a base64url-safe string', async () => {
-      const encoded = await compressState(mockState);
+    it('produces a base64url-safe string', () => {
+      const encoded = compressState(mockState);
       expect(encoded).toMatch(/^[A-Za-z0-9_-]+$/);
     });
 
@@ -59,102 +66,93 @@ describe('transfer', () => {
 
     it('rejects malformed state (missing required fields)', async () => {
       const bad = { v: 1, state: { gameId: null } };
-      const json = JSON.stringify(bad);
-      const encoder = new TextEncoder();
-      const bytes = encoder.encode(json);
-      let binary = '';
-      for (const byte of bytes) {
-        binary += String.fromCharCode(byte);
-      }
-      const encoded = btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      const encoded = legacyEncode(bad);
       await expect(decompressState(encoded)).rejects.toThrow();
     });
 
     it('handles trailing whitespace and garbage text', async () => {
-      const encoded = await compressState(mockState);
+      const encoded = compressState(mockState);
       const withGarbage = `${encoded} Join game: Alice, Bob, Charlie (Round 1/33)`;
       const decoded = await decompressState(withGarbage);
       expect(decoded).toEqual(mockState);
     });
 
     it('handles dot-terminated encoded string (transfer URL format)', async () => {
-      const encoded = await compressState(mockState);
+      const encoded = compressState(mockState);
       const decoded = await decompressState(`${encoded}.`);
       expect(decoded).toEqual(mockState);
     });
 
     it('handles dot-terminated string with appended garbage', async () => {
-      const encoded = await compressState(mockState);
+      const encoded = compressState(mockState);
       const withGarbage = `${encoded}.Join game: Alice, Bob, Charlie (Round 1/33)`;
       const decoded = await decompressState(withGarbage);
       expect(decoded).toEqual(mockState);
     });
 
     it('handles URL-encoded garbage after dot terminator', async () => {
-      const encoded = await compressState(mockState);
+      const encoded = compressState(mockState);
       const withGarbage = `${encoded}.Join%20game:%2012,%2034,%2056%20(Round%202/33)`;
       const decoded = await decompressState(withGarbage);
       expect(decoded).toEqual(mockState);
     });
 
     it('handles trailing newline and text', async () => {
-      const encoded = await compressState(mockState);
+      const encoded = compressState(mockState);
       const withGarbage = `${encoded}\nJoin game: Alice, Bob, Charlie`;
       const decoded = await decompressState(withGarbage);
       expect(decoded).toEqual(mockState);
     });
 
+    it('still opens links shared before the compact format', async () => {
+      const decoded = await decompressState(`${legacyEncode({ v: 1, state: mockState }, true)}.`);
+      expect(decoded).toEqual(mockState);
+    });
+
+    it('rejects a link that was cut off, wherever the cut is', async () => {
+      const encoded = compressState(mockState);
+      for (let length = 1; length < encoded.length; length++) {
+        await expect(decompressState(encoded.slice(0, length))).rejects.toThrow();
+      }
+    });
+
     it('defaults gameMode to classic for payloads from before game modes existed', async () => {
       const { gameMode: _omitted, ...legacyState } = mockState;
       const legacy = { v: 1, state: legacyState };
-      const json = JSON.stringify(legacy);
-      const encoder = new TextEncoder();
-      const bytes = encoder.encode(json);
-      let binary = '';
-      for (const byte of bytes) {
-        binary += String.fromCharCode(byte);
-      }
-      const encoded = btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      const encoded = legacyEncode(legacy);
       const decoded = await decompressState(encoded);
       expect(decoded.gameMode).toBe('classic');
     });
 
     it('round-trips advance gameMode', async () => {
       const advanceState: AppState = { ...mockState, gameMode: 'advance' };
-      const encoded = await compressState(advanceState);
+      const encoded = compressState(advanceState);
       const decoded = await decompressState(encoded);
       expect(decoded.gameMode).toBe('advance');
     });
 
     it('round-trips pro gameMode', async () => {
       const proState: AppState = { ...mockState, gameMode: 'pro' };
-      const encoded = await compressState(proState);
+      const encoded = compressState(proState);
       const decoded = await decompressState(encoded);
       expect(decoded.gameMode).toBe('pro');
     });
 
     it('rejects wrong version', async () => {
       const bad = { v: 99, state: mockState };
-      const json = JSON.stringify(bad);
-      const encoder = new TextEncoder();
-      const bytes = encoder.encode(json);
-      let binary = '';
-      for (const byte of bytes) {
-        binary += String.fromCharCode(byte);
-      }
-      const encoded = btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      const encoded = legacyEncode(bad);
       await expect(decompressState(encoded)).rejects.toThrow();
     });
   });
 
   describe('buildTransferUrl', () => {
-    it('produces a URL with #/import?d= fragment and dot terminator', async () => {
+    it('produces a URL with #/import?d= fragment and dot terminator', () => {
       // Mock window.location.href
       const original = globalThis.window;
       globalThis.window = { location: { href: 'https://example.com/app/#/game' } } as unknown as Window &
         typeof globalThis;
 
-      const url = await buildTransferUrl(mockState);
+      const url = buildTransferUrl(mockState);
       expect(url).toMatch(/^https:\/\/example\.com\/app\/#\/import\?d=.+\.$/);
 
       globalThis.window = original;
@@ -163,7 +161,7 @@ describe('transfer', () => {
     it('encoded data in URL can be decompressed back', async () => {
       globalThis.window = { location: { href: 'https://example.com/#/game' } } as unknown as Window & typeof globalThis;
 
-      const url = await buildTransferUrl(mockState);
+      const url = buildTransferUrl(mockState);
       const encoded = url.split('d=')[1];
       const decoded = await decompressState(encoded);
       expect(decoded).toEqual(mockState);
