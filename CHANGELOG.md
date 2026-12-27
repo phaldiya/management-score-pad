@@ -1,3 +1,12 @@
+## [1.17.1](https://github.com/phaldiya/management-score-pad/compare/v1.17.0...v1.17.1) (2026-12-27)
+
+
+### Bug Fixes
+
+* **popup:** keep close and action buttons on screen in landscape ([60a7023](https://github.com/phaldiya/management-score-pad/commit/60a70235c91a2564da410659d0bc5366f845c065))
+* **transfer:** reject share links with an invalid game id ([2ad5062](https://github.com/phaldiya/management-score-pad/commit/2ad5062a5e656bd7d2fb4821b3321b772d2a1609))
+* **transfer:** shorten share links and redesign the transfer popup ([b2d5b7d](https://github.com/phaldiya/management-score-pad/commit/b2d5b7d6dccde5f69b23f85c4fe45bc0d7e75577))
+
 # [1.17.0](https://github.com/phaldiya/management-score-pad/compare/v1.16.0...v1.17.0) (2026-08-20)
 
 
