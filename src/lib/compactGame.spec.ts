@@ -90,10 +90,14 @@ describe('compactGame', () => {
     }
   });
 
-  it('restores accented, non-Latin and emoji names and a game id that is not a UUID', () => {
+  it('restores accented, non-Latin and emoji names', () => {
     const state = startGame({ playerCount: 3 });
     const names = ['Zoë', 'प्रिया', '🎴 Max'];
-    expectRoundTrip({ ...state, gameId: 'game-1', players: state.players.map((p, i) => ({ ...p, name: names[i] })) });
+    expectRoundTrip({ ...state, players: state.players.map((p, i) => ({ ...p, name: names[i] })) });
+  });
+
+  it('refuses a game id that is not a UUID', () => {
+    expect(() => encodeCompactGame({ ...startGame(), gameId: 'history' })).toThrow();
   });
 
   it('refuses to encode a value that does not fit instead of sharing a wrong score', () => {

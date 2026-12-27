@@ -44,7 +44,7 @@ async function buildClassicTransferUrl(page: Page): Promise<string> {
   return page.evaluate(async () => {
     const down = Array.from({ length: 17 }, (_, i) => 17 - i);
     const state = {
-      gameId: 'e2e-import-classic',
+      gameId: '7c9e6679-7425-40de-944b-e07fc1f90ae7',
       gamePhase: 'playing',
       gameMode: 'classic',
       players: [

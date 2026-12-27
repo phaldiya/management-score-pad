@@ -28,7 +28,8 @@ const GameRoundSchema = z.object({
 });
 
 const AppStateSchema = z.object({
-  gameId: z.string().nullable(),
+  // Becomes part of a localStorage key, so free text could name one of the app's own keys and overwrite it.
+  gameId: z.uuid().nullable(),
   gamePhase: z.enum(['setup', 'playing']),
   // QR codes generated before game modes existed omit this — default to classic.
   gameMode: z.enum(['classic', 'advance', 'pro']).default('classic'),

@@ -17,7 +17,7 @@ function legacyEncode(payload: unknown, compress = false): string {
 }
 
 const mockState: AppState = {
-  gameId: 'test-game-123',
+  gameId: '3f2b8c1e-5d47-4a96-b0c8-7e1d2f3a4b5c',
   gamePhase: 'playing',
   gameMode: 'classic',
   players: [
@@ -114,6 +114,11 @@ describe('transfer', () => {
       for (let length = 1; length < encoded.length; length++) {
         await expect(decompressState(encoded.slice(0, length))).rejects.toThrow();
       }
+    });
+
+    it('rejects an old-format link whose game id would overwrite saved data', async () => {
+      const encoded = legacyEncode({ v: 1, state: { ...mockState, gameId: 'history' } });
+      await expect(decompressState(encoded)).rejects.toThrow();
     });
 
     it('defaults gameMode to classic for payloads from before game modes existed', async () => {

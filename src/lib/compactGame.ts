@@ -46,21 +46,16 @@ function readText(reader: BitReader): string {
   return new TextDecoder('utf-8', { fatal: true }).decode(new Uint8Array(bytes));
 }
 
+// Always a UUID, never free text: the id becomes part of a localStorage key, so a crafted link could otherwise name one
+// of the app's own keys and overwrite it.
 function writeGameId(writer: BitWriter, gameId: string): void {
-  const isUuid = UUID_PATTERN.test(gameId);
-  writer.write(isUuid ? 1 : 0, 1);
-  if (!isUuid) {
-    writeText(writer, gameId);
-    return;
-  }
+  if (!UUID_PATTERN.test(gameId)) throw new Error('Game id is not a UUID');
   for (const digit of gameId.replaceAll('-', '')) {
     writer.write(Number.parseInt(digit, 16), 4);
   }
 }
 
 function readGameId(reader: BitReader): string {
-  const isUuid = reader.read(1) === 1;
-  if (!isUuid) return readText(reader);
   const hex = Array.from({ length: UUID_DIGITS }, () => reader.read(4).toString(16)).join('');
   return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join('-');
 }
