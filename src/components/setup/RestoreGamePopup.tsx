@@ -1,6 +1,7 @@
 import { useCallback, useEffect } from 'react';
 
 import type { AppState } from '../../types/index.ts';
+import { Popup } from '../shared/Popup.tsx';
 
 interface RestoreGamePopupProps {
   savedState: AppState;
@@ -23,13 +24,8 @@ export default function RestoreGamePopup({ savedState, onRestore, onStartNew }: 
   }, [onStartNew]);
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="restore-game-title"
-    >
-      <div className="w-full max-w-[min(28rem,calc(100vw-40px))] rounded-lg bg-white p-6 shadow-xl">
+    <Popup labelledBy="restore-game-title" className="max-w-[min(28rem,calc(100vw-40px))]">
+      <div className="min-h-0 overflow-y-auto p-6">
         <h2 id="restore-game-title" className="mb-4 text-xl font-bold text-gray-900">
           Unfinished Game Found
         </h2>
@@ -60,6 +56,6 @@ export default function RestoreGamePopup({ savedState, onRestore, onStartNew }: 
           </button>
         </div>
       </div>
-    </div>
+    </Popup>
   );
 }

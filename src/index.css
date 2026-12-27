@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Phones held sideways, where there is only room for a few rows. */
+@custom-variant short (@media (orientation: landscape) and (max-height: 480px));
+
 /* Bid/result fields use explicit +/- steppers, so hide the native number spinners. */
 input[type="number"] {
   appearance: textfield;

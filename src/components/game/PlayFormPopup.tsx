@@ -4,8 +4,9 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
 import type { GameRound, Player, Suit } from '../../types/index.ts';
-import { CloseIcon, PencilIcon } from '../shared/Icons.tsx';
+import { PencilIcon } from '../shared/Icons.tsx';
 import PlayerAvatar from '../shared/PlayerAvatar.tsx';
+import { Popup, PopupBody, PopupFooter, PopupHeader } from '../shared/Popup.tsx';
 import { Tooltip } from '../shared/Tooltip.tsx';
 import PlayCard from './PlayCard.tsx';
 
@@ -149,33 +150,26 @@ export default function PlayFormPopup(props: PlayFormPopupProps) {
   const Wrapper = mode !== 'details' || isEditingBids ? 'form' : 'div';
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="play-form-title"
+    <Popup
+      labelledBy="play-form-title"
+      className="short:max-w-[min(40rem,calc(100vw-40px))] max-w-[min(32rem,calc(100vw-40px))]"
     >
-      <div className="w-full max-w-[min(32rem,calc(100vw-40px))] rounded-lg bg-white shadow-xl">
-        <div className="flex items-center justify-between border-b border-gray-200 px-4 py-3">
-          <div className="flex items-center gap-2.5">
-            <PlayCard cardCount={cardCount} trump={trump} size="xs" />
-            <h2 id="play-form-title" className="leading-tight">
-              <span className="block text-lg font-bold text-gray-900">{action}</span>
-              <span className="block text-xs font-normal text-gray-500">
-                Play {gameNumber} &middot; {cardCount} {cardCount === 1 ? 'card' : 'cards'}
-              </span>
-            </h2>
-          </div>
-          <Tooltip text="Close (Esc)">
-            <button type="button" onClick={onClose} className="text-gray-600 hover:text-gray-900" aria-label="Close">
-              <CloseIcon />
-            </button>
-          </Tooltip>
+      <PopupHeader onClose={onClose} closeTooltip="Close (Esc)">
+        <div className="flex items-center gap-2.5">
+          <PlayCard cardCount={cardCount} trump={trump} size="xs" />
+          <h2 id="play-form-title" className="leading-tight">
+            <span className="block text-lg font-bold text-gray-900">{action}</span>
+            <span className="block text-xs font-normal text-gray-500">
+              Play {gameNumber} &middot; {cardCount} {cardCount === 1 ? 'card' : 'cards'}
+            </span>
+          </h2>
         </div>
+      </PopupHeader>
 
-        <Wrapper onSubmit={onFormSubmit} className="@container p-4">
+      <Wrapper onSubmit={onFormSubmit} className="flex min-h-0 flex-col">
+        <PopupBody className="@container">
           {(mode === 'bid' || isEditingBids) && (
-            <div className="mb-3 flex items-center gap-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2">
+            <div className="short:hidden mb-3 flex items-center gap-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2">
               <img src={`${import.meta.env.BASE_URL}dealer.png`} alt="Dealer" className="h-8 w-8" />
               <div className="flex flex-col">
                 <span className="text-[10px] font-semibold tracking-wider text-amber-600 uppercase">Dealer</span>
@@ -202,108 +196,110 @@ export default function PlayFormPopup(props: PlayFormPopupProps) {
                     </Tooltip>
                   )}
                 </div>
-                {ordered.map((p) => {
-                  const pd = mode !== 'bid' ? props.round.playerData.find((d) => d.playerId === p.id) : undefined;
-                  const isDealer = mode === 'bid' ? p.id === dealerId : pd?.isDealer;
+                <div className="short:@xl:grid-cols-2 short:@xl:gap-x-6 grid gap-2">
+                  {ordered.map((p) => {
+                    const pd = mode !== 'bid' ? props.round.playerData.find((d) => d.playerId === p.id) : undefined;
+                    const isDealer = mode === 'bid' ? p.id === dealerId : pd?.isDealer;
 
-                  const needsRegistration = activeMode !== 'details';
-                  const registration = needsRegistration ? form.register(`${prefix}_${p.id}`) : undefined;
-                  const { ref: registerRef, ...rest } = registration ?? { ref: undefined };
+                    const needsRegistration = activeMode !== 'details';
+                    const registration = needsRegistration ? form.register(`${prefix}_${p.id}`) : undefined;
+                    const { ref: registerRef, ...rest } = registration ?? { ref: undefined };
 
-                  return (
-                    <div key={p.id} className="flex items-center gap-2">
-                      <span className="flex w-28 items-center gap-1.5 truncate text-sm text-gray-700">
-                        <PlayerAvatar avatar={p.avatar} name={p.name} size="xs" />
-                        {p.name}
-                        {isDealer && (
-                          <img
-                            src={`${import.meta.env.BASE_URL}dealer.png`}
-                            alt="Dealer"
-                            className="h-4 w-4 shrink-0"
-                          />
-                        )}
-                      </span>
-
-                      {(mode === 'bid' || isEditingBids) && (
-                        <div className="flex items-stretch">
-                          <button
-                            type="button"
-                            aria-label={`Decrease bid for ${p.name}`}
-                            onClick={() => adjust(`${prefix}_${p.id}`, -1)}
-                            className="flex w-9 items-center justify-center rounded-l border border-red-200 bg-red-50 text-lg font-bold text-red-600 hover:bg-red-100 active:bg-red-200"
-                          >
-                            &minus;
-                          </button>
-                          <input
-                            type="number"
-                            min={0}
-                            max={cardCount}
-                            readOnly
-                            tabIndex={-1}
-                            aria-label={`Bid for ${p.name}`}
-                            ref={(el) => registerRef?.(el)}
-                            {...rest}
-                            className="w-12 cursor-default border-y border-gray-300 px-1 py-1 text-center text-sm font-bold focus:outline-none"
-                          />
-                          <button
-                            type="button"
-                            aria-label={`Increase bid for ${p.name}`}
-                            onClick={() => adjust(`${prefix}_${p.id}`, 1)}
-                            className="flex w-9 items-center justify-center rounded-r border border-green-200 bg-green-50 text-lg font-bold text-green-600 hover:bg-green-100 active:bg-green-200"
-                          >
-                            +
-                          </button>
-                        </div>
-                      )}
-
-                      {mode !== 'bid' && !isEditingBids && (
-                        <div className="flex items-center gap-2">
-                          <span
-                            className="flex h-8 w-8 items-center justify-center rounded border border-blue-200 bg-blue-50 text-xs font-bold text-blue-700"
-                            title={`Bid: ${pd?.bid}`}
-                          >
-                            {pd?.bid}
-                          </span>
-                          {mode === 'details' ? (
-                            <span className="w-16 rounded border border-gray-300 px-2 py-1 text-center text-sm text-gray-400">
-                              &mdash;
-                            </span>
-                          ) : (
-                            <div className="flex items-stretch">
-                              <button
-                                type="button"
-                                aria-label={`Decrease result for ${p.name}`}
-                                onClick={() => adjust(`${prefix}_${p.id}`, -1)}
-                                className="flex w-9 items-center justify-center rounded-l border border-red-200 bg-red-50 text-lg font-bold text-red-600 hover:bg-red-100 active:bg-red-200"
-                              >
-                                &minus;
-                              </button>
-                              <input
-                                type="number"
-                                min={0}
-                                max={cardCount}
-                                readOnly
-                                tabIndex={-1}
-                                aria-label={`Result for ${p.name}`}
-                                ref={(el) => registerRef?.(el)}
-                                {...rest}
-                                className="w-12 cursor-default border-y border-gray-300 px-1 py-1 text-center text-sm font-bold focus:outline-none"
-                              />
-                              <button
-                                type="button"
-                                aria-label={`Increase result for ${p.name}`}
-                                onClick={() => adjust(`${prefix}_${p.id}`, 1)}
-                                className="flex w-9 items-center justify-center rounded-r border border-green-200 bg-green-50 text-lg font-bold text-green-600 hover:bg-green-100 active:bg-green-200"
-                              >
-                                +
-                              </button>
-                            </div>
+                    return (
+                      <div key={p.id} className="flex items-center gap-2">
+                        <span className="flex w-28 items-center gap-1.5 truncate text-sm text-gray-700">
+                          <PlayerAvatar avatar={p.avatar} name={p.name} size="xs" />
+                          {p.name}
+                          {isDealer && (
+                            <img
+                              src={`${import.meta.env.BASE_URL}dealer.png`}
+                              alt="Dealer"
+                              className="h-4 w-4 shrink-0"
+                            />
                           )}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
+                        </span>
+
+                        {(mode === 'bid' || isEditingBids) && (
+                          <div className="flex items-stretch">
+                            <button
+                              type="button"
+                              aria-label={`Decrease bid for ${p.name}`}
+                              onClick={() => adjust(`${prefix}_${p.id}`, -1)}
+                              className="flex w-9 items-center justify-center rounded-l border border-red-200 bg-red-50 text-lg font-bold text-red-600 hover:bg-red-100 active:bg-red-200"
+                            >
+                              &minus;
+                            </button>
+                            <input
+                              type="number"
+                              min={0}
+                              max={cardCount}
+                              readOnly
+                              tabIndex={-1}
+                              aria-label={`Bid for ${p.name}`}
+                              ref={(el) => registerRef?.(el)}
+                              {...rest}
+                              className="w-12 cursor-default border-y border-gray-300 px-1 py-1 text-center text-sm font-bold focus:outline-none"
+                            />
+                            <button
+                              type="button"
+                              aria-label={`Increase bid for ${p.name}`}
+                              onClick={() => adjust(`${prefix}_${p.id}`, 1)}
+                              className="flex w-9 items-center justify-center rounded-r border border-green-200 bg-green-50 text-lg font-bold text-green-600 hover:bg-green-100 active:bg-green-200"
+                            >
+                              +
+                            </button>
+                          </div>
+                        )}
+
+                        {mode !== 'bid' && !isEditingBids && (
+                          <div className="flex items-center gap-2">
+                            <span
+                              className="flex h-8 w-8 items-center justify-center rounded border border-blue-200 bg-blue-50 text-xs font-bold text-blue-700"
+                              title={`Bid: ${pd?.bid}`}
+                            >
+                              {pd?.bid}
+                            </span>
+                            {mode === 'details' ? (
+                              <span className="w-16 rounded border border-gray-300 px-2 py-1 text-center text-sm text-gray-400">
+                                &mdash;
+                              </span>
+                            ) : (
+                              <div className="flex items-stretch">
+                                <button
+                                  type="button"
+                                  aria-label={`Decrease result for ${p.name}`}
+                                  onClick={() => adjust(`${prefix}_${p.id}`, -1)}
+                                  className="flex w-9 items-center justify-center rounded-l border border-red-200 bg-red-50 text-lg font-bold text-red-600 hover:bg-red-100 active:bg-red-200"
+                                >
+                                  &minus;
+                                </button>
+                                <input
+                                  type="number"
+                                  min={0}
+                                  max={cardCount}
+                                  readOnly
+                                  tabIndex={-1}
+                                  aria-label={`Result for ${p.name}`}
+                                  ref={(el) => registerRef?.(el)}
+                                  {...rest}
+                                  className="w-12 cursor-default border-y border-gray-300 px-1 py-1 text-center text-sm font-bold focus:outline-none"
+                                />
+                                <button
+                                  type="button"
+                                  aria-label={`Increase result for ${p.name}`}
+                                  onClick={() => adjust(`${prefix}_${p.id}`, 1)}
+                                  className="flex w-9 items-center justify-center rounded-r border border-green-200 bg-green-50 text-lg font-bold text-green-600 hover:bg-green-100 active:bg-green-200"
+                                >
+                                  +
+                                </button>
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
 
               {(mode === 'bid' || isEditingBids) && (
@@ -333,7 +329,7 @@ export default function PlayFormPopup(props: PlayFormPopupProps) {
               )}
             </div>
 
-            <div className="hidden shrink-0 flex-col items-center justify-center @sm:mr-2 @sm:flex @md:mr-4">
+            <div className="short:hidden hidden shrink-0 flex-col items-center justify-center @sm:mr-2 @sm:flex @md:mr-4">
               {/* Trump grows to fill available width, capped at the xl card on wide popups. */}
               <div className="@md:hidden">
                 <PlayCard cardCount={cardCount} trump={trump} highlight={isActivePlay} />
@@ -343,35 +339,40 @@ export default function PlayFormPopup(props: PlayFormPopupProps) {
               </div>
             </div>
           </div>
-
-          {mode === 'bid' && (
+        </PopupBody>
+        {mode === 'bid' && (
+          <PopupFooter>
             <button
               type="submit"
-              className="mt-4 w-full rounded-lg bg-blue-600 py-2 font-medium text-white hover:bg-blue-700"
+              className="w-full rounded-lg bg-blue-600 py-2 font-medium text-white hover:bg-blue-700"
             >
               Play!
             </button>
-          )}
+          </PopupFooter>
+        )}
 
-          {mode === 'result' && (
+        {mode === 'result' && (
+          <PopupFooter>
             <button
               type="submit"
-              className="mt-4 w-full rounded-lg bg-green-600 py-2 font-medium text-white hover:bg-green-700"
+              className="w-full rounded-lg bg-green-600 py-2 font-medium text-white hover:bg-green-700"
             >
               Submit Results
             </button>
-          )}
+          </PopupFooter>
+        )}
 
-          {isEditingBids && (
+        {isEditingBids && (
+          <PopupFooter>
             <button
               type="submit"
-              className="mt-4 w-full rounded-lg bg-blue-600 py-2 font-medium text-white hover:bg-blue-700"
+              className="w-full rounded-lg bg-blue-600 py-2 font-medium text-white hover:bg-blue-700"
             >
               Update Bids
             </button>
-          )}
-        </Wrapper>
-      </div>
-    </div>
+          </PopupFooter>
+        )}
+      </Wrapper>
+    </Popup>
   );
 }

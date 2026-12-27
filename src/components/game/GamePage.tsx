@@ -3,7 +3,8 @@ import { Navigate } from 'react-router';
 
 import { useAppContext } from '../../context/AppContext.tsx';
 import { getTrumpForGame } from '../../lib/gameLogic.ts';
-import { CloseIcon, SuitIcon } from '../shared/Icons.tsx';
+import { SuitIcon } from '../shared/Icons.tsx';
+import { Popup, PopupBody, PopupFooter, PopupHeader } from '../shared/Popup.tsx';
 import DealerIndicator from './DealerIndicator.tsx';
 import GameCompletePopup from './GameCompletePopup.tsx';
 import NextGameButton from './NextGameButton.tsx';
@@ -11,11 +12,11 @@ import PlayFormPopup from './PlayFormPopup.tsx';
 import RoundDetailsPopup from './RoundDetailsPopup.tsx';
 import Scoreboard from './Scoreboard.tsx';
 
-type Popup = 'none' | 'bid' | 'results' | 'complete' | 'details' | 'undo' | 'round-details';
+type OpenPopup = 'none' | 'bid' | 'results' | 'complete' | 'details' | 'undo' | 'round-details';
 
 export default function GamePage() {
   const { state, dispatch } = useAppContext();
-  const [popup, setPopup] = useState<Popup>('none');
+  const [popup, setPopup] = useState<OpenPopup>('none');
   const [selectedRoundIndex, setSelectedRoundIndex] = useState(-1);
 
   const completedRounds = state.rounds.filter((r) => r.phase === 'completed');
@@ -178,54 +179,39 @@ export default function GamePage() {
       )}
 
       {popup === 'undo' && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="undo-round-title"
-        >
-          <div className="w-full max-w-[min(24rem,calc(100vw-40px))] rounded-lg bg-white shadow-xl">
-            <div className="flex items-center justify-between border-b border-gray-200 px-4 py-3">
-              <h2 id="undo-round-title" className="font-bold text-gray-900">
-                Delete Last Play?
-              </h2>
-              <button
-                type="button"
-                onClick={() => setPopup('none')}
-                className="text-gray-600 hover:text-gray-900"
-                aria-label="Close"
-              >
-                <CloseIcon />
-              </button>
-            </div>
-            <div className="p-4">
-              <p className="mb-4 text-sm text-gray-600">
-                Delete Play {lastCompletedRound?.gameNumber} ({lastCompletedRound?.cardCount} cards,{' '}
-                <SuitIcon suit={lastCompletedRound?.trump ?? 'spades'} className="mb-0.5 inline h-3.5 w-3.5" /> trump)
-                and its scores. You can replay this round afterwards.
-              </p>
-              <div className="flex gap-3">
-                <button
-                  type="button"
-                  className="flex-1 rounded bg-red-500 px-4 py-2 font-medium text-white hover:bg-red-600"
-                  onClick={() => {
-                    dispatch({ type: 'UNDO_LAST_ROUND' });
-                    setPopup('none');
-                  }}
-                >
-                  Yes, Delete
-                </button>
-                <button
-                  type="button"
-                  className="flex-1 rounded bg-gray-200 px-4 py-2 font-medium text-gray-700 hover:bg-gray-300"
-                  onClick={() => setPopup('none')}
-                >
-                  Cancel
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
+        <Popup labelledBy="undo-round-title" className="max-w-[min(24rem,calc(100vw-40px))]">
+          <PopupHeader onClose={() => setPopup('none')}>
+            <h2 id="undo-round-title" className="font-bold text-gray-900">
+              Delete Last Play?
+            </h2>
+          </PopupHeader>
+          <PopupBody>
+            <p className="text-sm text-gray-600">
+              Delete Play {lastCompletedRound?.gameNumber} ({lastCompletedRound?.cardCount} cards,{' '}
+              <SuitIcon suit={lastCompletedRound?.trump ?? 'spades'} className="mb-0.5 inline h-3.5 w-3.5" /> trump) and
+              its scores. You can replay this round afterwards.
+            </p>
+          </PopupBody>
+          <PopupFooter className="flex gap-3">
+            <button
+              type="button"
+              className="flex-1 rounded bg-red-500 px-4 py-2 font-medium text-white hover:bg-red-600"
+              onClick={() => {
+                dispatch({ type: 'UNDO_LAST_ROUND' });
+                setPopup('none');
+              }}
+            >
+              Yes, Delete
+            </button>
+            <button
+              type="button"
+              className="flex-1 rounded bg-gray-200 px-4 py-2 font-medium text-gray-700 hover:bg-gray-300"
+              onClick={() => setPopup('none')}
+            >
+              Cancel
+            </button>
+          </PopupFooter>
+        </Popup>
       )}
 
       {popup === 'round-details' && selectedRoundIndex >= 0 && rounds[selectedRoundIndex] && (

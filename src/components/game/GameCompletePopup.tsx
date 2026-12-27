@@ -5,6 +5,7 @@ import { getCumulativeScore } from '../../lib/scoreCalculation.ts';
 import type { GameRound, Player } from '../../types/index.ts';
 import { CloseIcon, DownloadIcon } from '../shared/Icons.tsx';
 import PlayerAvatar from '../shared/PlayerAvatar.tsx';
+import { Popup } from '../shared/Popup.tsx';
 import { Tooltip } from '../shared/Tooltip.tsx';
 
 interface GameCompletePopupProps {
@@ -91,25 +92,23 @@ export default function GameCompletePopup({ players, rounds, onClose, onNewGame,
     <>
       <div ref={confettiRef} className="pointer-events-none fixed inset-0 z-[60] overflow-hidden" aria-hidden="true" />
 
-      <div
-        className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="game-complete-title"
+      <Popup
+        labelledBy="game-complete-title"
+        className="animate-fade-slide-up relative max-w-[min(28rem,calc(100vw-40px))]"
       >
-        <div className="animate-fade-slide-up relative w-full max-w-[min(28rem,calc(100vw-40px))] overflow-hidden rounded-lg bg-white shadow-xl">
-          <Tooltip text="Close (Esc)">
-            <button
-              type="button"
-              onClick={onClose}
-              className="absolute top-3 right-3 z-10 text-gray-500 hover:text-gray-900"
-              aria-label="Close"
-            >
-              <CloseIcon />
-            </button>
-          </Tooltip>
+        <Tooltip text="Close (Esc)">
+          <button
+            type="button"
+            onClick={onClose}
+            className="absolute top-3 right-3 z-10 text-gray-500 hover:text-gray-900"
+            aria-label="Close"
+          >
+            <CloseIcon />
+          </button>
+        </Tooltip>
 
-          {/* Captured region for the downloadable PNG (excludes close + action buttons). */}
+        {/* Captured region for the downloadable PNG (excludes close + action buttons). */}
+        <div className="short:pt-0 min-h-0 overflow-y-auto overscroll-contain pt-6">
           <div ref={cardRef} className="bg-white px-6 pt-7 pb-5">
             <div className="animate-winner-bounce mb-4 flex flex-col items-center gap-1 py-2">
               <span className="animate-crown-float text-5xl">&#x1F451;</span>
@@ -153,41 +152,41 @@ export default function GameCompletePopup({ players, rounds, onClose, onNewGame,
 
             <p className="mt-5 text-center text-[11px] tracking-wider text-gray-400 uppercase">Management Score Pad</p>
           </div>
+        </div>
 
-          <div className="border-t border-gray-200 px-4 py-3">
-            <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={onRematch}
-                className="flex-1 rounded-lg bg-blue-600 py-2 font-medium text-white hover:bg-blue-700"
-              >
-                Rematch
-              </button>
-              <button
-                type="button"
-                onClick={onNewGame}
-                className="flex-1 rounded-lg border border-gray-300 py-2 font-medium text-gray-700 hover:border-blue-400 hover:text-blue-600"
-              >
-                New Game
-              </button>
-            </div>
+        <div className="short:flex short:gap-2 short:py-2 shrink-0 border-t border-gray-200 px-4 py-3">
+          <div className="short:flex-1 flex gap-2">
             <button
               type="button"
-              onClick={handleDownload}
-              disabled={downloading}
-              className="mt-2 flex w-full items-center justify-center gap-2 rounded-lg border border-gray-300 py-2 font-medium text-gray-700 hover:border-blue-400 hover:text-blue-600 disabled:cursor-not-allowed disabled:opacity-50"
+              onClick={onRematch}
+              className="flex-1 rounded-lg bg-blue-600 py-2 font-medium text-white hover:bg-blue-700"
             >
-              <DownloadIcon className="h-4 w-4" />
-              {downloading ? 'Preparing…' : 'Download PNG'}
+              Rematch
+            </button>
+            <button
+              type="button"
+              onClick={onNewGame}
+              className="flex-1 rounded-lg border border-gray-300 py-2 font-medium text-gray-700 hover:border-blue-400 hover:text-blue-600"
+            >
+              New Game
             </button>
           </div>
-          {downloadError && (
-            <p className="px-4 pb-3 text-center text-xs text-red-600" role="alert">
-              Could not generate image. Please try again.
-            </p>
-          )}
+          <button
+            type="button"
+            onClick={handleDownload}
+            disabled={downloading}
+            className="short:mt-0 short:w-auto short:shrink-0 short:px-4 mt-2 flex w-full items-center justify-center gap-2 rounded-lg border border-gray-300 py-2 font-medium text-gray-700 hover:border-blue-400 hover:text-blue-600 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <DownloadIcon className="h-4 w-4" />
+            {downloading ? 'Preparing…' : 'Download PNG'}
+          </button>
         </div>
-      </div>
+        {downloadError && (
+          <p className="shrink-0 px-4 pb-3 text-center text-xs text-red-600" role="alert">
+            Could not generate image. Please try again.
+          </p>
+        )}
+      </Popup>
     </>
   );
 }

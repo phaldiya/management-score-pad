@@ -2,8 +2,9 @@ import { useEffect } from 'react';
 
 import { getCumulativeScore } from '../../lib/scoreCalculation.ts';
 import type { GameRound, Player } from '../../types/index.ts';
-import { CheckIcon, CloseIcon, CrossIcon } from '../shared/Icons.tsx';
+import { CheckIcon, CrossIcon } from '../shared/Icons.tsx';
 import PlayerAvatar from '../shared/PlayerAvatar.tsx';
+import { Popup, PopupBody, PopupHeader } from '../shared/Popup.tsx';
 import PlayCard from './PlayCard.tsx';
 
 interface RoundDetailsPopupProps {
@@ -23,77 +24,67 @@ export default function RoundDetailsPopup({ round, rounds, players, onClose }: R
   }, [onClose]);
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="round-details-title"
-    >
-      <div className="w-full max-w-[min(28rem,calc(100vw-40px))] rounded-lg bg-white shadow-xl">
-        <div className="flex items-center justify-between border-b border-gray-200 px-4 py-3">
-          <div className="flex items-center gap-2.5">
-            <PlayCard cardCount={round.cardCount} trump={round.trump} size="xs" />
-            <h2 id="round-details-title" className="leading-tight">
-              <span className="block text-lg font-bold text-gray-900">Details</span>
-              <span className="block text-xs font-normal text-gray-500">
-                Play {round.gameNumber} &middot; {round.cardCount} {round.cardCount === 1 ? 'card' : 'cards'}
-              </span>
-            </h2>
-          </div>
-          <button type="button" onClick={onClose} className="text-gray-600 hover:text-gray-900" aria-label="Close">
-            <CloseIcon />
-          </button>
+    <Popup labelledBy="round-details-title" className="max-w-[min(28rem,calc(100vw-40px))]">
+      <PopupHeader onClose={onClose}>
+        <div className="flex items-center gap-2.5">
+          <PlayCard cardCount={round.cardCount} trump={round.trump} size="xs" />
+          <h2 id="round-details-title" className="leading-tight">
+            <span className="block text-lg font-bold text-gray-900">Details</span>
+            <span className="block text-xs font-normal text-gray-500">
+              Play {round.gameNumber} &middot; {round.cardCount} {round.cardCount === 1 ? 'card' : 'cards'}
+            </span>
+          </h2>
         </div>
+      </PopupHeader>
 
-        <div className="p-4">
-          <div className="grid grid-cols-[1fr_auto_auto_auto_auto] items-center gap-x-3 gap-y-2">
-            <div className="col-span-5 grid grid-cols-subgrid px-2 text-xs">
-              <span className="font-semibold tracking-wider text-gray-500 uppercase">Player</span>
-              <span className="text-center font-semibold tracking-wider text-gray-500 uppercase">Bid</span>
-              <span className="text-center font-semibold tracking-wider text-gray-500 uppercase">Won</span>
-              <span className="text-center font-semibold tracking-wider text-gray-500 uppercase">Score</span>
-              <span className="text-center font-semibold tracking-wider text-gray-500 uppercase">Total</span>
-            </div>
+      <PopupBody>
+        <div className="short:gap-y-1 grid grid-cols-[1fr_auto_auto_auto_auto] items-center gap-x-3 gap-y-2">
+          <div className="col-span-5 grid grid-cols-subgrid px-2 text-xs">
+            <span className="font-semibold tracking-wider text-gray-500 uppercase">Player</span>
+            <span className="text-center font-semibold tracking-wider text-gray-500 uppercase">Bid</span>
+            <span className="text-center font-semibold tracking-wider text-gray-500 uppercase">Won</span>
+            <span className="text-center font-semibold tracking-wider text-gray-500 uppercase">Score</span>
+            <span className="text-center font-semibold tracking-wider text-gray-500 uppercase">Total</span>
+          </div>
 
-            {players.map((player) => {
-              const pd = round.playerData.find((d) => d.playerId === player.id);
-              if (!pd) return null;
-              const matched = pd.bid === pd.result;
-              const cumulative = getCumulativeScore(rounds, player.id, round.gameIndex);
+          {players.map((player) => {
+            const pd = round.playerData.find((d) => d.playerId === player.id);
+            if (!pd) return null;
+            const matched = pd.bid === pd.result;
+            const cumulative = getCumulativeScore(rounds, player.id, round.gameIndex);
 
-              return (
-                <div
-                  key={player.id}
-                  className={`col-span-5 grid grid-cols-subgrid items-center rounded-lg px-2 py-2 ${matched ? 'bg-green-50' : 'bg-red-50'}`}
-                >
-                  <div className="flex items-center gap-1.5 truncate">
-                    <PlayerAvatar avatar={player.avatar} name={player.name} size="xs" />
-                    <span className="truncate text-sm font-medium text-gray-900">{player.name}</span>
-                    {pd.isDealer && (
-                      <img src={`${import.meta.env.BASE_URL}dealer.png`} alt="Dealer" className="h-4 w-4 shrink-0" />
-                    )}
-                  </div>
-                  <span className="flex h-6 w-8 items-center justify-center justify-self-center rounded bg-blue-100 text-xs font-medium text-blue-700">
-                    {pd.bid}
-                  </span>
-                  <span className="flex h-6 w-8 items-center justify-center justify-self-center rounded bg-gray-100 text-xs font-medium text-gray-700">
-                    {pd.result}
-                  </span>
-                  <span
-                    className={`flex h-6 w-12 items-center justify-center gap-0.5 justify-self-center rounded text-sm font-bold ${matched ? 'text-green-700' : 'text-red-500'}`}
-                  >
-                    {matched ? <CheckIcon className="h-3 w-3 shrink-0" /> : <CrossIcon className="h-3 w-3 shrink-0" />}
-                    {pd.score}
-                  </span>
-                  <span className="flex h-6 w-10 items-center justify-center justify-self-center text-xs font-medium text-gray-600">
-                    {cumulative}
-                  </span>
+            return (
+              <div
+                key={player.id}
+                className={`short:py-1 col-span-5 grid grid-cols-subgrid items-center rounded-lg px-2 py-2 ${matched ? 'bg-green-50' : 'bg-red-50'}`}
+              >
+                <div className="flex items-center gap-1.5 truncate">
+                  <PlayerAvatar avatar={player.avatar} name={player.name} size="xs" />
+                  <span className="truncate text-sm font-medium text-gray-900">{player.name}</span>
+                  {pd.isDealer && (
+                    <img src={`${import.meta.env.BASE_URL}dealer.png`} alt="Dealer" className="h-4 w-4 shrink-0" />
+                  )}
                 </div>
-              );
-            })}
-          </div>
+                <span className="flex h-6 w-8 items-center justify-center justify-self-center rounded bg-blue-100 text-xs font-medium text-blue-700">
+                  {pd.bid}
+                </span>
+                <span className="flex h-6 w-8 items-center justify-center justify-self-center rounded bg-gray-100 text-xs font-medium text-gray-700">
+                  {pd.result}
+                </span>
+                <span
+                  className={`flex h-6 w-12 items-center justify-center gap-0.5 justify-self-center rounded text-sm font-bold ${matched ? 'text-green-700' : 'text-red-500'}`}
+                >
+                  {matched ? <CheckIcon className="h-3 w-3 shrink-0" /> : <CrossIcon className="h-3 w-3 shrink-0" />}
+                  {pd.score}
+                </span>
+                <span className="flex h-6 w-10 items-center justify-center justify-self-center text-xs font-medium text-gray-600">
+                  {cumulative}
+                </span>
+              </div>
+            );
+          })}
         </div>
-      </div>
-    </div>
+      </PopupBody>
+    </Popup>
   );
 }

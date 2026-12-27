@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 
-import { CloseIcon } from './Icons.tsx';
 import { Kbd } from './Kbd.tsx';
+import { Popup, PopupHeader } from './Popup.tsx';
 
 interface KeyboardShortcutsPopupProps {
   onClose: () => void;
@@ -31,37 +31,27 @@ export function KeyboardShortcutsPopup({ onClose }: KeyboardShortcutsPopupProps)
   }, [onClose]);
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="keyboard-shortcuts-title"
-    >
-      <div className="w-full max-w-[min(24rem,calc(100vw-40px))] rounded-lg bg-white shadow-xl">
-        <div className="flex items-center justify-between border-b border-gray-200 px-4 py-3">
-          <h2 id="keyboard-shortcuts-title" className="font-bold text-gray-900">
-            Keyboard Shortcuts
-          </h2>
-          <button type="button" onClick={onClose} className="text-gray-600 hover:text-gray-900" aria-label="Close">
-            <CloseIcon />
-          </button>
-        </div>
-        <ul className="divide-y divide-gray-100">
-          {shortcuts.map((shortcut) => (
-            <li key={shortcut.label} className="flex items-center justify-between px-4 py-3">
-              <div>
-                <div className="text-sm font-medium text-gray-900">{shortcut.label}</div>
-                <div className="text-xs text-gray-700">{shortcut.description}</div>
-              </div>
-              <div className="flex items-center gap-1">
-                {shortcut.keys.map((key) => (
-                  <Kbd key={key}>{key}</Kbd>
-                ))}
-              </div>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </div>
+    <Popup labelledBy="keyboard-shortcuts-title" className="max-w-[min(24rem,calc(100vw-40px))]">
+      <PopupHeader onClose={onClose}>
+        <h2 id="keyboard-shortcuts-title" className="font-bold text-gray-900">
+          Keyboard Shortcuts
+        </h2>
+      </PopupHeader>
+      <ul className="min-h-0 divide-y divide-gray-100 overflow-y-auto overscroll-contain">
+        {shortcuts.map((shortcut) => (
+          <li key={shortcut.label} className="flex items-center justify-between px-4 py-3">
+            <div>
+              <div className="text-sm font-medium text-gray-900">{shortcut.label}</div>
+              <div className="text-xs text-gray-700">{shortcut.description}</div>
+            </div>
+            <div className="flex items-center gap-1">
+              {shortcut.keys.map((key) => (
+                <Kbd key={key}>{key}</Kbd>
+              ))}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </Popup>
   );
 }

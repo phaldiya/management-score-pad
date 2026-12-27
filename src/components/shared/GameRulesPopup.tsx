@@ -3,7 +3,8 @@ import { useEffect, useRef, useState } from 'react';
 import { isSuitRed } from '../../lib/gameLogic.ts';
 import { generateQrDataUrl } from '../../lib/transfer.ts';
 import type { GameMode } from '../../types/index.ts';
-import { AppIcon, CloseIcon, SuitIcon } from './Icons.tsx';
+import { AppIcon, SuitIcon } from './Icons.tsx';
+import { Popup, PopupHeader } from './Popup.tsx';
 
 interface GameRulesPopupProps {
   onClose: () => void;
@@ -480,50 +481,40 @@ export function GameRulesPopup({ onClose, onSecretModeSwitch }: GameRulesPopupPr
   }, [onClose]);
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="game-rules-title"
-    >
-      <div className="w-full max-w-[min(42rem,calc(100vw-40px))] rounded-lg bg-white shadow-xl">
-        <div className="flex items-center justify-between border-b border-gray-200 px-4 py-3">
-          <h2 id="game-rules-title" className="flex items-center gap-1 font-bold text-gray-900">
-            Game Rules
-            {SUITS.map((s) => (
-              <SuitIcon key={s} suit={s} className="h-4 w-4" />
-            ))}
-          </h2>
-          <button type="button" onClick={onClose} className="text-gray-600 hover:text-gray-900" aria-label="Close">
-            <CloseIcon />
-          </button>
-        </div>
-
-        {/* Tabs */}
-        <div className="flex border-b border-gray-200" role="tablist" aria-label="Game rules sections">
-          {TABS.map((tab) => (
-            <button
-              key={tab}
-              type="button"
-              role="tab"
-              aria-selected={activeTab === tab}
-              className={`flex-1 px-4 py-2 text-sm font-medium transition-colors ${
-                activeTab === tab ? 'border-b-2 border-red-500 text-red-600' : 'text-gray-500 hover:text-gray-700'
-              }`}
-              onClick={() => setActiveTab(tab)}
-            >
-              {tab}
-            </button>
+    <Popup labelledBy="game-rules-title" className="max-w-[min(42rem,calc(100vw-40px))]">
+      <PopupHeader onClose={onClose}>
+        <h2 id="game-rules-title" className="flex items-center gap-1 font-bold text-gray-900">
+          Game Rules
+          {SUITS.map((s) => (
+            <SuitIcon key={s} suit={s} className="h-4 w-4" />
           ))}
-        </div>
+        </h2>
+      </PopupHeader>
 
-        <div className="p-4 text-sm" role="tabpanel" aria-label={activeTab}>
-          {activeTab === 'Setup' && <SetupTab />}
-          {activeTab === 'Gameplay' && <GameplayTab />}
-          {activeTab === 'Scoring' && <ScoringTab onSecretModeSwitch={onSecretModeSwitch} />}
-          {activeTab === 'Share' && <ShareTab />}
-        </div>
+      {/* Tabs */}
+      <div className="flex shrink-0 border-b border-gray-200" role="tablist" aria-label="Game rules sections">
+        {TABS.map((tab) => (
+          <button
+            key={tab}
+            type="button"
+            role="tab"
+            aria-selected={activeTab === tab}
+            className={`flex-1 px-4 py-2 text-sm font-medium transition-colors ${
+              activeTab === tab ? 'border-b-2 border-red-500 text-red-600' : 'text-gray-500 hover:text-gray-700'
+            }`}
+            onClick={() => setActiveTab(tab)}
+          >
+            {tab}
+          </button>
+        ))}
       </div>
-    </div>
+
+      <div className="min-h-0 overflow-y-auto overscroll-contain p-4 text-sm" role="tabpanel" aria-label={activeTab}>
+        {activeTab === 'Setup' && <SetupTab />}
+        {activeTab === 'Gameplay' && <GameplayTab />}
+        {activeTab === 'Scoring' && <ScoringTab onSecretModeSwitch={onSecretModeSwitch} />}
+        {activeTab === 'Share' && <ShareTab />}
+      </div>
+    </Popup>
   );
 }

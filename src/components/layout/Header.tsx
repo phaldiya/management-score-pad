@@ -8,8 +8,9 @@ import type { GameMode } from '../../types/index.ts';
 import GameHistoryPopup from '../game/GameHistoryPopup.tsx';
 import { GameModeSwitchPopup } from '../shared/GameModeSwitchPopup.tsx';
 import { GameRulesPopup } from '../shared/GameRulesPopup.tsx';
-import { AppIcon, BookIcon, CloseIcon, HistoryIcon, KeyboardIcon, ShareIcon } from '../shared/Icons.tsx';
+import { AppIcon, BookIcon, HistoryIcon, KeyboardIcon, ShareIcon } from '../shared/Icons.tsx';
 import { KeyboardShortcutsPopup } from '../shared/KeyboardShortcutsPopup.tsx';
+import { Popup, PopupBody, PopupFooter, PopupHeader } from '../shared/Popup.tsx';
 import { Tooltip } from '../shared/Tooltip.tsx';
 import { TransferGamePopup } from '../shared/TransferGamePopup.tsx';
 
@@ -255,52 +256,37 @@ export default function Header() {
       )}
 
       {showConfirm && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="abandon-game-title"
-        >
-          <div className="w-full max-w-[min(24rem,calc(100vw-40px))] rounded-lg bg-white shadow-xl">
-            <div className="flex items-center justify-between border-b border-gray-200 px-4 py-3">
-              <h2 id="abandon-game-title" className="font-bold text-gray-900">
-                Abandon Game?
-              </h2>
-              <button
-                type="button"
-                onClick={() => setShowConfirm(false)}
-                className="text-gray-600 hover:text-gray-900"
-                aria-label="Close"
-              >
-                <CloseIcon />
-              </button>
-            </div>
-            <div className="p-4">
-              <p className="mb-4 text-sm text-gray-600">
-                You have a game in progress. Starting a new game will discard all current progress.
-              </p>
-              <div className="flex gap-3">
-                <button
-                  type="button"
-                  className="flex-1 rounded bg-red-500 px-4 py-2 font-medium text-white hover:bg-red-600"
-                  onClick={() => {
-                    setShowConfirm(false);
-                    dispatch({ type: 'RESET_GAME' });
-                  }}
-                >
-                  Yes, New Game
-                </button>
-                <button
-                  type="button"
-                  className="flex-1 rounded bg-gray-200 px-4 py-2 font-medium text-gray-700 hover:bg-gray-300"
-                  onClick={() => setShowConfirm(false)}
-                >
-                  Cancel
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
+        <Popup labelledBy="abandon-game-title" className="max-w-[min(24rem,calc(100vw-40px))]">
+          <PopupHeader onClose={() => setShowConfirm(false)}>
+            <h2 id="abandon-game-title" className="font-bold text-gray-900">
+              Abandon Game?
+            </h2>
+          </PopupHeader>
+          <PopupBody>
+            <p className="text-sm text-gray-600">
+              You have a game in progress. Starting a new game will discard all current progress.
+            </p>
+          </PopupBody>
+          <PopupFooter className="flex gap-3">
+            <button
+              type="button"
+              className="flex-1 rounded bg-red-500 px-4 py-2 font-medium text-white hover:bg-red-600"
+              onClick={() => {
+                setShowConfirm(false);
+                dispatch({ type: 'RESET_GAME' });
+              }}
+            >
+              Yes, New Game
+            </button>
+            <button
+              type="button"
+              className="flex-1 rounded bg-gray-200 px-4 py-2 font-medium text-gray-700 hover:bg-gray-300"
+              onClick={() => setShowConfirm(false)}
+            >
+              Cancel
+            </button>
+          </PopupFooter>
+        </Popup>
       )}
     </>
   );
