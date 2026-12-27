@@ -30,10 +30,10 @@ export default function RestoreGamePopup({ savedState, onRestore, onStartNew }: 
       aria-labelledby="restore-game-title"
     >
       <div className="w-full max-w-[min(28rem,calc(100vw-40px))] rounded-lg bg-white p-6 shadow-xl">
-        <h2 id="restore-game-title" className="mb-4 font-bold text-gray-900 text-xl">
+        <h2 id="restore-game-title" className="mb-4 text-xl font-bold text-gray-900">
           Unfinished Game Found
         </h2>
-        <div className="mb-6 space-y-2 text-gray-600 text-sm">
+        <div className="mb-6 space-y-2 text-sm text-gray-600">
           <p>
             <span className="font-medium text-gray-800">Players:</span> {playerNames}
           </p>

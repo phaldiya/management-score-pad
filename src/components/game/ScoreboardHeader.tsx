@@ -90,7 +90,7 @@ export default function ScoreboardHeader({ players, rounds }: ScoreboardHeaderPr
       <tr className="sticky top-0 z-20 bg-gray-600">
         <th
           scope="col"
-          className="sticky left-0 z-30 w-[49px] border border-gray-500 bg-gray-600 px-1 py-2 text-center font-semibold text-gray-300 text-xs uppercase tracking-wider"
+          className="sticky left-0 z-30 w-[49px] border border-gray-500 bg-gray-600 px-1 py-2 text-center text-xs font-semibold tracking-wider text-gray-300 uppercase"
         >
           Play
         </th>
@@ -104,7 +104,7 @@ export default function ScoreboardHeader({ players, rounds }: ScoreboardHeaderPr
               ref={(el) => {
                 thRefs.current[index] = el;
               }}
-              className={`min-w-[5rem] border border-gray-500 px-3 py-2 text-center ${canReorder ? 'focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-inset' : ''} ${canReorder && dragIndex === index ? 'opacity-40' : ''} ${canReorder && overIndex === index && dragIndex !== index ? 'border-l-3 border-l-blue-400' : ''}`}
+              className={`min-w-[5rem] border border-gray-500 px-3 py-2 text-center ${canReorder ? 'focus:ring-2 focus:ring-blue-400 focus:outline-none focus:ring-inset' : ''} ${canReorder && dragIndex === index ? 'opacity-40' : ''} ${canReorder && overIndex === index && dragIndex !== index ? 'border-l-3 border-l-blue-400' : ''}`}
               {...(canReorder
                 ? {
                     ...getDragProps(index),
@@ -128,7 +128,7 @@ export default function ScoreboardHeader({ players, rounds }: ScoreboardHeaderPr
                 </span>
                 <div>
                   <div className="flex items-center justify-center gap-1">
-                    <span className="max-w-[6rem] truncate font-bold text-base text-white">
+                    <span className="max-w-[6rem] truncate text-base font-bold text-white">
                       {player.name}
                       {isLeader && <sup className="pl-0.5 text-yellow-300">*</sup>}
                     </span>
@@ -148,7 +148,7 @@ export default function ScoreboardHeader({ players, rounds }: ScoreboardHeaderPr
                   {!canReorder && (
                     <div
                       key={flashKeysRef.current[index]}
-                      className={`font-medium text-blue-200 text-xs ${flashKeysRef.current[index] > 0 ? 'animate-score-flash' : ''}`}
+                      className={`text-xs font-medium text-blue-200 ${flashKeysRef.current[index] > 0 ? 'animate-score-flash' : ''}`}
                     >
                       <AnimatedNumber value={cumScore} />
                     </div>

@@ -16,11 +16,11 @@ export default function PlayCard({ cardCount, trump, size = 'lg', highlight }: P
   if (size === 'xs') {
     return (
       <div className="relative flex h-10 w-7 flex-col items-center justify-center rounded border border-gray-300 bg-white shadow-sm">
-        <span className={`absolute top-0.5 left-0.5 font-bold text-[7px] leading-none ${textColor}`}>{cardCount}</span>
+        <span className={`absolute top-0.5 left-0.5 text-[7px] leading-none font-bold ${textColor}`}>{cardCount}</span>
         <span className={highlight ? 'animate-flip-y' : ''}>
           <SuitIcon suit={trump} className="h-2.5 w-2.5" />
         </span>
-        <span className={`absolute right-0.5 bottom-0.5 rotate-180 font-bold text-[7px] leading-none ${textColor}`}>
+        <span className={`absolute right-0.5 bottom-0.5 rotate-180 text-[7px] leading-none font-bold ${textColor}`}>
           {cardCount}
         </span>
       </div>
@@ -30,11 +30,11 @@ export default function PlayCard({ cardCount, trump, size = 'lg', highlight }: P
   if (size === 'sm') {
     return (
       <div className="relative flex h-14 w-10 flex-col items-center justify-center rounded border border-gray-300 bg-white shadow-sm">
-        <span className={`absolute top-0 left-0.5 font-bold text-[10px] ${textColor}`}>{cardCount}</span>
+        <span className={`absolute top-0 left-0.5 text-[10px] font-bold ${textColor}`}>{cardCount}</span>
         <span className={highlight ? 'animate-flip-y' : ''}>
           <SuitIcon suit={trump} className="h-4 w-4" />
         </span>
-        <span className={`absolute right-0.5 bottom-0 rotate-180 font-bold text-[10px] ${textColor}`}>{cardCount}</span>
+        <span className={`absolute right-0.5 bottom-0 rotate-180 text-[10px] font-bold ${textColor}`}>{cardCount}</span>
       </div>
     );
   }
@@ -47,11 +47,11 @@ export default function PlayCard({ cardCount, trump, size = 'lg', highlight }: P
       <div
         className={`relative flex h-48 w-32 flex-col items-center justify-center rounded-xl border-2 bg-white shadow-md ${activeRing}`}
       >
-        <span className={`absolute top-2 left-2.5 font-bold text-base ${textColor}`}>{cardCount}</span>
+        <span className={`absolute top-2 left-2.5 text-base font-bold ${textColor}`}>{cardCount}</span>
         <span className={highlight ? 'animate-flip-y' : ''}>
           <SuitIcon suit={trump} className="h-16 w-16" />
         </span>
-        <span className={`absolute right-2.5 bottom-2 rotate-180 font-bold text-base ${textColor}`}>{cardCount}</span>
+        <span className={`absolute right-2.5 bottom-2 rotate-180 text-base font-bold ${textColor}`}>{cardCount}</span>
       </div>
     );
   }
@@ -60,11 +60,11 @@ export default function PlayCard({ cardCount, trump, size = 'lg', highlight }: P
     <div
       className={`relative flex h-36 w-24 flex-col items-center justify-center rounded-lg border-2 bg-white shadow-md ${activeRing}`}
     >
-      <span className={`absolute top-1.5 left-2 font-bold text-sm ${textColor}`}>{cardCount}</span>
+      <span className={`absolute top-1.5 left-2 text-sm font-bold ${textColor}`}>{cardCount}</span>
       <span className={highlight ? 'animate-flip-y' : ''}>
         <SuitIcon suit={trump} className="h-10 w-10" />
       </span>
-      <span className={`absolute right-2 bottom-1.5 rotate-180 font-bold text-sm ${textColor}`}>{cardCount}</span>
+      <span className={`absolute right-2 bottom-1.5 rotate-180 text-sm font-bold ${textColor}`}>{cardCount}</span>
     </div>
   );
 }

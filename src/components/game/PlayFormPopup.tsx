@@ -156,12 +156,12 @@ export default function PlayFormPopup(props: PlayFormPopupProps) {
       aria-labelledby="play-form-title"
     >
       <div className="w-full max-w-[min(32rem,calc(100vw-40px))] rounded-lg bg-white shadow-xl">
-        <div className="flex items-center justify-between border-gray-200 border-b px-4 py-3">
+        <div className="flex items-center justify-between border-b border-gray-200 px-4 py-3">
           <div className="flex items-center gap-2.5">
             <PlayCard cardCount={cardCount} trump={trump} size="xs" />
             <h2 id="play-form-title" className="leading-tight">
-              <span className="block font-bold text-gray-900 text-lg">{action}</span>
-              <span className="block font-normal text-gray-500 text-xs">
+              <span className="block text-lg font-bold text-gray-900">{action}</span>
+              <span className="block text-xs font-normal text-gray-500">
                 Play {gameNumber} &middot; {cardCount} {cardCount === 1 ? 'card' : 'cards'}
               </span>
             </h2>
@@ -178,8 +178,8 @@ export default function PlayFormPopup(props: PlayFormPopupProps) {
             <div className="mb-3 flex items-center gap-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2">
               <img src={`${import.meta.env.BASE_URL}dealer.png`} alt="Dealer" className="h-8 w-8" />
               <div className="flex flex-col">
-                <span className="font-semibold text-[10px] text-amber-600 uppercase tracking-wider">Dealer</span>
-                <span className="font-bold text-gray-900 text-sm">{dealerName}</span>
+                <span className="text-[10px] font-semibold tracking-wider text-amber-600 uppercase">Dealer</span>
+                <span className="text-sm font-bold text-gray-900">{dealerName}</span>
               </div>
             </div>
           )}
@@ -188,7 +188,7 @@ export default function PlayFormPopup(props: PlayFormPopupProps) {
             <div className="flex-1 space-y-3">
               <div className="space-y-2">
                 <div className="flex items-center gap-1.5">
-                  <span className="font-semibold text-gray-700 text-xs uppercase tracking-wider">{sectionLabel}</span>
+                  <span className="text-xs font-semibold tracking-wider text-gray-700 uppercase">{sectionLabel}</span>
                   {mode === 'details' && !isEditingBids && props.onEditBids && (
                     <Tooltip text="Edit bids">
                       <button
@@ -212,7 +212,7 @@ export default function PlayFormPopup(props: PlayFormPopupProps) {
 
                   return (
                     <div key={p.id} className="flex items-center gap-2">
-                      <span className="flex w-28 items-center gap-1.5 truncate text-gray-700 text-sm">
+                      <span className="flex w-28 items-center gap-1.5 truncate text-sm text-gray-700">
                         <PlayerAvatar avatar={p.avatar} name={p.name} size="xs" />
                         {p.name}
                         {isDealer && (
@@ -230,7 +230,7 @@ export default function PlayFormPopup(props: PlayFormPopupProps) {
                             type="button"
                             aria-label={`Decrease bid for ${p.name}`}
                             onClick={() => adjust(`${prefix}_${p.id}`, -1)}
-                            className="flex w-9 items-center justify-center rounded-l border border-red-200 bg-red-50 font-bold text-lg text-red-600 hover:bg-red-100 active:bg-red-200"
+                            className="flex w-9 items-center justify-center rounded-l border border-red-200 bg-red-50 text-lg font-bold text-red-600 hover:bg-red-100 active:bg-red-200"
                           >
                             &minus;
                           </button>
@@ -243,13 +243,13 @@ export default function PlayFormPopup(props: PlayFormPopupProps) {
                             aria-label={`Bid for ${p.name}`}
                             ref={(el) => registerRef?.(el)}
                             {...rest}
-                            className="w-12 cursor-default border-gray-300 border-y px-1 py-1 text-center font-bold text-sm focus:outline-none"
+                            className="w-12 cursor-default border-y border-gray-300 px-1 py-1 text-center text-sm font-bold focus:outline-none"
                           />
                           <button
                             type="button"
                             aria-label={`Increase bid for ${p.name}`}
                             onClick={() => adjust(`${prefix}_${p.id}`, 1)}
-                            className="flex w-9 items-center justify-center rounded-r border border-green-200 bg-green-50 font-bold text-green-600 text-lg hover:bg-green-100 active:bg-green-200"
+                            className="flex w-9 items-center justify-center rounded-r border border-green-200 bg-green-50 text-lg font-bold text-green-600 hover:bg-green-100 active:bg-green-200"
                           >
                             +
                           </button>
@@ -259,13 +259,13 @@ export default function PlayFormPopup(props: PlayFormPopupProps) {
                       {mode !== 'bid' && !isEditingBids && (
                         <div className="flex items-center gap-2">
                           <span
-                            className="flex h-8 w-8 items-center justify-center rounded border border-blue-200 bg-blue-50 font-bold text-blue-700 text-xs"
+                            className="flex h-8 w-8 items-center justify-center rounded border border-blue-200 bg-blue-50 text-xs font-bold text-blue-700"
                             title={`Bid: ${pd?.bid}`}
                           >
                             {pd?.bid}
                           </span>
                           {mode === 'details' ? (
-                            <span className="w-16 rounded border border-gray-300 px-2 py-1 text-center text-gray-400 text-sm">
+                            <span className="w-16 rounded border border-gray-300 px-2 py-1 text-center text-sm text-gray-400">
                               &mdash;
                             </span>
                           ) : (
@@ -274,7 +274,7 @@ export default function PlayFormPopup(props: PlayFormPopupProps) {
                                 type="button"
                                 aria-label={`Decrease result for ${p.name}`}
                                 onClick={() => adjust(`${prefix}_${p.id}`, -1)}
-                                className="flex w-9 items-center justify-center rounded-l border border-red-200 bg-red-50 font-bold text-lg text-red-600 hover:bg-red-100 active:bg-red-200"
+                                className="flex w-9 items-center justify-center rounded-l border border-red-200 bg-red-50 text-lg font-bold text-red-600 hover:bg-red-100 active:bg-red-200"
                               >
                                 &minus;
                               </button>
@@ -287,13 +287,13 @@ export default function PlayFormPopup(props: PlayFormPopupProps) {
                                 aria-label={`Result for ${p.name}`}
                                 ref={(el) => registerRef?.(el)}
                                 {...rest}
-                                className="w-12 cursor-default border-gray-300 border-y px-1 py-1 text-center font-bold text-sm focus:outline-none"
+                                className="w-12 cursor-default border-y border-gray-300 px-1 py-1 text-center text-sm font-bold focus:outline-none"
                               />
                               <button
                                 type="button"
                                 aria-label={`Increase result for ${p.name}`}
                                 onClick={() => adjust(`${prefix}_${p.id}`, 1)}
-                                className="flex w-9 items-center justify-center rounded-r border border-green-200 bg-green-50 font-bold text-green-600 text-lg hover:bg-green-100 active:bg-green-200"
+                                className="flex w-9 items-center justify-center rounded-r border border-green-200 bg-green-50 text-lg font-bold text-green-600 hover:bg-green-100 active:bg-green-200"
                               >
                                 +
                               </button>
@@ -308,11 +308,11 @@ export default function PlayFormPopup(props: PlayFormPopupProps) {
 
               {(mode === 'bid' || isEditingBids) && (
                 <>
-                  <div className={`font-medium text-sm ${total === cardCount ? 'text-red-600' : 'text-gray-600'}`}>
+                  <div className={`text-sm font-medium ${total === cardCount ? 'text-red-600' : 'text-gray-600'}`}>
                     Total: {total} / {cardCount} {total === cardCount && '(cannot equal card count!)'}
                   </div>
                   {rootError && (
-                    <p className="text-red-600 text-sm" role="alert">
+                    <p className="text-sm text-red-600" role="alert">
                       {rootError.message}
                     </p>
                   )}
@@ -321,11 +321,11 @@ export default function PlayFormPopup(props: PlayFormPopupProps) {
 
               {mode === 'result' && (
                 <>
-                  <div className={`font-medium text-sm ${total === cardCount ? 'text-green-600' : 'text-red-600'}`}>
+                  <div className={`text-sm font-medium ${total === cardCount ? 'text-green-600' : 'text-red-600'}`}>
                     Total: {total} / {cardCount} {total !== cardCount && '(must equal card count!)'}
                   </div>
                   {rootError && (
-                    <p className="text-red-600 text-sm" role="alert">
+                    <p className="text-sm text-red-600" role="alert">
                       {rootError.message}
                     </p>
                   )}
@@ -333,12 +333,12 @@ export default function PlayFormPopup(props: PlayFormPopupProps) {
               )}
             </div>
 
-            <div className="@md:mr-4 @sm:mr-2 @sm:flex hidden shrink-0 flex-col items-center justify-center">
+            <div className="hidden shrink-0 flex-col items-center justify-center @sm:mr-2 @sm:flex @md:mr-4">
               {/* Trump grows to fill available width, capped at the xl card on wide popups. */}
               <div className="@md:hidden">
                 <PlayCard cardCount={cardCount} trump={trump} highlight={isActivePlay} />
               </div>
-              <div className="@md:block hidden">
+              <div className="hidden @md:block">
                 <PlayCard cardCount={cardCount} trump={trump} size="xl" highlight={isActivePlay} />
               </div>
             </div>

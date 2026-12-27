@@ -71,8 +71,8 @@ export default function ImportPage() {
     return (
       <div className="flex flex-1 items-center justify-center p-4">
         <div className="w-full max-w-md rounded-lg bg-white p-6 shadow-lg">
-          <h2 className="mb-2 font-bold text-gray-900 text-lg">Import Failed</h2>
-          <p className="mb-4 text-gray-600 text-sm">{error}</p>
+          <h2 className="mb-2 text-lg font-bold text-gray-900">Import Failed</h2>
+          <p className="mb-4 text-sm text-gray-600">{error}</p>
           <button
             type="button"
             className="w-full rounded bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700"
@@ -93,20 +93,20 @@ export default function ImportPage() {
   return (
     <div className="flex flex-1 items-center justify-center p-4">
       <div className="w-full max-w-md rounded-lg bg-white p-6 shadow-lg">
-        <h2 className="mb-4 font-bold text-gray-900 text-lg">Import Game</h2>
+        <h2 className="mb-4 text-lg font-bold text-gray-900">Import Game</h2>
 
         <div className="mb-4 rounded-lg bg-gray-50 p-3">
-          <p className="font-medium text-gray-900 text-sm">{importedState.players.length} Players</p>
-          <p className="text-gray-600 text-sm">{playerNames}</p>
-          <p className="mt-1 text-gray-600 text-sm">
+          <p className="text-sm font-medium text-gray-900">{importedState.players.length} Players</p>
+          <p className="text-sm text-gray-600">{playerNames}</p>
+          <p className="mt-1 text-sm text-gray-600">
             Round {completedRounds}/{importedState.totalGames} completed
           </p>
         </div>
 
         {hasExistingGame && (
           <div className="mb-4 rounded-lg border border-amber-200 bg-amber-50 p-3">
-            <p className="font-medium text-amber-800 text-sm">Warning: Active game in progress</p>
-            <p className="text-amber-700 text-xs">Importing will replace your current game.</p>
+            <p className="text-sm font-medium text-amber-800">Warning: Active game in progress</p>
+            <p className="text-xs text-amber-700">Importing will replace your current game.</p>
           </div>
         )}
 

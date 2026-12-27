@@ -102,7 +102,7 @@ export default function GamePage() {
         onUndoLastRound={() => setPopup('undo')}
       />
 
-      <div className="border-gray-200 border-t bg-white p-4">
+      <div className="border-t border-gray-200 bg-white p-4">
         <DealerIndicator
           players={players}
           currentRound={currentRound}
@@ -185,7 +185,7 @@ export default function GamePage() {
           aria-labelledby="undo-round-title"
         >
           <div className="w-full max-w-[min(24rem,calc(100vw-40px))] rounded-lg bg-white shadow-xl">
-            <div className="flex items-center justify-between border-gray-200 border-b px-4 py-3">
+            <div className="flex items-center justify-between border-b border-gray-200 px-4 py-3">
               <h2 id="undo-round-title" className="font-bold text-gray-900">
                 Delete Last Play?
               </h2>
@@ -199,7 +199,7 @@ export default function GamePage() {
               </button>
             </div>
             <div className="p-4">
-              <p className="mb-4 text-gray-600 text-sm">
+              <p className="mb-4 text-sm text-gray-600">
                 Delete Play {lastCompletedRound?.gameNumber} ({lastCompletedRound?.cardCount} cards,{' '}
                 <SuitIcon suit={lastCompletedRound?.trump ?? 'spades'} className="mb-0.5 inline h-3.5 w-3.5" /> trump)
                 and its scores. You can replay this round afterwards.

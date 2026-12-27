@@ -118,7 +118,7 @@ export function TransferGamePopup({ onClose }: TransferGamePopupProps) {
       aria-labelledby="transfer-game-title"
     >
       <div className="w-full max-w-[min(28rem,calc(100vw-40px))] rounded-lg bg-white shadow-xl">
-        <div className="flex items-center justify-between border-gray-200 border-b px-4 py-3">
+        <div className="flex items-center justify-between border-b border-gray-200 px-4 py-3">
           <h2 id="transfer-game-title" className="flex items-center gap-2 font-bold text-gray-900">
             <ShareIcon className="h-5 w-5" />
             Transfer Game
@@ -162,7 +162,7 @@ export function TransferGamePopup({ onClose }: TransferGamePopupProps) {
             </div>
           )}
 
-          {error && <p className="py-4 text-center text-red-600 text-sm">{error}</p>}
+          {error && <p className="py-4 text-center text-sm text-red-600">{error}</p>}
 
           {!loading && !error && (
             <>
@@ -171,12 +171,12 @@ export function TransferGamePopup({ onClose }: TransferGamePopupProps) {
                   <div className="flex justify-center">
                     <img src={qrDataUrl} alt="QR code for game transfer" className="h-64 w-64 rounded-lg" />
                   </div>
-                  <p className="mt-1 text-center text-gray-400 text-xs">
+                  <p className="mt-1 text-center text-xs text-gray-400">
                     Scan to open the scoreboard on another device
                   </p>
                 </div>
               ) : (
-                <p className="mb-4 text-center text-amber-600 text-sm">
+                <p className="mb-4 text-center text-sm text-amber-600">
                   Game state is too large for a QR code. Use the link below instead.
                 </p>
               )}

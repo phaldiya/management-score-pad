@@ -38,7 +38,7 @@ export function KeyboardShortcutsPopup({ onClose }: KeyboardShortcutsPopupProps)
       aria-labelledby="keyboard-shortcuts-title"
     >
       <div className="w-full max-w-[min(24rem,calc(100vw-40px))] rounded-lg bg-white shadow-xl">
-        <div className="flex items-center justify-between border-gray-200 border-b px-4 py-3">
+        <div className="flex items-center justify-between border-b border-gray-200 px-4 py-3">
           <h2 id="keyboard-shortcuts-title" className="font-bold text-gray-900">
             Keyboard Shortcuts
           </h2>
@@ -50,8 +50,8 @@ export function KeyboardShortcutsPopup({ onClose }: KeyboardShortcutsPopupProps)
           {shortcuts.map((shortcut) => (
             <li key={shortcut.label} className="flex items-center justify-between px-4 py-3">
               <div>
-                <div className="font-medium text-gray-900 text-sm">{shortcut.label}</div>
-                <div className="text-gray-700 text-xs">{shortcut.description}</div>
+                <div className="text-sm font-medium text-gray-900">{shortcut.label}</div>
+                <div className="text-xs text-gray-700">{shortcut.description}</div>
               </div>
               <div className="flex items-center gap-1">
                 {shortcut.keys.map((key) => (

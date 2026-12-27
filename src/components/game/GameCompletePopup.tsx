@@ -97,7 +97,7 @@ export default function GameCompletePopup({ players, rounds, onClose, onNewGame,
         aria-modal="true"
         aria-labelledby="game-complete-title"
       >
-        <div className="relative w-full max-w-[min(28rem,calc(100vw-40px))] animate-fade-slide-up overflow-hidden rounded-lg bg-white shadow-xl">
+        <div className="animate-fade-slide-up relative w-full max-w-[min(28rem,calc(100vw-40px))] overflow-hidden rounded-lg bg-white shadow-xl">
           <Tooltip text="Close (Esc)">
             <button
               type="button"
@@ -111,16 +111,16 @@ export default function GameCompletePopup({ players, rounds, onClose, onNewGame,
 
           {/* Captured region for the downloadable PNG (excludes close + action buttons). */}
           <div ref={cardRef} className="bg-white px-6 pt-7 pb-5">
-            <div className="mb-4 flex animate-winner-bounce flex-col items-center gap-1 py-2">
+            <div className="animate-winner-bounce mb-4 flex flex-col items-center gap-1 py-2">
               <span className="animate-crown-float text-5xl">&#x1F451;</span>
-              <span className="text-gray-500 text-sm">Congratulations</span>
-              <h2 id="game-complete-title" className="text-center font-bold text-2xl text-gray-900">
+              <span className="text-sm text-gray-500">Congratulations</span>
+              <h2 id="game-complete-title" className="text-center text-2xl font-bold text-gray-900">
                 {winners.map((w) => w.player.name).join(' & ')}
               </h2>
-              <span className="font-bold text-amber-500 text-lg">{topScore} pts</span>
+              <span className="text-lg font-bold text-amber-500">{topScore} pts</span>
             </div>
 
-            <h3 className="mb-3 text-center font-semibold text-gray-700 text-sm uppercase tracking-wider">
+            <h3 className="mb-3 text-center text-sm font-semibold tracking-wider text-gray-700 uppercase">
               Final Standings
             </h3>
             <div className="space-y-2">
@@ -136,7 +136,7 @@ export default function GameCompletePopup({ players, rounds, onClose, onNewGame,
                   >
                     <div className="flex items-center gap-3">
                       <span
-                        className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full font-bold text-sm ${
+                        className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-bold ${
                           s.score === topScore ? 'bg-amber-400 text-white' : 'bg-gray-200 text-gray-600'
                         }`}
                       >
@@ -145,16 +145,16 @@ export default function GameCompletePopup({ players, rounds, onClose, onNewGame,
                       <PlayerAvatar avatar={s.player.avatar} name={s.player.name} size="sm" />
                       <span className="font-medium text-gray-900">{s.player.name}</span>
                     </div>
-                    <span className="font-bold text-blue-600 text-lg">{s.score}</span>
+                    <span className="text-lg font-bold text-blue-600">{s.score}</span>
                   </div>
                 );
               })}
             </div>
 
-            <p className="mt-5 text-center text-[11px] text-gray-400 uppercase tracking-wider">Management Score Pad</p>
+            <p className="mt-5 text-center text-[11px] tracking-wider text-gray-400 uppercase">Management Score Pad</p>
           </div>
 
-          <div className="border-gray-200 border-t px-4 py-3">
+          <div className="border-t border-gray-200 px-4 py-3">
             <div className="flex gap-2">
               <button
                 type="button"
@@ -182,7 +182,7 @@ export default function GameCompletePopup({ players, rounds, onClose, onNewGame,
             </button>
           </div>
           {downloadError && (
-            <p className="px-4 pb-3 text-center text-red-600 text-xs" role="alert">
+            <p className="px-4 pb-3 text-center text-xs text-red-600" role="alert">
               Could not generate image. Please try again.
             </p>
           )}

@@ -38,7 +38,7 @@ export function GameModeToggle({ className = '', showHint = false }: { className
               type="button"
               aria-pressed={active}
               onClick={() => dispatch({ type: 'SET_GAME_MODE', mode: mode.value })}
-              className={`rounded-full px-2.5 py-0.5 font-medium text-xs transition-colors focus:outline-2 focus:outline-blue-600 focus:outline-offset-2 ${
+              className={`rounded-full px-2.5 py-0.5 text-xs font-medium transition-colors focus:outline-2 focus:outline-offset-2 focus:outline-blue-600 ${
                 active ? mode.activeClass : 'text-gray-500 hover:text-gray-700'
               }`}
             >
@@ -59,7 +59,7 @@ export function GameModeToggle({ className = '', showHint = false }: { className
       <ul
         key={activeMode.value}
         aria-live="polite"
-        className="animate-fade-in list-disc pl-4 text-left text-gray-500 text-xs"
+        className="animate-fade-in list-disc pl-4 text-left text-xs text-gray-500"
       >
         {activeMode.rules.map((rule) => (
           <li key={rule}>{rule}</li>

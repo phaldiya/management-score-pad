@@ -52,7 +52,7 @@ export default function NextGameButton({
           />
           <span className="relative">
             Enter Results
-            {roundsPlayed > 0 && <span className="ml-1.5 text-green-200 text-xs">{progressPercent}%</span>}
+            {roundsPlayed > 0 && <span className="ml-1.5 text-xs text-green-200">{progressPercent}%</span>}
           </span>
         </button>
       </Tooltip>
@@ -88,7 +88,7 @@ export default function NextGameButton({
         />
         <span className="relative">
           Next Play ({roundsPlayed}/{totalGames})
-          <span className="ml-1.5 text-blue-200 text-xs">{progressPercent}%</span>
+          <span className="ml-1.5 text-xs text-blue-200">{progressPercent}%</span>
         </span>
       </button>
     </Tooltip>

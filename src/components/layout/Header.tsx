@@ -167,12 +167,12 @@ export default function Header() {
 
   return (
     <>
-      <header className="flex items-center justify-between border-gray-200 border-b bg-white px-4 py-3 shadow-sm">
+      <header className="flex items-center justify-between border-b border-gray-200 bg-white px-4 py-3 shadow-sm">
         <div className="flex items-center gap-2">
           <button type="button" onClick={handleLogoTap} aria-label="Management Score Pad logo" className="flex">
             <AppIcon className="h-8 w-8" mode={state.gameMode} />
           </button>
-          <h1 className="font-bold text-gray-900 text-lg">
+          <h1 className="text-lg font-bold text-gray-900">
             Management<span className="hidden sm:inline"> Score Pad</span>
           </h1>
         </div>
@@ -180,7 +180,7 @@ export default function Header() {
           <Tooltip text="Game rules">
             <button
               type="button"
-              className="rounded bg-gray-100 p-1.5 text-gray-600 hover:bg-gray-200 focus:outline-2 focus:outline-blue-600 focus:outline-offset-2"
+              className="rounded bg-gray-100 p-1.5 text-gray-600 hover:bg-gray-200 focus:outline-2 focus:outline-offset-2 focus:outline-blue-600"
               onClick={() => setShowRules(true)}
               aria-label="Game rules"
             >
@@ -190,7 +190,7 @@ export default function Header() {
           <Tooltip text="Keyboard shortcuts (?)">
             <button
               type="button"
-              className="rounded bg-gray-100 p-1.5 text-gray-600 hover:bg-gray-200 focus:outline-2 focus:outline-blue-600 focus:outline-offset-2"
+              className="rounded bg-gray-100 p-1.5 text-gray-600 hover:bg-gray-200 focus:outline-2 focus:outline-offset-2 focus:outline-blue-600"
               onClick={() => setShowShortcuts(true)}
               aria-label="Keyboard shortcuts"
             >
@@ -200,7 +200,7 @@ export default function Header() {
           <Tooltip text="Game history">
             <button
               type="button"
-              className="rounded bg-gray-100 p-1.5 text-gray-600 hover:bg-gray-200 focus:outline-2 focus:outline-blue-600 focus:outline-offset-2"
+              className="rounded bg-gray-100 p-1.5 text-gray-600 hover:bg-gray-200 focus:outline-2 focus:outline-offset-2 focus:outline-blue-600"
               onClick={() => setShowHistory(true)}
               aria-label="Game history"
             >
@@ -211,7 +211,7 @@ export default function Header() {
             <Tooltip text="Transfer game (Shift+S)">
               <button
                 type="button"
-                className="rounded bg-gray-100 p-1.5 text-gray-600 hover:bg-gray-200 focus:outline-2 focus:outline-blue-600 focus:outline-offset-2"
+                className="rounded bg-gray-100 p-1.5 text-gray-600 hover:bg-gray-200 focus:outline-2 focus:outline-offset-2 focus:outline-blue-600"
                 onClick={() => setShowTransfer(true)}
                 aria-label="Transfer game"
               >
@@ -223,7 +223,7 @@ export default function Header() {
             <Tooltip text="New game (Shift+N)">
               <button
                 type="button"
-                className="flex h-7 items-center rounded border border-gray-300 bg-white p-1.5 font-medium text-gray-700 text-sm hover:bg-gray-100 sm:px-3"
+                className="flex h-7 items-center rounded border border-gray-300 bg-white p-1.5 text-sm font-medium text-gray-700 hover:bg-gray-100 sm:px-3"
                 onClick={handleNewGame}
                 aria-label="New game"
               >
@@ -262,7 +262,7 @@ export default function Header() {
           aria-labelledby="abandon-game-title"
         >
           <div className="w-full max-w-[min(24rem,calc(100vw-40px))] rounded-lg bg-white shadow-xl">
-            <div className="flex items-center justify-between border-gray-200 border-b px-4 py-3">
+            <div className="flex items-center justify-between border-b border-gray-200 px-4 py-3">
               <h2 id="abandon-game-title" className="font-bold text-gray-900">
                 Abandon Game?
               </h2>
@@ -276,7 +276,7 @@ export default function Header() {
               </button>
             </div>
             <div className="p-4">
-              <p className="mb-4 text-gray-600 text-sm">
+              <p className="mb-4 text-sm text-gray-600">
                 You have a game in progress. Starting a new game will discard all current progress.
               </p>
               <div className="flex gap-3">

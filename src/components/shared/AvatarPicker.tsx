@@ -31,7 +31,7 @@ export default function AvatarPicker({ selected, onSelect, onClose, playerName }
       aria-labelledby="avatar-picker-title"
     >
       <div className="w-full max-w-[min(28rem,calc(100vw-40px))] rounded-lg bg-white shadow-xl">
-        <div className="flex items-center justify-between border-gray-200 border-b px-4 py-3">
+        <div className="flex items-center justify-between border-b border-gray-200 px-4 py-3">
           <h2 id="avatar-picker-title" className="font-bold text-gray-900">
             Pick an avatar for {playerName}
           </h2>
@@ -44,7 +44,7 @@ export default function AvatarPicker({ selected, onSelect, onClose, playerName }
         <div className="max-h-[70vh] overflow-y-auto p-4">
           {AVATAR_CATEGORIES.map((cat) => (
             <div key={cat.label} className="mb-3 last:mb-0">
-              <span className="mb-1 block font-semibold text-[10px] text-gray-600 uppercase tracking-wider">
+              <span className="mb-1 block text-[10px] font-semibold tracking-wider text-gray-600 uppercase">
                 {cat.label}
               </span>
               <div className="grid grid-cols-10 gap-1.5">

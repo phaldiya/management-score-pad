@@ -30,12 +30,12 @@ export default function RoundDetailsPopup({ round, rounds, players, onClose }: R
       aria-labelledby="round-details-title"
     >
       <div className="w-full max-w-[min(28rem,calc(100vw-40px))] rounded-lg bg-white shadow-xl">
-        <div className="flex items-center justify-between border-gray-200 border-b px-4 py-3">
+        <div className="flex items-center justify-between border-b border-gray-200 px-4 py-3">
           <div className="flex items-center gap-2.5">
             <PlayCard cardCount={round.cardCount} trump={round.trump} size="xs" />
             <h2 id="round-details-title" className="leading-tight">
-              <span className="block font-bold text-gray-900 text-lg">Details</span>
-              <span className="block font-normal text-gray-500 text-xs">
+              <span className="block text-lg font-bold text-gray-900">Details</span>
+              <span className="block text-xs font-normal text-gray-500">
                 Play {round.gameNumber} &middot; {round.cardCount} {round.cardCount === 1 ? 'card' : 'cards'}
               </span>
             </h2>
@@ -48,11 +48,11 @@ export default function RoundDetailsPopup({ round, rounds, players, onClose }: R
         <div className="p-4">
           <div className="grid grid-cols-[1fr_auto_auto_auto_auto] items-center gap-x-3 gap-y-2">
             <div className="col-span-5 grid grid-cols-subgrid px-2 text-xs">
-              <span className="font-semibold text-gray-500 uppercase tracking-wider">Player</span>
-              <span className="text-center font-semibold text-gray-500 uppercase tracking-wider">Bid</span>
-              <span className="text-center font-semibold text-gray-500 uppercase tracking-wider">Won</span>
-              <span className="text-center font-semibold text-gray-500 uppercase tracking-wider">Score</span>
-              <span className="text-center font-semibold text-gray-500 uppercase tracking-wider">Total</span>
+              <span className="font-semibold tracking-wider text-gray-500 uppercase">Player</span>
+              <span className="text-center font-semibold tracking-wider text-gray-500 uppercase">Bid</span>
+              <span className="text-center font-semibold tracking-wider text-gray-500 uppercase">Won</span>
+              <span className="text-center font-semibold tracking-wider text-gray-500 uppercase">Score</span>
+              <span className="text-center font-semibold tracking-wider text-gray-500 uppercase">Total</span>
             </div>
 
             {players.map((player) => {
@@ -68,24 +68,24 @@ export default function RoundDetailsPopup({ round, rounds, players, onClose }: R
                 >
                   <div className="flex items-center gap-1.5 truncate">
                     <PlayerAvatar avatar={player.avatar} name={player.name} size="xs" />
-                    <span className="truncate font-medium text-gray-900 text-sm">{player.name}</span>
+                    <span className="truncate text-sm font-medium text-gray-900">{player.name}</span>
                     {pd.isDealer && (
                       <img src={`${import.meta.env.BASE_URL}dealer.png`} alt="Dealer" className="h-4 w-4 shrink-0" />
                     )}
                   </div>
-                  <span className="flex h-6 w-8 items-center justify-center justify-self-center rounded bg-blue-100 font-medium text-blue-700 text-xs">
+                  <span className="flex h-6 w-8 items-center justify-center justify-self-center rounded bg-blue-100 text-xs font-medium text-blue-700">
                     {pd.bid}
                   </span>
-                  <span className="flex h-6 w-8 items-center justify-center justify-self-center rounded bg-gray-100 font-medium text-gray-700 text-xs">
+                  <span className="flex h-6 w-8 items-center justify-center justify-self-center rounded bg-gray-100 text-xs font-medium text-gray-700">
                     {pd.result}
                   </span>
                   <span
-                    className={`flex h-6 w-12 items-center justify-center gap-0.5 justify-self-center rounded font-bold text-sm ${matched ? 'text-green-700' : 'text-red-500'}`}
+                    className={`flex h-6 w-12 items-center justify-center gap-0.5 justify-self-center rounded text-sm font-bold ${matched ? 'text-green-700' : 'text-red-500'}`}
                   >
                     {matched ? <CheckIcon className="h-3 w-3 shrink-0" /> : <CrossIcon className="h-3 w-3 shrink-0" />}
                     {pd.score}
                   </span>
-                  <span className="flex h-6 w-10 items-center justify-center justify-self-center font-medium text-gray-600 text-xs">
+                  <span className="flex h-6 w-10 items-center justify-center justify-self-center text-xs font-medium text-gray-600">
                     {cumulative}
                   </span>
                 </div>

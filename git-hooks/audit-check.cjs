@@ -13,9 +13,32 @@ try {
 }
 
 // Known upstream vulnerabilities that cannot be fixed (bundled transitive deps)
+// Overrides can't reach bundled deps, and npm 11 and 12 both still require tar ^7 and promzard <=4.0.0.
 const IGNORED_ADVISORIES = [
-  'GHSA-qffp-2rhf-9h96', // tar <=7.5.9 bundled in npm@11.11.0 (via @semantic-release/npm)
-  'GHSA-f886-m6hf-6m8v', // brace-expansion <5.0.5 bundled in npm (via @semantic-release/npm)
+  // tar 7.x bundled in npm@11 (via @semantic-release/npm); every fix is tar 8, a new API npm does not use yet
+  'GHSA-25mm-r35j-6hgm',
+  'GHSA-343g-5v7x-x325',
+  'GHSA-3wwj-8j6r-q339',
+  'GHSA-4pf9-5fpx-xmr6',
+  'GHSA-5qxq-cgm8-6j7r',
+  'GHSA-6wwr-g865-f46r',
+  'GHSA-72fp-85cc-g945',
+  'GHSA-7c32-79xj-j3jp',
+  'GHSA-9239-v992-p74f',
+  'GHSA-98v3-7xjr-fg83',
+  'GHSA-9hmx-4f52-v64x',
+  'GHSA-ffhw-4r4q-5cwv',
+  'GHSA-gvrf-jx37-rjv5',
+  'GHSA-hqgx-p3r3-2cfg',
+  'GHSA-jmj2-9c5q-vw73',
+  'GHSA-mhqm-9wj8-w7r4',
+  'GHSA-mpg7-vg3p-wc3m',
+  'GHSA-qv2w-fc3h-pm27',
+  'GHSA-rgjp-p5j7-w36x',
+  'GHSA-wpwg-r92p-fjjh',
+  'GHSA-xm6h-2993-3ch9',
+  // promzard 3.0.1 bundled in npm@11; no patched release exists (<=4.0.0 affected)
+  'GHSA-fc4x-77cm-c82f',
 ];
 
 const rows = [];

@@ -33,7 +33,7 @@ export default function DealerIndicator({
   if (!dealer) return null;
 
   return (
-    <div className="mb-2 flex items-center justify-center gap-2 text-gray-600 text-sm">
+    <div className="mb-2 flex items-center justify-center gap-2 text-sm text-gray-600">
       <PlayerAvatar avatar={dealer.avatar} name={dealer.name} size="xs" />
       <span>
         <span className="font-semibold text-gray-900">{dealer.name}</span> {label}

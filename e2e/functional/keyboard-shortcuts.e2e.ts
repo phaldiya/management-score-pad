@@ -12,6 +12,7 @@ async function setupGame(page: Page, players = ['Alice', 'Bob', 'Charlie']) {
   }
   await page.getByRole('button', { name: /Start Game/ }).click();
   await expect(page).toHaveURL(/#\/game/);
+  await expect(page.getByRole('button', { name: 'Start First Play' })).toBeVisible();
 }
 
 /** Place bids via button click (not keyboard). */

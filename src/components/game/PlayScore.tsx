@@ -96,7 +96,7 @@ export default function PlayScore({ playerData, phase, isLeader = false }: PlayS
       {showConfetti && <MiniConfetti />}
       <div className="flex h-full flex-col items-center justify-center">
         <div
-          className={`inline-flex items-center font-bold text-lg leading-tight ${phase === 'completed' ? (made ? 'text-green-700' : 'text-red-600') : 'text-gray-900'}`}
+          className={`inline-flex items-center text-lg leading-tight font-bold ${phase === 'completed' ? (made ? 'text-green-700' : 'text-red-600') : 'text-gray-900'}`}
         >
           {/* Shape cue so made/missed does not rely on color alone (WCAG 1.4.1). */}
           {phase === 'completed' &&

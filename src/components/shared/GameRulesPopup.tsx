@@ -21,7 +21,7 @@ function TrumpRotationDiagram() {
       {SUITS.map((suit, i) => (
         <span key={suit} className="flex items-center gap-1.5">
           {i > 0 && (
-            <span className="text-gray-400 text-xs" aria-hidden="true">
+            <span className="text-xs text-gray-400" aria-hidden="true">
               &rarr;
             </span>
           )}
@@ -29,14 +29,14 @@ function TrumpRotationDiagram() {
             className={`inline-flex items-center gap-1 rounded-full py-1 pr-1 pl-1.5 sm:pr-2 ${isSuitRed(suit) ? 'bg-red-50 text-red-600' : 'bg-gray-100 text-gray-900'}`}
           >
             <SuitIcon suit={suit} className="h-4 w-4" />
-            <span className="hidden font-medium text-xs sm:inline">{suit.charAt(0).toUpperCase() + suit.slice(1)}</span>
+            <span className="hidden text-xs font-medium sm:inline">{suit.charAt(0).toUpperCase() + suit.slice(1)}</span>
           </span>
         </span>
       ))}
-      <span className="text-gray-400 text-xs" aria-hidden="true">
+      <span className="text-xs text-gray-400" aria-hidden="true">
         &rarr;
       </span>
-      <span className="inline-flex items-center gap-1 font-medium text-gray-400 text-xs">
+      <span className="inline-flex items-center gap-1 text-xs font-medium text-gray-400">
         &#8635;<span className="hidden sm:inline">Repeat</span>
       </span>
     </div>
@@ -60,8 +60,8 @@ function SetupTab() {
         <h3 className="mb-1 font-semibold text-gray-900">Seating Order</h3>
         <p className="mb-2 text-gray-600">
           Before the first play, arrange players in <strong>clockwise seating order</strong> using the{' '}
-          <span className="inline-block rounded bg-gray-100 px-1 font-medium text-gray-700 text-xs">&larr;</span>{' '}
-          <span className="inline-block rounded bg-gray-100 px-1 font-medium text-gray-700 text-xs">&rarr;</span>{' '}
+          <span className="inline-block rounded bg-gray-100 px-1 text-xs font-medium text-gray-700">&larr;</span>{' '}
+          <span className="inline-block rounded bg-gray-100 px-1 text-xs font-medium text-gray-700">&rarr;</span>{' '}
           arrows.
         </p>
         <p className="text-gray-600">This matters because:</p>
@@ -90,7 +90,7 @@ function SetupTab() {
         </p>
         <table className="w-full text-left text-xs">
           <thead>
-            <tr className="border-gray-200 border-b">
+            <tr className="border-b border-gray-200">
               <th scope="col" className="py-1 pr-2 font-medium text-gray-700">
                 Players
               </th>
@@ -203,7 +203,7 @@ function ScoringTab({ onSecretModeSwitch }: { onSecretModeSwitch?: (mode: GameMo
             <thead>
               <tr>
                 <td />
-                <th scope="colgroup" colSpan={2} className="border-gray-200 border-l py-1 pr-2 pl-2 align-top">
+                <th scope="colgroup" colSpan={2} className="border-l border-gray-200 py-1 pr-2 pl-2 align-top">
                   <button
                     type="button"
                     onClick={() => handleModeHeaderTap('classic')}
@@ -211,12 +211,12 @@ function ScoringTab({ onSecretModeSwitch }: { onSecretModeSwitch?: (mode: GameMo
                   >
                     <AppIcon className="h-5 w-5" mode="classic" />
                     Classic
-                    <span className="rounded-full bg-blue-100 px-1.5 py-px font-medium text-[10px] text-blue-700">
+                    <span className="rounded-full bg-blue-100 px-1.5 py-px text-[10px] font-medium text-blue-700">
                       default
                     </span>
                   </button>
                 </th>
-                <th scope="colgroup" colSpan={2} className="border-gray-200 border-l py-1 pr-2 pl-2 align-top">
+                <th scope="colgroup" colSpan={2} className="border-l border-gray-200 py-1 pr-2 pl-2 align-top">
                   <button
                     type="button"
                     onClick={() => handleModeHeaderTap('advance')}
@@ -226,7 +226,7 @@ function ScoringTab({ onSecretModeSwitch }: { onSecretModeSwitch?: (mode: GameMo
                     Advance
                   </button>
                 </th>
-                <th scope="colgroup" colSpan={2} className="border-gray-200 border-l py-1 pl-2 align-top">
+                <th scope="colgroup" colSpan={2} className="border-l border-gray-200 py-1 pl-2 align-top">
                   <button
                     type="button"
                     onClick={() => handleModeHeaderTap('pro')}
@@ -237,23 +237,23 @@ function ScoringTab({ onSecretModeSwitch }: { onSecretModeSwitch?: (mode: GameMo
                   </button>
                 </th>
               </tr>
-              <tr className="border-gray-200 border-b">
+              <tr className="border-b border-gray-200">
                 <th scope="col" className="py-1 pr-2 font-medium text-gray-700">
                   Situation
                 </th>
-                <th scope="col" className="border-gray-200 border-l py-1 pr-2 pl-2 font-medium text-gray-700">
+                <th scope="col" className="border-l border-gray-200 py-1 pr-2 pl-2 font-medium text-gray-700">
                   Points
                 </th>
                 <th scope="col" className="py-1 pr-2 font-medium text-gray-700">
                   Examples
                 </th>
-                <th scope="col" className="border-gray-200 border-l py-1 pr-2 pl-2 font-medium text-gray-700">
+                <th scope="col" className="border-l border-gray-200 py-1 pr-2 pl-2 font-medium text-gray-700">
                   Points
                 </th>
                 <th scope="col" className="py-1 pr-2 font-medium text-gray-700">
                   Examples
                 </th>
-                <th scope="col" className="border-gray-200 border-l py-1 pr-2 pl-2 font-medium text-gray-700">
+                <th scope="col" className="border-l border-gray-200 py-1 pr-2 pl-2 font-medium text-gray-700">
                   Points
                 </th>
                 <th scope="col" className="py-1 font-medium text-gray-700">
@@ -264,19 +264,19 @@ function ScoringTab({ onSecretModeSwitch }: { onSecretModeSwitch?: (mode: GameMo
             <tbody>
               <tr className="bg-green-50">
                 <td className="py-1.5 pr-2 text-gray-700">Bid met (bid &gt; 0)</td>
-                <td className="border-gray-200 border-l py-1.5 pr-2 pl-2 text-gray-700">bid &times; 10</td>
+                <td className="border-l border-gray-200 py-1.5 pr-2 pl-2 text-gray-700">bid &times; 10</td>
                 <td className="py-1.5 pr-2 text-gray-700">
                   Bid 2 &rarr; <strong>20</strong>
                   <br />
                   Bid 5 &rarr; <strong>50</strong>
                 </td>
-                <td className="border-gray-200 border-l py-1.5 pr-2 pl-2 text-gray-700">10 + bid</td>
+                <td className="border-l border-gray-200 py-1.5 pr-2 pl-2 text-gray-700">10 + bid</td>
                 <td className="py-1.5 pr-2 text-gray-700">
                   Bid 2 &rarr; <strong>12</strong>
                   <br />
                   Bid 5 &rarr; <strong>15</strong>
                 </td>
-                <td className="border-gray-200 border-l py-1.5 pr-2 pl-2 text-gray-700">10 + bid</td>
+                <td className="border-l border-gray-200 py-1.5 pr-2 pl-2 text-gray-700">10 + bid</td>
                 <td className="py-1.5 text-gray-700">
                   Bid 2 &rarr; <strong>12</strong>
                   <br />
@@ -285,45 +285,45 @@ function ScoringTab({ onSecretModeSwitch }: { onSecretModeSwitch?: (mode: GameMo
               </tr>
               <tr className="bg-green-50">
                 <td className="py-1.5 pr-2 text-gray-700">Bid zero (Nil) met</td>
-                <td className="border-gray-200 border-l py-1.5 pr-2 pl-2 text-gray-700">10</td>
+                <td className="border-l border-gray-200 py-1.5 pr-2 pl-2 text-gray-700">10</td>
                 <td className="py-1.5 pr-2 text-gray-700">
                   Bid 0, won 0 &rarr; <strong>10</strong>
                 </td>
-                <td className="border-gray-200 border-l py-1.5 pr-2 pl-2 text-gray-700">10</td>
+                <td className="border-l border-gray-200 py-1.5 pr-2 pl-2 text-gray-700">10</td>
                 <td className="py-1.5 pr-2 text-gray-700">
                   Bid 0, won 0 &rarr; <strong>10</strong>
                 </td>
-                <td className="border-gray-200 border-l py-1.5 pr-2 pl-2 text-gray-700">10</td>
+                <td className="border-l border-gray-200 py-1.5 pr-2 pl-2 text-gray-700">10</td>
                 <td className="py-1.5 text-gray-700">
                   Bid 0, won 0 &rarr; <strong>10</strong>
                 </td>
               </tr>
               <tr className="bg-red-50">
                 <td className="py-1.5 pr-2 text-gray-700">Bid missed</td>
-                <td className="border-gray-200 border-l py-1.5 pr-2 pl-2 text-gray-700">0</td>
+                <td className="border-l border-gray-200 py-1.5 pr-2 pl-2 text-gray-700">0</td>
                 <td className="py-1.5 pr-2 text-gray-700">
                   Bid 3, won 5 &rarr; <strong>0</strong>
                 </td>
-                <td className="border-gray-200 border-l py-1.5 pr-2 pl-2 text-gray-700">0</td>
+                <td className="border-l border-gray-200 py-1.5 pr-2 pl-2 text-gray-700">0</td>
                 <td className="py-1.5 pr-2 text-gray-700">
                   Bid 3, won 5 &rarr; <strong>0</strong>
                 </td>
-                <td className="border-gray-200 border-l py-1.5 pr-2 pl-2 text-gray-700">&minus;bid</td>
+                <td className="border-l border-gray-200 py-1.5 pr-2 pl-2 text-gray-700">&minus;bid</td>
                 <td className="py-1.5 text-gray-700">
                   Bid 3, won 5 &rarr; <strong>&minus;3</strong>
                 </td>
               </tr>
               <tr className="bg-red-50">
                 <td className="py-1.5 pr-2 text-gray-700">Bid zero (Nil) missed</td>
-                <td className="border-gray-200 border-l py-1.5 pr-2 pl-2 text-gray-700">0</td>
+                <td className="border-l border-gray-200 py-1.5 pr-2 pl-2 text-gray-700">0</td>
                 <td className="py-1.5 pr-2 text-gray-700">
                   Bid 0, won 2 &rarr; <strong>0</strong>
                 </td>
-                <td className="border-gray-200 border-l py-1.5 pr-2 pl-2 text-gray-700">0</td>
+                <td className="border-l border-gray-200 py-1.5 pr-2 pl-2 text-gray-700">0</td>
                 <td className="py-1.5 pr-2 text-gray-700">
                   Bid 0, won 2 &rarr; <strong>0</strong>
                 </td>
-                <td className="border-gray-200 border-l py-1.5 pr-2 pl-2 text-gray-700">&minus;1</td>
+                <td className="border-l border-gray-200 py-1.5 pr-2 pl-2 text-gray-700">&minus;1</td>
                 <td className="py-1.5 text-gray-700">
                   Bid 0, won 2 &rarr; <strong>&minus;1</strong>
                 </td>
@@ -347,8 +347,8 @@ function ScoringTab({ onSecretModeSwitch }: { onSecretModeSwitch?: (mode: GameMo
             Large number = <strong>score</strong> for that round
           </li>
           <li>
-            Small colored badges: <span className="rounded bg-blue-100 px-1 text-blue-700 text-xs">blue</span> = bid,{' '}
-            <span className="rounded bg-green-100 px-1 text-green-700 text-xs">green</span> = result
+            Small colored badges: <span className="rounded bg-blue-100 px-1 text-xs text-blue-700">blue</span> = bid,{' '}
+            <span className="rounded bg-green-100 px-1 text-xs text-green-700">green</span> = result
           </li>
           <li>
             <span className="rounded bg-green-50 px-1 text-xs">Green cell</span> = bid met,{' '}
@@ -441,7 +441,7 @@ function ShareTab() {
         <p className="py-4 text-center text-amber-600">Couldn't generate the QR code. Use the link below instead.</p>
       )}
 
-      <div className="break-all rounded bg-gray-100 px-2 py-1.5 text-center text-gray-600 text-xs">{appUrl}</div>
+      <div className="rounded bg-gray-100 px-2 py-1.5 text-center text-xs break-all text-gray-600">{appUrl}</div>
 
       <div className="flex gap-3">
         <button
@@ -487,7 +487,7 @@ export function GameRulesPopup({ onClose, onSecretModeSwitch }: GameRulesPopupPr
       aria-labelledby="game-rules-title"
     >
       <div className="w-full max-w-[min(42rem,calc(100vw-40px))] rounded-lg bg-white shadow-xl">
-        <div className="flex items-center justify-between border-gray-200 border-b px-4 py-3">
+        <div className="flex items-center justify-between border-b border-gray-200 px-4 py-3">
           <h2 id="game-rules-title" className="flex items-center gap-1 font-bold text-gray-900">
             Game Rules
             {SUITS.map((s) => (
@@ -500,15 +500,15 @@ export function GameRulesPopup({ onClose, onSecretModeSwitch }: GameRulesPopupPr
         </div>
 
         {/* Tabs */}
-        <div className="flex border-gray-200 border-b" role="tablist" aria-label="Game rules sections">
+        <div className="flex border-b border-gray-200" role="tablist" aria-label="Game rules sections">
           {TABS.map((tab) => (
             <button
               key={tab}
               type="button"
               role="tab"
               aria-selected={activeTab === tab}
-              className={`flex-1 px-4 py-2 font-medium text-sm transition-colors ${
-                activeTab === tab ? 'border-red-500 border-b-2 text-red-600' : 'text-gray-500 hover:text-gray-700'
+              className={`flex-1 px-4 py-2 text-sm font-medium transition-colors ${
+                activeTab === tab ? 'border-b-2 border-red-500 text-red-600' : 'text-gray-500 hover:text-gray-700'
               }`}
               onClick={() => setActiveTab(tab)}
             >

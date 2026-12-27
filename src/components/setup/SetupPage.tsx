@@ -140,19 +140,19 @@ export default function SetupPage() {
                 badgeClassName="h-5 w-5 [@media(min-height:700px)]:h-6 [@media(min-height:700px)]:w-6"
               />
               <GameModeToggle showHint />
-              <h2 className="font-bold text-2xl text-gray-900">Management (Judgement)</h2>
+              <h2 className="text-2xl font-bold text-gray-900">Management (Judgement)</h2>
             </div>
           </div>
 
-          <h2 className="mb-1 hidden text-center font-bold text-3xl text-gray-900 md:block">Management (Judgement)</h2>
-          <p className="mb-4 text-center text-gray-700 text-sm">Enter player names to start a new game</p>
+          <h2 className="mb-1 hidden text-center text-3xl font-bold text-gray-900 md:block">Management (Judgement)</h2>
+          <p className="mb-4 text-center text-sm text-gray-700">Enter player names to start a new game</p>
 
           <div className="space-y-3">
             {players.map((player, index) => (
               <div
                 key={index}
                 {...getDragProps(index)}
-                className={`rounded-lg transition-all ${dragIndex === index ? 'opacity-40' : ''} ${overIndex === index && dragIndex !== index ? 'border-blue-500 border-t-2' : ''}`}
+                className={`rounded-lg transition-all ${dragIndex === index ? 'opacity-40' : ''} ${overIndex === index && dragIndex !== index ? 'border-t-2 border-blue-500' : ''}`}
               >
                 <div className="flex items-center gap-2">
                   <button
@@ -194,7 +194,7 @@ export default function SetupPage() {
                     }
                     value={player.name}
                     onChange={(e) => updateName(index, e.target.value)}
-                    className={`flex-1 rounded-lg border px-3 py-2 text-gray-900 placeholder:text-gray-500 focus:outline-none focus:ring-1 ${
+                    className={`flex-1 rounded-lg border px-3 py-2 text-gray-900 placeholder:text-gray-500 focus:ring-1 focus:outline-none ${
                       duplicateIndices.has(index) || tooShortIndices.has(index)
                         ? 'border-red-400 focus:border-red-500 focus:ring-red-500'
                         : 'border-gray-300 focus:border-blue-500 focus:ring-blue-500'
@@ -215,12 +215,12 @@ export default function SetupPage() {
                 </div>
                 {/* ml-20 = grip (20px) + avatar button (44px) + two gap-2 (16px), aligning the error with the input */}
                 {duplicateIndices.has(index) && (
-                  <p id={`player-error-${index}`} className="mt-1 ml-20 text-red-600 text-xs" role="alert">
+                  <p id={`player-error-${index}`} className="mt-1 ml-20 text-xs text-red-600" role="alert">
                     Duplicate player name
                   </p>
                 )}
                 {!duplicateIndices.has(index) && tooShortIndices.has(index) && (
-                  <p id={`player-error-${index}`} className="mt-1 ml-20 text-red-600 text-xs" role="alert">
+                  <p id={`player-error-${index}`} className="mt-1 ml-20 text-xs text-red-600" role="alert">
                     Name must be at least 2 characters
                   </p>
                 )}
@@ -233,7 +233,7 @@ export default function SetupPage() {
               type="button"
               onClick={addPlayer}
               disabled={!allFilled}
-              className="mt-3 flex w-full items-center justify-center gap-2 rounded-lg border border-gray-300 border-dashed py-2 text-gray-700 text-sm hover:border-blue-400 hover:text-blue-600 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-gray-300 disabled:hover:text-gray-700"
+              className="mt-3 flex w-full items-center justify-center gap-2 rounded-lg border border-dashed border-gray-300 py-2 text-sm text-gray-700 hover:border-blue-400 hover:text-blue-600 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-gray-300 disabled:hover:text-gray-700"
             >
               <PlusIcon className="h-4 w-4" />
               Add Player
@@ -244,7 +244,7 @@ export default function SetupPage() {
             type="button"
             disabled={!canStart}
             onClick={handleStart}
-            className="mt-6 w-full rounded-lg bg-blue-600 py-3 font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:border-2 disabled:border-blue-300 disabled:border-dashed disabled:bg-white disabled:text-blue-400"
+            className="mt-6 w-full rounded-lg bg-blue-600 py-3 font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:border-2 disabled:border-dashed disabled:border-blue-300 disabled:bg-white disabled:text-blue-400"
           >
             {canStart ? `Start Game (${filledPlayers.length} players)` : 'Enter player names to start'}
           </button>

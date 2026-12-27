@@ -47,7 +47,7 @@ export default function GameHistoryPopup({ gameInProgress, onRematch, onClose }:
       aria-labelledby="game-history-title"
     >
       <div className="flex max-h-[85vh] w-full max-w-[min(32rem,calc(100vw-40px))] flex-col rounded-lg bg-white shadow-xl">
-        <div className="flex items-center justify-between border-gray-200 border-b px-4 py-3">
+        <div className="flex items-center justify-between border-b border-gray-200 px-4 py-3">
           <h2 id="game-history-title" className="flex items-center gap-2 font-bold text-gray-900">
             <HistoryIcon className="h-5 w-5 text-gray-500" />
             Game History
@@ -63,8 +63,8 @@ export default function GameHistoryPopup({ gameInProgress, onRematch, onClose }:
           {entries.length === 0 ? (
             <div className="flex flex-col items-center gap-2 py-10 text-center">
               <HistoryIcon className="h-10 w-10 text-gray-300" />
-              <p className="text-gray-600 text-sm">No finished games yet.</p>
-              <p className="text-gray-400 text-xs">Completed games show up here so you can rematch the same players.</p>
+              <p className="text-sm text-gray-600">No finished games yet.</p>
+              <p className="text-xs text-gray-400">Completed games show up here so you can rematch the same players.</p>
             </div>
           ) : (
             <ul className="space-y-3">
@@ -73,7 +73,7 @@ export default function GameHistoryPopup({ gameInProgress, onRematch, onClose }:
                 return (
                   <li key={entry.id} className="rounded-lg border border-gray-200 p-3">
                     <div className="mb-2 flex items-center justify-between">
-                      <span className="text-gray-500 text-xs">{formatDate(entry.completedAt)}</span>
+                      <span className="text-xs text-gray-500">{formatDate(entry.completedAt)}</span>
                       <Tooltip text="Delete from history">
                         <button
                           type="button"
@@ -106,18 +106,18 @@ export default function GameHistoryPopup({ gameInProgress, onRematch, onClose }:
                     </div>
                     {confirmId === entry.id ? (
                       <div className="mt-3 flex items-center gap-2">
-                        <span className="flex-1 text-amber-700 text-xs">End current game and rematch?</span>
+                        <span className="flex-1 text-xs text-amber-700">End current game and rematch?</span>
                         <button
                           type="button"
                           onClick={() => handleRematch(entry)}
-                          className="rounded bg-blue-600 px-3 py-1.5 font-medium text-sm text-white hover:bg-blue-700"
+                          className="rounded bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700"
                         >
                           Yes, rematch
                         </button>
                         <button
                           type="button"
                           onClick={() => setConfirmId(null)}
-                          className="rounded bg-gray-200 px-3 py-1.5 font-medium text-gray-700 text-sm hover:bg-gray-300"
+                          className="rounded bg-gray-200 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-300"
                         >
                           Cancel
                         </button>
@@ -126,7 +126,7 @@ export default function GameHistoryPopup({ gameInProgress, onRematch, onClose }:
                       <button
                         type="button"
                         onClick={() => handleRematch(entry)}
-                        className="mt-3 w-full rounded-lg border border-gray-300 py-1.5 font-medium text-gray-700 text-sm hover:border-blue-400 hover:text-blue-600"
+                        className="mt-3 w-full rounded-lg border border-gray-300 py-1.5 text-sm font-medium text-gray-700 hover:border-blue-400 hover:text-blue-600"
                       >
                         Rematch these players
                       </button>
@@ -139,11 +139,11 @@ export default function GameHistoryPopup({ gameInProgress, onRematch, onClose }:
         </div>
 
         {entries.length > 0 && (
-          <div className="border-gray-200 border-t px-4 py-3">
+          <div className="border-t border-gray-200 px-4 py-3">
             <button
               type="button"
               onClick={handleClear}
-              className="w-full rounded-lg py-2 font-medium text-gray-500 text-sm hover:bg-gray-100 hover:text-red-600"
+              className="w-full rounded-lg py-2 text-sm font-medium text-gray-500 hover:bg-gray-100 hover:text-red-600"
             >
               Clear all history
             </button>
