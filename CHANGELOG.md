@@ -1,3 +1,10 @@
+# [1.18.0](https://github.com/phaldiya/management-score-pad/compare/v1.17.1...v1.18.0) (2026-12-27)
+
+
+### Features
+
+* **ui:** make the app feel native on phones and add dark mode ([491d7a8](https://github.com/phaldiya/management-score-pad/commit/491d7a842248a5bb5cd14491433f2c2dd0a6f487))
+
 ## [1.17.1](https://github.com/phaldiya/management-score-pad/compare/v1.17.0...v1.17.1) (2026-12-27)
 
 
