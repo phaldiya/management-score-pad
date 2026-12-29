@@ -49,15 +49,15 @@
   "dependencies": {
     "@dicebear/core": "^11.2.1",
     "@dicebear/styles": "^11.2.1",
-    "@hookform/resolvers": "^7.0.29",
+    "@hookform/resolvers": "^7.1.0",
     "@semantic-release/github": "^13.0.2",
-    "html-to-image": "^2.3.3",
+    "html-to-image": "^2.3.78",
     "qrcode": "^1.5.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-hook-form": "^7.94.0",
     "react-router": "^8.5.5",
-    "tar": "^8.2.2",
+    "tar": "^8.2.3",
     "zod": "^4.6.7"
   },
   "prettier": {
@@ -80,7 +80,7 @@
     ]
   },
   "overrides": {
-    "glob": "^15.0.15",
+    "glob": "^15.0.19",
     "nanoid": "^3.3.18"
   },
   "devDependencies": {
