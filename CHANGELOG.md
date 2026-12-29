@@ -1,3 +1,9 @@
+## [1.21.1](https://github.com/phaldiya/management-score-pad/compare/v1.21.0...v1.21.1) (2026-12-29)
+
+### Bug Fixes
+
+* **pwa:** fill the home screen icon so iPads show no black edges ([a42be7c](https://github.com/phaldiya/management-score-pad/commit/a42be7c52801374f7399acc5e8cd9c5edeee3aee))
+
 # [1.21.0](https://github.com/phaldiya/management-score-pad/compare/v1.20.0...v1.21.0) (2026-12-27)
 
 ### Features
