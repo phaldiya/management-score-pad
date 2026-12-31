@@ -5,17 +5,14 @@ const STREAK_START = 3;
 const STREAK_BONUS = 10;
 
 export function calculateScore(bid: number, result: number, mode: GameMode = 'classic'): number {
-  if (mode === 'pro') {
-    const handsOff = Math.abs(bid - result);
-    return handsOff > 0 ? -POINTS_PER_HAND * handsOff : 10 + POINTS_PER_HAND * bid;
-  }
-  if (bid !== result) return 0;
-  if (mode === 'advance') return 10 + bid;
-  return bid === 0 ? 10 : bid * 10;
+  const handsOff = Math.abs(bid - result);
+  if (handsOff > 0) return mode === 'pro' ? -POINTS_PER_HAND * handsOff : 0;
+  if (mode === 'classic') return bid === 0 ? 10 : bid * 10;
+  return 10 + POINTS_PER_HAND * bid;
 }
 
 export function countsDouble(gameIndex: number, totalGames: number, mode: GameMode): boolean {
-  return mode === 'pro' && gameIndex === totalGames - 1;
+  return mode !== 'classic' && gameIndex === totalGames - 1;
 }
 
 /** Scores the whole game at once, because a Pro streak bonus depends on the plays before it. */

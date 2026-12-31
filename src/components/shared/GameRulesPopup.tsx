@@ -246,11 +246,11 @@ function ScoringTab() {
                   <br />
                   Bid 5 &rarr; <strong>50</strong>
                 </td>
-                <td className="border-l border-gray-200 py-1.5 pr-2 pl-2 text-gray-700">10 + bid</td>
+                <td className="border-l border-gray-200 py-1.5 pr-2 pl-2 text-gray-700">10 + 5 &times; bid</td>
                 <td className="py-1.5 pr-2 text-gray-700">
-                  Bid 2 &rarr; <strong>12</strong>
+                  Bid 2 &rarr; <strong>20</strong>
                   <br />
-                  Bid 5 &rarr; <strong>15</strong>
+                  Bid 5 &rarr; <strong>35</strong>
                 </td>
                 <td className="border-l border-gray-200 py-1.5 pr-2 pl-2 text-gray-700">10 + 5 &times; bid</td>
                 <td className="py-1.5 text-gray-700">
@@ -308,22 +308,22 @@ function ScoringTab() {
           </table>
         </div>
         <p className="mt-2 text-[11px] text-gray-500">
-          In <strong>Classic</strong>, a single high bid can swing the game &mdash; risky bids are worth chasing. In{' '}
-          <strong>Advance</strong>, every met bid is worth nearly the same, so steady accurate bidding wins.{' '}
-          <strong>Pro</strong> pays more for higher bids and punishes a miss &mdash; the bigger the miss, the bigger the
-          loss.
+          In <strong>Classic</strong>, a single high bid can swing the game &mdash; risky bids are worth chasing.{' '}
+          <strong>Advance</strong> rewards higher bids less steeply, so steady bidding keeps you in the game.{' '}
+          <strong>Pro</strong> adds streaks and punishes a miss &mdash; the bigger the miss, the bigger the loss.
         </p>
       </section>
 
       <section>
-        <h3 className="mb-1 font-semibold text-gray-900">Pro Bonuses</h3>
+        <h3 className="mb-1 font-semibold text-gray-900">Bonuses</h3>
         <ul className="list-disc space-y-1 pl-4 text-gray-600">
           <li>
-            <strong>Streak:</strong> your 3rd exact bid in a row adds <strong>10</strong> points, and so does every one
-            after it until you miss. Zero bids count too.
+            <strong>Streak (Pro):</strong> your 3rd exact bid in a row adds <strong>10</strong> points, and so does
+            every one after it until you miss. Zero bids count too.
           </li>
           <li>
-            <strong>Last play:</strong> its points count double, wins and losses alike. A streak bonus stays 10.
+            <strong>Last play (Advance and Pro):</strong> its points count double, and so do losses in Pro. A streak
+            bonus stays 10.
           </li>
         </ul>
       </section>
@@ -345,8 +345,8 @@ function ScoringTab() {
             <span className="rounded bg-red-50 px-1 text-xs">red cell</span> = missed
           </li>
           <li>
-            In Pro, <StreakBonusTag bonus={10} className="rounded-full leading-3.5" /> marks a streak bonus, already in
-            the score, and <DoublePointsTag /> marks the last play
+            <StreakBonusTag bonus={10} className="rounded-full leading-3.5" /> marks a streak bonus, already in the
+            score, and <DoublePointsTag /> marks the last play
           </li>
           <li>
             Header shows cumulative scores, <span className="text-sm">👑</span> for the leader

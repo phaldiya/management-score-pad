@@ -178,12 +178,12 @@ describe('scoreCalculation – deep', () => {
   });
 
   describe('advance mode', () => {
-    it('exact bid met → 10 + bid', () => {
-      expect(calculateScore(3, 3, 'advance')).toBe(13);
+    it('exact bid met → 10 + 5 × bid', () => {
+      expect(calculateScore(3, 3, 'advance')).toBe(25);
     });
 
-    it.each([1, 2, 3, 4, 5])('bid=%i result=%i → 10+%i', (n) => {
-      expect(calculateScore(n, n, 'advance')).toBe(10 + n);
+    it.each([1, 2, 3, 4, 5])('bid=%i result=%i → 10 + 5×%i', (n) => {
+      expect(calculateScore(n, n, 'advance')).toBe(10 + 5 * n);
     });
 
     it('zero bid (nil) met → 10', () => {
@@ -205,7 +205,7 @@ describe('scoreCalculation – deep', () => {
         { playerId: 'p3', bid: 3, result: 1, score: null, isDealer: false },
       ];
       const scored = scoreRound(playerData, 'advance');
-      expect(scored[0].score).toBe(12);
+      expect(scored[0].score).toBe(20);
       expect(scored[1].score).toBe(10);
       expect(scored[2].score).toBe(0);
     });
@@ -276,14 +276,21 @@ describe('scoreRounds', () => {
     expect(scores(scoreRounds(game([1, 1], [2, 4]), 'pro', 2))).toEqual([15, -20]);
   });
 
+  it.each<[GameMode, number[]]>([
+    ['classic', [20, 20, 0]],
+    ['advance', [20, 20, 0]],
+  ])('never charges for a miss in %s', (mode, expected) => {
+    expect(scores(scoreRounds(game([2, 2], [2, 2], [2, 4]), mode, 3))).toEqual(expected);
+  });
+
   it('does not double a streak bonus on the last play', () => {
     expect(scores(scoreRounds(game([1, 1], [1, 1], [1, 1]), 'pro', 3))).toEqual([15, 15, 40]);
   });
 
   it.each<[GameMode, number[]]>([
     ['classic', [10, 10, 10]],
-    ['advance', [11, 11, 11]],
-  ])('gives no bonuses in %s', (mode, expected) => {
+    ['advance', [15, 15, 30]],
+  ])('gives no streak bonus in %s', (mode, expected) => {
     const pro = scoreRounds(game([1, 1], [1, 1], [1, 1]), 'pro', 3);
     const rounds = scoreRounds(pro, mode, 3);
     expect(scores(rounds)).toEqual(expected);

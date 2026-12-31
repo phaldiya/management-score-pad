@@ -164,8 +164,8 @@ export function appReducer(state: AppState, action: AppAction): AppState {
     case 'LOAD_STATE': {
       // Older saved games predate gameMode — treat them as classic.
       const loaded = { ...action.state, gameMode: action.state.gameMode ?? 'classic' };
-      // An unfinished Pro game may hold scores from the first Pro rules. A finished one has to keep matching its history.
-      if (loaded.gameMode !== 'pro' || isFinished(loaded)) return loaded;
+      // An unfinished game may hold scores from older rules. A finished one has to keep matching its history.
+      if (isFinished(loaded)) return loaded;
       return { ...loaded, rounds: scoreRounds(loaded.rounds, loaded.gameMode, loaded.totalGames) };
     }
 

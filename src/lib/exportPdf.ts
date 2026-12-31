@@ -187,6 +187,7 @@ export async function exportScoreboardPdf(
   ctx.scale(PIXELS_PER_POINT, PIXELS_PER_POINT);
 
   const legend = ['Each box shows the score, then bid / won. D marks the dealer.'];
+  if (mode.value === 'advance') legend.push('The last play counts double.');
   if (mode.value === 'pro') {
     legend.push('Scores include 10 extra from the 3rd exact bid in a row, and the last play counts double.');
   }

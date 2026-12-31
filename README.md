@@ -1,6 +1,6 @@
 # Management Score Pad
 
-[![Deploy to GitHub Pages](https://github.com/phaldiya/management-score-pad/actions/workflows/deploy.yml/badge.svg)](https://github.com/phaldiya/management-score-pad/actions/workflows/deploy.yml) [![GitHub Pages](https://img.shields.io/badge/demo-GitHub%20Pages-blue)](https://phaldiya.github.io/management-score-pad/) [![Coverage](https://img.shields.io/badge/coverage-94%25-brightgreen)](https://github.com/phaldiya/management-score-pad) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT) [![TypeScript](https://img.shields.io/badge/TypeScript-6-blue?logo=typescript)](https://www.typescriptlang.org/) [![React](https://img.shields.io/badge/React-19-61dafb?logo=react)](https://react.dev/) [![Bun](https://img.shields.io/badge/Bun-runtime-f9f1e1?logo=bun)](https://bun.sh/)
+[![Deploy to GitHub Pages](https://github.com/phaldiya/management-score-pad/actions/workflows/deploy.yml/badge.svg)](https://github.com/phaldiya/management-score-pad/actions/workflows/deploy.yml) [![GitHub Pages](https://img.shields.io/badge/demo-GitHub%20Pages-blue)](https://phaldiya.github.io/management-score-pad/) [![Coverage](https://img.shields.io/badge/unit%20test%20coverage-74%25-yellowgreen)](https://github.com/phaldiya/management-score-pad) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT) [![TypeScript](https://img.shields.io/badge/TypeScript-7-blue?logo=typescript)](https://www.typescriptlang.org/) [![React](https://img.shields.io/badge/React-19-61dafb?logo=react)](https://react.dev/) [![Bun](https://img.shields.io/badge/Bun-runtime-f9f1e1?logo=bun)](https://bun.sh/)
 
 Score tracking app for the **Management** (a.k.a. **Judgement** or **Kachuful**) card game, part of the **Oh Hell** family. Enter player names, track bids and results round by round, and see live cumulative standings with automatic score calculation.
 
@@ -12,11 +12,20 @@ Score tracking app for the **Management** (a.k.a. **Judgement** or **Kachuful**)
 | Max cards per player | `floor(52 / numPlayers)` |
 | Card sequence | `y, y-1, ..., 2, 1, 2, ..., y-1, y` (total `2y - 1` rounds) |
 | Trump rotation | Spades -> Hearts -> Clubs -> Diamonds (repeating) |
-| Score (bid = result, bid > 0) | `bid * 10` |
-| Score (bid = result, bid = 0) | `10` |
-| Score (bid != result) | `0` |
 | Bid constraint | Total bids across all players != card count |
 | Result constraint | Total results across all players = card count |
+
+### Scoring
+
+| Situation | Classic | Advance | Pro |
+|---|---|---|---|
+| Exact bid | `bid * 10` | `10 + 5 * bid` | `10 + 5 * bid` |
+| Exact zero bid | `10` | `10` | `10` |
+| Missed bid | `0` | `0` | `-5` for each hand over or under |
+| 3rd exact bid in a row, and each one after it | - | - | `+10` each, until a miss |
+| Last play of the game | Normal | Counts double | Counts double (the streak bonus stays `10`) |
+
+See [RULES.md](RULES.md) for the full rules with examples.
 
 ## Features
 
@@ -26,7 +35,7 @@ Score tracking app for the **Management** (a.k.a. **Judgement** or **Kachuful**)
 - Result entry with validation (total results must equal card count)
 - Automatic score calculation and cumulative standings
 - Classic, Advance and Pro scoring modes, switchable at any time from the header
-- Pro mode adds streak bonuses, penalties for missed bids, and a last play that counts double
+- The last play counts double in Advance and Pro, and Pro adds streak bonuses and penalties for missed bids
 - Correct the bids or results of any finished round, with every total updated
 - Crown indicator for the current leader
 - Dealer rotation tracking
@@ -39,13 +48,13 @@ Score tracking app for the **Management** (a.k.a. **Judgement** or **Kachuful**)
 ## Tech Stack
 
 - **Runtime**: Bun
-- **Build**: Vite 8 + @vitejs/plugin-react-swc
-- **Framework**: React 19 + TypeScript 6
-- **Routing**: react-router-dom 7 (HashRouter)
+- **Build**: Vite 8 + @vitejs/plugin-react
+- **Framework**: React 19 + TypeScript 7
+- **Routing**: react-router 8 (HashRouter)
 - **State**: useReducer + Context API + localStorage
 - **Styling**: Tailwind CSS v4
 - **Forms**: react-hook-form + zod
-- **Lint/Format**: Biome 2.4
+- **Lint/Format**: Biome 2.6
 
 ## Getting Started
 
@@ -60,14 +69,13 @@ App runs at [http://localhost:5005/management-score-pad/](http://localhost:5005/
 
 - **Unit**: Vitest — `bun run test`
 - **E2E**: Playwright — `bun run e2e`
-- **Verify all**: `bun run verify` (unit + E2E)
+- **Verify all**: `bun run verify` (lint + format + unit + E2E)
 
 | Command | Description |
 |---|---|
 | `bun run test` | Run all unit tests |
 | `bun run test:watch` | Run unit tests in watch mode |
-| `bun run test:smoke` | Run smoke tests only |
-| `bun run test:deep` | Run deep tests only |
+| `bun run test:smoke` | Run the unit tests (used by the pre-commit hook) |
 | `bun run test:coverage` | Run unit tests with coverage |
 | `bun run e2e` | Run all E2E tests |
 | `bun run e2e:functional` | Run functional E2E tests |
@@ -85,5 +93,5 @@ App runs at [http://localhost:5005/management-score-pad/](http://localhost:5005/
 | `bun run lint` | Lint and auto-fix with Biome |
 | `bun run lint:check` | Check lint without fixing |
 | `bun run format` | Format with Biome |
-| `bun run verify` | Run unit tests + E2E tests |
+| `bun run verify` | Run lint, format check, unit tests and E2E tests |
 | `bun run setup-hooks` | Install git hooks |

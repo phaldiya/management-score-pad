@@ -118,7 +118,8 @@ test.describe('Game Mode', () => {
     await page.getByRole('button', { name: 'Advance' }).first().click();
 
     await expect(page.getByRole('button', { name: 'Advance' }).first()).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.getByText('Exact bid scores 10 + bid').first()).toBeVisible();
+    await expect(page.getByText('Exact bid scores 10 + 5 × bid').first()).toBeVisible();
+    await expect(page.getByText('Last play counts double').first()).toBeVisible();
     await expect(page.getByTestId('advance-mode-badge').first()).toBeVisible();
   });
 
@@ -175,16 +176,16 @@ test.describe('Game Mode', () => {
     await expect(cells.nth(3)).toContainText('0');
   });
 
-  test('advance mode scores 10 + bid', async ({ page }) => {
+  test('advance mode scores 10 + 5 × bid', async ({ page }) => {
     await page.getByRole('button', { name: 'Advance' }).first().click();
     await startGame(page);
     await playRound(page, BIDS, RESULTS);
 
-    // Alice and Bob met bid 5 → 15 each; Charlie missed → 0.
+    // Alice and Bob met bid 5 → 35 each; Charlie missed → 0.
     const row = page.locator('tbody tr').first();
     const cells = row.locator('td');
-    await expect(cells.nth(1)).toContainText('15');
-    await expect(cells.nth(2)).toContainText('15');
+    await expect(cells.nth(1)).toContainText('35');
+    await expect(cells.nth(2)).toContainText('35');
     await expect(cells.nth(3)).toContainText('0');
   });
 

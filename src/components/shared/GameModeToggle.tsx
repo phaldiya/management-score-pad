@@ -13,7 +13,7 @@ export const GAME_MODES: { value: GameMode; label: string; activeClass: string; 
     value: 'advance',
     label: 'Advance',
     activeClass: 'bg-green-500 text-white shadow-sm',
-    rules: ['Exact bid scores 10 + bid', 'Zero bid scores 10', 'Missed bid scores 0'],
+    rules: ['Exact bid scores 10 + 5 × bid', 'Zero bid scores 10', 'Missed bid scores 0', 'Last play counts double'],
   },
   {
     value: 'pro',

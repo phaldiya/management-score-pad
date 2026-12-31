@@ -4,17 +4,19 @@
 
 Management Score Pad — a card game scoring app for the Management (Judgement) card game. Supports 3–9 players (`MIN_PLAYERS` and `MAX_PLAYERS` in `src/lib/gameLogic.ts`). Tracks bids, results, and cumulative scores across rounds.
 
+Three scoring modes: Classic, Advance and Pro. `scoreRounds` in `src/lib/scoreCalculation.ts` scores the whole game at once, because Pro streak bonuses depend on earlier plays. When a scoring rule changes, also update `GAME_MODES` (`GameModeToggle.tsx`), `GameRulesPopup.tsx`, the PDF legend (`exportPdf.ts`), `README.md` and `RULES.md`.
+
 ## Tech Stack
 
 - **Runtime**: Bun (package manager + script runner)
-- **Framework**: React 19 + TypeScript 6 (strict mode)
-- **Build**: Vite 8 with SWC plugin
+- **Framework**: React 19 + TypeScript 7 (strict mode)
+- **Build**: Vite 8 with `@vitejs/plugin-react`
 - **Styling**: Tailwind CSS 4
 - **Forms**: react-hook-form + Zod validation
-- **Routing**: react-router-dom (HashRouter, two routes: `/` setup, `/game` play)
+- **Routing**: react-router (HashRouter, three routes: `/` setup, `/game` play, `/import` shared games)
 - **State**: useReducer + Context API, persisted to localStorage
 - **Avatars**: DiceBear (bottts, croodles, pixelArt, lorelei)
-- **Linting/Formatting**: Biome 2.4 (single quotes, 2-space indent, 120 char line width)
+- **Linting/Formatting**: Biome 2.6 (single quotes, 2-space indent, 120 char line width)
 - **Unit Tests**: Vitest (co-located `*.spec.ts` files in `src/`)
 - **E2E Tests**: Playwright (functional + visual regression across 3 viewports)
 - **Releases**: semantic-release with conventional commits
@@ -32,8 +34,8 @@ src/
 │   └── shared/              # Icons, Kbd, AvatarPicker, ErrorBoundary, popups
 ├── lib/                     # Pure logic (gameLogic, scoreCalculation, storage, avatars, exportPdf)
 e2e/
-├── functional/              # User flow tests (58 tests)
-└── visual/                  # Screenshot regression (24 tests × 3 viewports)
+├── functional/              # User flow tests
+└── visual/                  # Screenshot regression (3 viewports)
 tests/helpers/               # Shared fixtures and test utilities
 ```
 
