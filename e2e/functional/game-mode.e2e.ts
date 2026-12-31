@@ -238,6 +238,7 @@ test.describe('Game Mode', () => {
     await playRound(page, BIDS, RESULTS);
 
     await expect(modeButton).toHaveAccessibleName('Game mode: Classic');
+    await expect(modeButton.getByTestId('classic-mode-icon')).toBeVisible();
     await modeButton.click();
     await expect(page.getByRole('heading', { name: 'Switch Game Mode' })).toBeVisible();
 
@@ -252,6 +253,7 @@ test.describe('Game Mode', () => {
     await expect(cells.nth(3)).toContainText('-5');
     await expect(page.getByTestId('pro-mode-badge').first()).toBeVisible();
     await expect(modeButton).toHaveAccessibleName('Game mode: Pro');
+    await expect(modeButton.getByTestId('pro-mode-icon')).toBeVisible();
     expect(await readActiveGameMode(page)).toBe('pro');
   });
 

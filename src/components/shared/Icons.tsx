@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+
 import { isSuitRed } from '../../lib/gameLogic.ts';
 import type { GameMode, Suit } from '../../types/index.ts';
 
@@ -78,31 +80,62 @@ export function TrashIcon({ className = 'h-5 w-5' }: IconProps) {
   );
 }
 
-const MODE_BADGES: Record<Exclude<GameMode, 'classic'>, { bg: string; title: string; path: string }> = {
-  advance: { bg: 'bg-green-500', title: 'Advance mode', path: 'M12 5v14m-7-7h14' },
+const MODE_MARKS: Record<GameMode, { bg: string; title: string; glyph: ReactNode }> = {
+  classic: {
+    bg: 'bg-blue-600',
+    title: 'Classic mode',
+    glyph: (
+      <path
+        fill="currentColor"
+        stroke="none"
+        d="M12 3C9 7 4.5 10.2 4.5 14a4 4 0 0 0 6.4 3.2L9.6 21h4.8l-1.3-3.8A4 4 0 0 0 19.5 14C19.5 10.2 15 7 12 3z"
+      />
+    ),
+  },
+  advance: { bg: 'bg-green-500', title: 'Advance mode', glyph: <path strokeLinecap="round" d="M12 5v14m-7-7h14" /> },
   // ± glyph — Pro adds negative marking on top of Advance.
-  pro: { bg: 'bg-purple-600', title: 'Pro mode', path: 'M12 3v10m-5-5h10M7 19h10' },
+  pro: {
+    bg: 'bg-purple-600',
+    title: 'Pro mode',
+    glyph: <path strokeLinecap="round" d="M12 3v10m-5-5h10M7 19h10" />,
+  },
 };
+
+function ModeGlyph({ mode }: { mode: GameMode }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={4} className="h-[65%] w-[65%]">
+      {MODE_MARKS[mode].glyph}
+    </svg>
+  );
+}
+
+export function GameModeIcon({ mode, className = 'h-4 w-4' }: IconProps & { mode: GameMode }) {
+  return (
+    <span
+      className={`flex shrink-0 items-center justify-center rounded-full text-white ${MODE_MARKS[mode].bg} ${className}`}
+      data-testid={`${mode}-mode-icon`}
+    >
+      <ModeGlyph mode={mode} />
+    </span>
+  );
+}
 
 export function AppIcon({
   className = 'h-8 w-8',
   mode = 'classic',
   badgeClassName = 'h-3.5 w-3.5',
 }: IconProps & { mode?: GameMode; badgeClassName?: string }) {
-  const badge = mode === 'classic' ? null : MODE_BADGES[mode];
   return (
     <span className={`relative inline-block ${className}`}>
       <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="Management Score Pad" className="h-full w-full" />
-      {badge && (
+      {mode !== 'classic' && (
         <span
           // The card artwork is inset within the SVG viewBox — offsets anchor the badge to its visible corner.
-          className={`absolute top-[10%] right-[17%] flex translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full text-white ring-2 ring-white ${badge.bg} ${badgeClassName}`}
+          className={`absolute top-[10%] right-[17%] flex translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full text-white ring-2 ring-white ${MODE_MARKS[mode].bg} ${badgeClassName}`}
           data-testid={`${mode}-mode-badge`}
-          title={badge.title}
+          title={MODE_MARKS[mode].title}
         >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={4} className="h-[65%] w-[65%]">
-            <path strokeLinecap="round" d={badge.path} />
-          </svg>
+          <ModeGlyph mode={mode} />
         </span>
       )}
     </span>

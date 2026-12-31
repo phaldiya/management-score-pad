@@ -13,6 +13,7 @@ import {
   BookIcon,
   ChevronDownIcon,
   DownloadIcon,
+  GameModeIcon,
   HistoryIcon,
   KeyboardIcon,
   PlusIcon,
@@ -221,7 +222,7 @@ export default function Header() {
                 onClick={openModeSwitch}
                 className="bg-surface inline-flex items-center justify-center gap-1.5 rounded-lg border border-gray-300 px-2 py-1 text-sm font-medium text-gray-700 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 sm:px-3"
               >
-                <span className={`h-2 w-2 rounded-full ${currentMode.activeClass}`} />
+                <GameModeIcon mode={currentMode.value} />
                 {currentMode.label}
                 <ChevronDownIcon className="h-3.5 w-3.5 text-gray-500 max-[359px]:hidden" />
               </button>
