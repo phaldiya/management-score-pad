@@ -8,6 +8,7 @@ interface DealerIndicatorProps {
   nextGameIndex: number;
   completedCount: number;
   totalGames: number;
+  isDouble: boolean;
 }
 
 export default function DealerIndicator({
@@ -17,6 +18,7 @@ export default function DealerIndicator({
   nextGameIndex,
   completedCount,
   totalGames,
+  isDouble,
 }: DealerIndicatorProps) {
   if (players.length === 0 || completedCount >= totalGames) return null;
 
@@ -33,12 +35,13 @@ export default function DealerIndicator({
   if (!dealer) return null;
 
   return (
-    <div className="mb-2 flex items-center justify-center gap-2 text-sm text-gray-600">
+    <div className="mb-2 flex flex-wrap items-center justify-center gap-x-2 text-sm text-gray-600">
       <PlayerAvatar avatar={dealer.avatar} name={dealer.name} size="xs" />
       <span>
         <span className="font-semibold text-gray-900">{dealer.name}</span> {label}
       </span>
       <img src={`${import.meta.env.BASE_URL}dealer.png`} alt="" aria-hidden="true" className="h-4 w-4" />
+      {isDouble && <span className="font-semibold text-purple-700 dark:text-purple-300">Last play counts double</span>}
     </div>
   );
 }

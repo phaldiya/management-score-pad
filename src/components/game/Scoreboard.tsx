@@ -1,6 +1,7 @@
 import { forwardRef, useEffect, useRef } from 'react';
 
-import { getCumulativeScore } from '../../lib/scoreCalculation.ts';
+import { useAppContext } from '../../context/AppContext.tsx';
+import { countsDouble, getCumulativeScore } from '../../lib/scoreCalculation.ts';
 import type { GameRound, Player } from '../../types/index.ts';
 import { GameModeToggle } from '../shared/GameModeToggle.tsx';
 import AddPlayerInline from './AddPlayerInline.tsx';
@@ -36,6 +37,7 @@ const Scoreboard = forwardRef<HTMLTableElement, ScoreboardProps>(function Scoreb
   { players, rounds, onInProgressPlayClick, onCompletedPlayClick, onUndoLastRound },
   ref,
 ) {
+  const { state } = useAppContext();
   const scrollRef = useRef<HTMLDivElement>(null);
   const lastRowRef = useRef<HTMLTableRowElement>(null);
   const lastCompletedIndex = getLastCompletedIndex(rounds);
@@ -70,6 +72,7 @@ const Scoreboard = forwardRef<HTMLTableElement, ScoreboardProps>(function Scoreb
               round={round}
               players={players}
               leaderIds={leaderIds}
+              isDouble={countsDouble(round.gameIndex, state.totalGames, state.gameMode)}
               onPlayCardClick={
                 round.phase === 'in_progress'
                   ? onInProgressPlayClick

@@ -38,7 +38,7 @@ export default function Header() {
 
   const isPlaying = state.gamePhase === 'playing';
   const canExportPdf = isPlaying && state.rounds.length > 0;
-  const currentMode = GAME_MODES.find((mode) => mode.value === state.gameMode);
+  const currentMode = GAME_MODES.find((mode) => mode.value === state.gameMode) ?? GAME_MODES[0];
 
   const hasRoundsInProgress = state.rounds.length > 0 && state.rounds.some((r) => r.phase !== 'completed');
   const hasCompletedRounds = state.rounds.some((r) => r.phase === 'completed');
@@ -71,7 +71,7 @@ export default function Header() {
 
   const exportPdf = useCallback(async () => {
     try {
-      await exportScoreboardPdf(state.players, state.rounds, currentMode?.label);
+      await exportScoreboardPdf(state.players, state.rounds, currentMode);
     } catch {
       closeAllPopups();
       setShowPdfError(true);
@@ -214,7 +214,7 @@ export default function Header() {
           </h1>
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          {isPlaying && currentMode && (
+          {isPlaying && (
             <Tooltip text="Switch game mode (Shift+M)">
               <button
                 type="button"

@@ -8,7 +8,7 @@ import {
   getTrumpForGame,
   MIN_PLAYERS,
 } from './gameLogic.ts';
-import { computeRoundScores } from './scoreCalculation.ts';
+import { scoreRounds } from './scoreCalculation.ts';
 
 /*
  * Packs a game into as few bytes as possible, so a share link stays short enough for chat apps to link in full and for
@@ -179,7 +179,7 @@ export function decodeCompactGame(bytes: Uint8Array): AppState {
       cardCount,
       trump: getTrumpForGame(gameIndex),
       phase: isCompleted ? 'completed' : 'in_progress',
-      playerData: computeRoundScores(playerData, gameMode),
+      playerData,
     };
   });
 
@@ -188,7 +188,7 @@ export function decodeCompactGame(bytes: Uint8Array): AppState {
     gamePhase: 'playing',
     gameMode,
     players,
-    rounds,
+    rounds: scoreRounds(rounds, gameMode, totalGames),
     currentRoundIndex: rounds.length - 1,
     cardSequence,
     maxCardsPerPlayer,

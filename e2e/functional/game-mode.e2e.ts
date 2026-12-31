@@ -128,8 +128,9 @@ test.describe('Game Mode', () => {
     await page.getByRole('button', { name: 'Pro' }).first().click();
 
     await expect(page.getByRole('button', { name: 'Pro' }).first()).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.getByText('Missed bid scores −bid').first()).toBeVisible();
-    await expect(page.getByText('Missed zero bid scores −1').first()).toBeVisible();
+    await expect(page.getByText('Missed bid scores −5 for each hand over or under').first()).toBeVisible();
+    await expect(page.getByText('From the 3rd exact bid in a row, each adds +10').first()).toBeVisible();
+    await expect(page.getByText('Last play counts double').first()).toBeVisible();
     await expect(page.getByTestId('pro-mode-badge').first()).toBeVisible();
     await expect(page.getByTestId('advance-mode-badge')).toHaveCount(0);
   });
@@ -187,18 +188,50 @@ test.describe('Game Mode', () => {
     await expect(cells.nth(3)).toContainText('0');
   });
 
-  test('pro mode scores 10 + bid and deducts missed bids', async ({ page }) => {
+  test('pro mode rewards high bids and charges for every hand off', async ({ page }) => {
     await page.getByRole('button', { name: 'Pro' }).first().click();
     await startGame(page);
     // Bids total 10 ≠ 17 ✓; results total 17 ✓.
     await playRound(page, [0, 5, 5], [1, 5, 11]);
 
-    // Alice missed nil → −1; Bob met bid 5 → 15; Charlie missed bid 5 → −5.
+    // Alice missed nil by 1 → −5; Bob met bid 5 → 35; Charlie missed bid 5 by 6 → −30.
     const row = page.locator('tbody tr').first();
     const cells = row.locator('td');
-    await expect(cells.nth(1)).toContainText('-1');
-    await expect(cells.nth(2)).toContainText('15');
-    await expect(cells.nth(3)).toContainText('-5');
+    await expect(cells.nth(1)).toContainText('-5');
+    await expect(cells.nth(2)).toContainText('35');
+    await expect(cells.nth(3)).toContainText('-30');
+  });
+
+  test('pro mode gives a streak bonus and doubles the last play', async ({ page }) => {
+    await page.getByRole('button', { name: 'Pro' }).first().click();
+    await startGame(page);
+    const cell = (play: number, column: number) => page.locator('tbody tr').nth(play).locator('td').nth(column);
+
+    // Alice makes every bid, Bob is always 1 over, and Charlie takes the rest.
+    await playRound(page, [0, 0, 15], [0, 1, 16]);
+    await playRound(page, [0, 0, 14], [0, 1, 15]);
+    await expect(page.getByText('streak bonus')).toHaveCount(0);
+    await playRound(page, [0, 0, 13], [0, 1, 14]);
+    await expect(cell(2, 1)).toContainText('20');
+    await expect(cell(2, 1)).toContainText('+10 streak bonus');
+    await expect(cell(2, 2)).not.toContainText('streak bonus');
+    await expect(page.getByText('Last play counts double')).toHaveCount(0);
+
+    // Shorten the saved game, so the next play is its last.
+    await page.evaluate(() => {
+      const key = `management-score-pad-${localStorage.getItem('management-score-pad-active')}`;
+      const game = JSON.parse(localStorage.getItem(key) ?? '{}');
+      localStorage.setItem(key, JSON.stringify({ ...game, totalGames: 4, cardSequence: game.cardSequence.slice(0, 4) }));
+    });
+    await page.reload();
+    await page.getByRole('button', { name: 'Restore Game' }).click();
+    await expect(page.getByRole('button', { name: /Next Play/ })).toBeVisible();
+    await expect(page.getByText('Last play counts double')).toBeVisible();
+    await playRound(page, [2, 0, 11], [2, 1, 11]);
+    // Bid 2 is worth 20, doubled to 40, plus the streak bonus.
+    await expect(cell(3, 1)).toContainText('50');
+    await expect(cell(3, 2)).toContainText('-10');
+    await expect(cell(3, 0)).toContainText('Counts double');
   });
 
   test('restoring a stored game overrides the selected game mode', async ({ page }) => {
@@ -242,15 +275,15 @@ test.describe('Game Mode', () => {
     await modeButton.click();
     await expect(page.getByRole('heading', { name: 'Switch Game Mode' })).toBeVisible();
 
-    // Switch Classic → Pro and confirm; completed round is re-scored (50/50/0 → 15/15/−5).
+    // Switch Classic → Pro and confirm; completed round is re-scored (50/50/0 → 35/35/−10).
     await page.getByRole('button', { name: 'Pro' }).click();
     await page.getByRole('button', { name: 'Switch Mode' }).click();
     await expect(page.getByRole('heading', { name: 'Switch Game Mode' })).toHaveCount(0);
 
     const cells = page.locator('tbody tr').first().locator('td');
-    await expect(cells.nth(1)).toContainText('15');
-    await expect(cells.nth(2)).toContainText('15');
-    await expect(cells.nth(3)).toContainText('-5');
+    await expect(cells.nth(1)).toContainText('35');
+    await expect(cells.nth(2)).toContainText('35');
+    await expect(cells.nth(3)).toContainText('-10');
     await expect(page.getByTestId('pro-mode-badge').first()).toBeVisible();
     await expect(modeButton).toHaveAccessibleName('Game mode: Pro');
     await expect(modeButton.getByTestId('pro-mode-icon')).toBeVisible();

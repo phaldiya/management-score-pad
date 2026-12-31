@@ -1,4 +1,4 @@
-import type { GameRound, Player, Suit } from '../types/index.ts';
+import type { GameMode, GameRound, Player, Suit } from '../types/index.ts';
 import { isSuitRed, SUIT_SYMBOLS } from './gameLogic.ts';
 import { createImagePdf } from './imagePdf.ts';
 import { getCumulativeScore } from './scoreCalculation.ts';
@@ -78,7 +78,13 @@ interface TextStyle {
 }
 
 /** The longest game, 33 plays for 3 players, still fits on one page. */
-function drawScoreTable(ctx: CanvasRenderingContext2D, table: ScoreTable, subtitle: string, page: PageSize) {
+function drawScoreTable(
+  ctx: CanvasRenderingContext2D,
+  table: ScoreTable,
+  subtitle: string,
+  legend: string[],
+  page: PageSize,
+) {
   const text = (value: string, x: number, y: number, { size, color, bold, align = 'center', maxWidth }: TextStyle) => {
     ctx.font = `${bold ? 'bold ' : ''}${size}px system-ui, -apple-system, sans-serif`;
     ctx.fillStyle = color;
@@ -151,8 +157,10 @@ function drawScoreTable(ctx: CanvasRenderingContext2D, table: ScoreTable, subtit
     });
   });
 
-  const legend = 'Each box shows the score, then bid / won. D marks the dealer.';
-  text(legend, MARGIN, firstRow + table.plays.length * rowHeight + 12, { size: 8, color: '#6b7280', align: 'left' });
+  const legendTop = firstRow + table.plays.length * rowHeight + 12;
+  legend.forEach((line, i) => {
+    text(line, MARGIN, legendTop + i * 11, { size: 8, color: '#6b7280', align: 'left' });
+  });
 }
 
 function toJpeg(canvas: HTMLCanvasElement): Promise<Blob> {
@@ -161,7 +169,11 @@ function toJpeg(canvas: HTMLCanvasElement): Promise<Blob> {
   });
 }
 
-export async function exportScoreboardPdf(players: Player[], rounds: GameRound[], modeLabel = 'Classic') {
+export async function exportScoreboardPdf(
+  players: Player[],
+  rounds: GameRound[],
+  mode: { value: GameMode; label: string },
+) {
   const isUpright = players.length <= MAX_PLAYERS_UPRIGHT;
   const page: PageSize = isUpright
     ? { width: PAGE.short, height: PAGE.long }
@@ -174,8 +186,12 @@ export async function exportScoreboardPdf(players: Player[], rounds: GameRound[]
   if (!ctx) throw new Error('Drawing is not available');
   ctx.scale(PIXELS_PER_POINT, PIXELS_PER_POINT);
 
+  const legend = ['Each box shows the score, then bid / won. D marks the dealer.'];
+  if (mode.value === 'pro') {
+    legend.push('Scores include 10 extra from the 3rd exact bid in a row, and the last play counts double.');
+  }
   const date = new Date().toLocaleDateString(undefined, { dateStyle: 'medium' });
-  drawScoreTable(ctx, buildScoreTable(players, rounds), `${modeLabel} scoring · Saved ${date}`, page);
+  drawScoreTable(ctx, buildScoreTable(players, rounds), `${mode.label} scoring · Saved ${date}`, legend, page);
 
   const jpeg = new Uint8Array(await (await toJpeg(canvas)).arrayBuffer());
   const pdf = createImagePdf(

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { testPlayers } from '../../tests/helpers/fixtures.ts';
+import { completedRound, testPlayers } from '../../tests/helpers/fixtures.ts';
 import { applyActions, createTestState } from '../../tests/helpers/testReducer.ts';
 import { getCumulativeScore } from '../lib/scoreCalculation.ts';
 import type { AppState } from '../types/index.ts';
@@ -1081,8 +1081,8 @@ describe('game mode', () => {
         { playerId: 'p3', result: 3 },
       ],
     });
-    // p1 met bid 3 → 13; p2 missed nil → −1; p3 missed bid 2 → −2
-    expect(state.rounds[0].playerData.map((p) => p.score)).toEqual([13, -1, -2]);
+    // p1 met bid 3 → 25; p2 missed nil by 2 → −10; p3 missed bid 2 by 1 → −5
+    expect(state.rounds[0].playerData.map((p) => p.score)).toEqual([25, -10, -5]);
   });
 
   it('SET_GAME_MODE re-scores completed rounds with pro negative marking', () => {
@@ -1106,7 +1106,7 @@ describe('game mode', () => {
     expect(state.rounds[0].playerData.map((p) => p.score)).toEqual([30, 0, 0]);
 
     state = appReducer(state, { type: 'SET_GAME_MODE', mode: 'pro' });
-    expect(state.rounds[0].playerData.map((p) => p.score)).toEqual([13, -1, -2]);
+    expect(state.rounds[0].playerData.map((p) => p.score)).toEqual([25, -5, -5]);
 
     state = appReducer(state, { type: 'SET_GAME_MODE', mode: 'classic' });
     expect(state.rounds[0].playerData.map((p) => p.score)).toEqual([30, 0, 0]);
@@ -1137,7 +1137,7 @@ describe('game mode', () => {
     expect(readHistoryScores()).toEqual([30, 0, 0]);
 
     state = appReducer(state, { type: 'SET_GAME_MODE', mode: 'pro' });
-    expect(readHistoryScores()).toEqual([13, -1, -2]);
+    expect(readHistoryScores()).toEqual([50, -10, -10]);
   });
 
   it('START_GAME keeps the chosen game mode', () => {
@@ -1157,6 +1157,20 @@ describe('game mode', () => {
     expect(state.gameMode).toBe('advance');
     expect(state.gamePhase).toBe('setup');
     expect(state.players).toEqual([]);
+  });
+
+  it('LOAD_STATE moves an unfinished pro game to the current rules and leaves a finished one alone', () => {
+    const firstRules = [13, -2, 10];
+    const rounds = [
+      { ...completedRound, playerData: completedRound.playerData.map((pd, i) => ({ ...pd, score: firstRules[i] })) },
+    ];
+    const saved = createTestState({ gameMode: 'pro', players: testPlayers, rounds });
+    const loadedScores = (totalGames: number) =>
+      appReducer(initialState, { type: 'LOAD_STATE', state: { ...saved, totalGames } }).rounds[0].playerData.map(
+        (pd) => pd.score,
+      );
+    expect(loadedScores(33)).toEqual([25, -5, 10]);
+    expect(loadedScores(1)).toEqual(firstRules);
   });
 
   it('LOAD_STATE defaults a missing gameMode to classic (pre-game-mode saves)', () => {
@@ -1239,7 +1253,19 @@ describe('EDIT_ROUND', () => {
   it('scores the correction in the mode the game is played in', () => {
     const before = applyActions(startGame({ gameMode: 'pro' }), play([5, 5, 5], [5, 5, 7]));
     const after = appReducer(before, { type: 'EDIT_ROUND', roundIndex: 0, plays: plays([5, 4, 0], [5, 5, 7]) });
-    expect(after.rounds[0].playerData.map((pd) => pd.score)).toEqual([15, -4, -1]);
+    expect(after.rounds[0].playerData.map((pd) => pd.score)).toEqual([35, -5, -35]);
+  });
+
+  it('updates the streak bonuses of later plays', () => {
+    const before = applyActions(startGame({ gameMode: 'pro' }), [
+      ...play([5, 5, 5], [5, 5, 7]),
+      ...play([4, 4, 6], [4, 4, 8]),
+      ...play([3, 3, 3], [3, 3, 9]),
+    ]);
+    expect(before.rounds[2].playerData.map((pd) => pd.score)).toEqual([35, 35, -30]);
+
+    const after = appReducer(before, { type: 'EDIT_ROUND', roundIndex: 0, plays: plays([5, 4, 5], [5, 5, 7]) });
+    expect(after.rounds[2].playerData.map((pd) => pd.score)).toEqual([35, 25, -30]);
   });
 
   it('can be done while a later play is in progress', () => {

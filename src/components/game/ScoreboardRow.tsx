@@ -5,17 +5,19 @@ import { TrashIcon } from '../shared/Icons.tsx';
 import { Tooltip } from '../shared/Tooltip.tsx';
 import PlayCard from './PlayCard.tsx';
 import PlayScore from './PlayScore.tsx';
+import { DoublePointsTag } from './ScoreTags.tsx';
 
 interface ScoreboardRowProps {
   round: GameRound;
   players: Player[];
   leaderIds?: Set<string>;
+  isDouble?: boolean;
   onPlayCardClick?: () => void;
   onUndo?: () => void;
 }
 
 const ScoreboardRow = forwardRef<HTMLTableRowElement, ScoreboardRowProps>(function ScoreboardRow(
-  { round, players, leaderIds, onPlayCardClick, onUndo },
+  { round, players, leaderIds, isDouble, onPlayCardClick, onUndo },
   ref,
 ) {
   return (
@@ -56,6 +58,7 @@ const ScoreboardRow = forwardRef<HTMLTableRowElement, ScoreboardRowProps>(functi
               highlight={round.phase === 'in_progress'}
             />
           )}
+          {isDouble && <DoublePointsTag className="absolute bottom-0 left-0" />}
           {/* Too small a cell for two finger-sized targets: on touch, delete lives in the details popup instead. */}
           {onUndo && (
             <Tooltip text="Delete this play (Shift+D)">

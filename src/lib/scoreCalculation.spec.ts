@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
 import { completedRound, inProgressRound } from '../../tests/helpers/fixtures.ts';
-import type { GameRound } from '../types/index.ts';
-import { calculateScore, computeRoundScores, getCumulativeScore } from './scoreCalculation.ts';
+import type { GameMode, GameRound, PlayerRoundData } from '../types/index.ts';
+import { calculateScore, getCumulativeScore, scoreRounds } from './scoreCalculation.ts';
+
+function scoreRound(playerData: PlayerRoundData[], mode: GameMode = 'classic'): PlayerRoundData[] {
+  return scoreRounds([{ ...completedRound, playerData }], mode, 33)[0].playerData;
+}
 
 describe('scoreCalculation spec', () => {
   it('calculateScore(10, 10) returns 100', () => {
@@ -38,17 +42,17 @@ describe('scoreCalculation spec', () => {
     expect(getCumulativeScore([biddingRound], 'p1', 0)).toBe(0);
   });
 
-  it('computeRoundScores does not mutate input array', () => {
+  it('scoreRounds does not mutate input array', () => {
     const input = [{ playerId: 'p1', bid: 3, result: 3, score: null, isDealer: false }];
     const originalRef = input[0];
-    computeRoundScores(input);
+    scoreRound(input);
     expect(input[0]).toBe(originalRef);
     expect(input[0].score).toBeNull();
   });
 
-  it('computeRoundScores returns new array references', () => {
+  it('scoreRounds returns new array references', () => {
     const input = [{ playerId: 'p1', bid: 3, result: 3, score: null, isDealer: false }];
-    const result = computeRoundScores(input);
+    const result = scoreRound(input);
     expect(result).not.toBe(input);
     expect(result[0]).not.toBe(input[0]);
   });
@@ -73,14 +77,14 @@ describe('scoreCalculation – smoke', () => {
     });
   });
 
-  describe('computeRoundScores', () => {
+  describe('scoreRounds', () => {
     it('updates score fields for all players', () => {
       const playerData = [
         { playerId: 'p1', bid: 2, result: 2, score: null, isDealer: true },
         { playerId: 'p2', bid: 0, result: 0, score: null, isDealer: false },
         { playerId: 'p3', bid: 3, result: 1, score: null, isDealer: false },
       ];
-      const scored = computeRoundScores(playerData);
+      const scored = scoreRound(playerData);
       expect(scored[0].score).toBe(20);
       expect(scored[1].score).toBe(10);
       expect(scored[2].score).toBe(0);
@@ -159,10 +163,10 @@ describe('scoreCalculation – deep', () => {
     });
   });
 
-  describe('computeRoundScores with null results', () => {
+  describe('scoreRounds with null results', () => {
     it('null result → null score', () => {
       const playerData = [{ playerId: 'p1', bid: 2, result: null, score: null, isDealer: true }];
-      const scored = computeRoundScores(playerData);
+      const scored = scoreRound(playerData);
       expect(scored[0].score).toBeNull();
     });
   });
@@ -194,13 +198,13 @@ describe('scoreCalculation – deep', () => {
       expect(calculateScore(3, 2, 'advance')).toBe(0);
     });
 
-    it('computeRoundScores applies advance scoring', () => {
+    it('scoreRounds applies advance scoring', () => {
       const playerData = [
         { playerId: 'p1', bid: 2, result: 2, score: null, isDealer: true },
         { playerId: 'p2', bid: 0, result: 0, score: null, isDealer: false },
         { playerId: 'p3', bid: 3, result: 1, score: null, isDealer: false },
       ];
-      const scored = computeRoundScores(playerData, 'advance');
+      const scored = scoreRound(playerData, 'advance');
       expect(scored[0].score).toBe(12);
       expect(scored[1].score).toBe(10);
       expect(scored[2].score).toBe(0);
@@ -208,44 +212,86 @@ describe('scoreCalculation – deep', () => {
   });
 
   describe('pro mode', () => {
-    it('exact bid met → 10 + bid', () => {
-      expect(calculateScore(3, 3, 'pro')).toBe(13);
+    it.each([
+      [0, 10],
+      [1, 15],
+      [2, 20],
+      [5, 35],
+    ])('exact bid of %i → %i', (bid, score) => {
+      expect(calculateScore(bid, bid, 'pro')).toBe(score);
     });
 
-    it.each([1, 2, 3, 4, 5])('bid=%i result=%i → 10+%i', (n) => {
-      expect(calculateScore(n, n, 'pro')).toBe(10 + n);
+    it.each([
+      [3, 4, -5],
+      [3, 2, -5],
+      [3, 6, -15],
+      [4, 0, -20],
+      [0, 1, -5],
+      [0, 2, -10],
+    ])('bid %i, won %i → %i', (bid, won, score) => {
+      expect(calculateScore(bid, won, 'pro')).toBe(score);
     });
+  });
+});
 
-    it('zero bid (nil) met → 10', () => {
-      expect(calculateScore(0, 0, 'pro')).toBe(10);
-    });
+describe('scoreRounds', () => {
+  const LONG_GAME = 33;
 
-    it('bid missed (over) → −bid', () => {
-      expect(calculateScore(3, 5, 'pro')).toBe(-3);
-    });
+  /** One player's game, written as [bid, won] for each play. */
+  function game(...plays: [number, number][]): GameRound[] {
+    return plays.map(([bid, result], gameIndex) => ({
+      ...completedRound,
+      gameIndex,
+      gameNumber: gameIndex + 1,
+      playerData: [{ playerId: 'p1', bid, result, score: null, isDealer: false }],
+    }));
+  }
+  const scores = (rounds: GameRound[]) => rounds.map((r) => r.playerData[0].score);
+  const bonuses = (rounds: GameRound[]) => rounds.map((r) => r.playerData[0].bonus);
 
-    it('bid missed (under) → −bid', () => {
-      expect(calculateScore(3, 2, 'pro')).toBe(-3);
-    });
+  it('adds 10 from the third exact bid in a row on, zero bids included', () => {
+    const rounds = scoreRounds(game([1, 1], [0, 0], [2, 2], [1, 1], [0, 0]), 'pro', LONG_GAME);
+    expect(scores(rounds)).toEqual([15, 10, 30, 25, 20]);
+    expect(bonuses(rounds)).toEqual([undefined, undefined, 10, 10, 10]);
+  });
 
-    it.each([1, 2, 3, 4, 5])('missed bid=%i → −%i regardless of result', (n) => {
-      expect(calculateScore(n, n + 1, 'pro')).toBe(-n);
-    });
+  it('starts the count again after a miss', () => {
+    const rounds = scoreRounds(game([1, 1], [1, 1], [1, 2], [1, 1], [1, 1], [1, 1]), 'pro', LONG_GAME);
+    expect(scores(rounds)).toEqual([15, 15, -5, 15, 15, 25]);
+  });
 
-    it('zero bid (nil) missed → −1', () => {
-      expect(calculateScore(0, 2, 'pro')).toBe(-1);
-    });
+  it('counts each player on their own', () => {
+    const rounds = game([1, 1], [1, 1], [1, 1]).map((round, i) => ({
+      ...round,
+      playerData: [
+        ...round.playerData,
+        { playerId: 'p2', bid: 1, result: i === 1 ? 0 : 1, score: null, isDealer: false },
+      ],
+    }));
+    expect(scoreRounds(rounds, 'pro', LONG_GAME)[2].playerData.map((pd) => pd.score)).toEqual([25, 15]);
+  });
 
-    it('computeRoundScores applies pro scoring', () => {
-      const playerData = [
-        { playerId: 'p1', bid: 2, result: 2, score: null, isDealer: true },
-        { playerId: 'p2', bid: 0, result: 1, score: null, isDealer: false },
-        { playerId: 'p3', bid: 3, result: 1, score: null, isDealer: false },
-      ];
-      const scored = computeRoundScores(playerData, 'pro');
-      expect(scored[0].score).toBe(12);
-      expect(scored[1].score).toBe(-1);
-      expect(scored[2].score).toBe(-3);
-    });
+  it('doubles the last play, wins and losses alike', () => {
+    expect(scores(scoreRounds(game([1, 2], [2, 2]), 'pro', 2))).toEqual([-5, 40]);
+    expect(scores(scoreRounds(game([1, 1], [2, 4]), 'pro', 2))).toEqual([15, -20]);
+  });
+
+  it('does not double a streak bonus on the last play', () => {
+    expect(scores(scoreRounds(game([1, 1], [1, 1], [1, 1]), 'pro', 3))).toEqual([15, 15, 40]);
+  });
+
+  it.each<[GameMode, number[]]>([
+    ['classic', [10, 10, 10]],
+    ['advance', [11, 11, 11]],
+  ])('gives no bonuses in %s', (mode, expected) => {
+    const pro = scoreRounds(game([1, 1], [1, 1], [1, 1]), 'pro', 3);
+    const rounds = scoreRounds(pro, mode, 3);
+    expect(scores(rounds)).toEqual(expected);
+    expect(rounds[2].playerData[0]).not.toHaveProperty('bonus');
+  });
+
+  it('leaves a play that is still going unscored', () => {
+    const rounds = scoreRounds([completedRound, inProgressRound], 'pro', LONG_GAME);
+    expect(rounds[1]).toBe(inProgressRound);
   });
 });

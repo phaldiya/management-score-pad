@@ -17,6 +17,8 @@ export interface PlayerRoundData {
   bid: number;
   result: number | null;
   score: number | null;
+  /** Streak bonus already included in the score. */
+  bonus?: number;
   isDealer: boolean;
 }
 

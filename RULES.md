@@ -2,7 +2,7 @@
 
 ## Overview
 
-Management/Judgement is a trick-taking card game for **3–6 players**. Players predict how many tricks they'll win each round. This app tracks bids, results, and scores across all rounds.
+Management/Judgement is a trick-taking card game for **3–9 players**. Players predict how many tricks they'll win each round. This app tracks bids, results, and scores across all rounds.
 
 ## Seating Order
 
@@ -26,6 +26,9 @@ Max cards = floor(52 ÷ players)
 | 4       | 13        | 25           |
 | 5       | 10        | 19           |
 | 6       | 8         | 15           |
+| 7       | 7         | 13           |
+| 8       | 6         | 11           |
+| 9       | 5         | 9            |
 
 ## Trump Rotation
 
@@ -40,11 +43,33 @@ Trump suit cycles each round:
 
 ## Scoring
 
+There are three modes. You can switch at any time, and every finished play is scored again.
+
+### Classic
+
 | Situation          | Points    | Example                |
 |--------------------|-----------|------------------------|
 | Bid met (bid > 0)  | bid × 10  | Bid 3, won 3 → **30** |
 | Bid zero met       | 10        | Bid 0, won 0 → **10** |
 | Bid missed         | 0         | Bid 3, won 5 → **0**  |
+
+### Advance
+
+| Situation          | Points    | Example                |
+|--------------------|-----------|------------------------|
+| Bid met            | 10 + bid  | Bid 3, won 3 → **13** |
+| Bid missed         | 0         | Bid 3, won 5 → **0**  |
+
+### Pro
+
+| Situation          | Points                         | Example                 |
+|--------------------|--------------------------------|-------------------------|
+| Bid met            | 10 + 5 × bid                   | Bid 3, won 3 → **25**  |
+| Bid zero met       | 10                             | Bid 0, won 0 → **10**  |
+| Bid missed         | −5 for each hand over or under | Bid 3, won 5 → **−10** |
+
+- **Streak:** the 3rd exact bid in a row adds 10 points, and so does every one after it until you miss. Zero bids count too.
+- **Last play:** its points count double, wins and losses alike. A streak bonus stays 10.
 
 ## Reading the Scoreboard
 

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { PlayerRoundData, RoundPhase } from '../../types/index.ts';
 import AnimatedNumber from '../shared/AnimatedNumber.tsx';
 import { CheckIcon, CrossIcon } from '../shared/Icons.tsx';
+import { StreakBonusTag } from './ScoreTags.tsx';
 
 const CONFETTI_COLORS = ['#f59e0b', '#ef4444', '#3b82f6', '#22c55e', '#a855f7', '#ec4899'];
 
@@ -50,7 +51,7 @@ interface PlayScoreProps {
 }
 
 export default function PlayScore({ playerData, phase, isLeader = false }: PlayScoreProps) {
-  const { bid, result, score, isDealer } = playerData;
+  const { bid, result, score, bonus, isDealer } = playerData;
   const prevPhaseRef = useRef(phase);
 
   const [showConfetti, setShowConfetti] = useState(false);
@@ -94,6 +95,7 @@ export default function PlayScore({ playerData, phase, isLeader = false }: PlayS
       className={`relative h-16 border border-gray-200 px-0.5 py-1 sm:px-2 ${bgColor} ${showCellHighlight ? 'animate-cell-highlight' : ''}`}
     >
       {showConfetti && <MiniConfetti />}
+      {bonus && <StreakBonusTag bonus={bonus} className="absolute top-0 left-0 rounded-br-md leading-3" />}
       <div className="flex h-full flex-col items-center justify-center">
         <div
           className={`inline-flex items-center text-lg leading-tight font-bold ${phase === 'completed' ? (made ? 'text-green-700 dark:text-green-400' : 'text-red-600 dark:text-red-400') : 'text-gray-900'}`}

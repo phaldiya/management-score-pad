@@ -6,11 +6,13 @@ import { CheckIcon, CrossIcon, PencilIcon, TrashIcon } from '../shared/Icons.tsx
 import PlayerAvatar from '../shared/PlayerAvatar.tsx';
 import { Popup, PopupBody, PopupFooter, PopupHeader } from '../shared/Popup.tsx';
 import PlayCard from './PlayCard.tsx';
+import { DoublePointsTag, StreakBonusTag } from './ScoreTags.tsx';
 
 interface RoundDetailsPopupProps {
   round: GameRound;
   rounds: GameRound[];
   players: Player[];
+  isDouble: boolean;
   onClose: () => void;
   onEdit: () => void;
   onDelete?: () => void;
@@ -20,6 +22,7 @@ export default function RoundDetailsPopup({
   round,
   rounds,
   players,
+  isDouble,
   onClose,
   onEdit,
   onDelete,
@@ -41,6 +44,7 @@ export default function RoundDetailsPopup({
             <span className="block text-lg font-bold text-gray-900">Details</span>
             <span className="block text-xs font-normal text-gray-500">
               Play {round.gameNumber} &middot; {round.cardCount} {round.cardCount === 1 ? 'card' : 'cards'}
+              {isDouble && <DoublePointsTag className="ml-1.5" />}
             </span>
           </h2>
         </div>
@@ -82,6 +86,7 @@ export default function RoundDetailsPopup({
                   {pd.isDealer && (
                     <img src={`${import.meta.env.BASE_URL}dealer.png`} alt="Dealer" className="h-4 w-4 shrink-0" />
                   )}
+                  {pd.bonus && <StreakBonusTag bonus={pd.bonus} className="rounded-full leading-3.5" />}
                 </div>
                 <span className="flex h-6 w-8 items-center justify-center justify-self-center rounded bg-blue-100 text-xs font-medium text-blue-700 dark:text-blue-300">
                   {pd.bid}

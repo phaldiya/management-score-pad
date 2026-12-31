@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 
 import { getMaxCardsPerPlayer, getTotalGames, isSuitRed, MAX_PLAYERS, MIN_PLAYERS } from '../../lib/gameLogic.ts';
 import { generateQrDataUrl } from '../../lib/transfer.ts';
+import { DoublePointsTag, StreakBonusTag } from '../game/ScoreTags.tsx';
 import { AppIcon, SuitIcon } from './Icons.tsx';
 import { Popup, PopupHeader } from './Popup.tsx';
 
@@ -251,11 +252,11 @@ function ScoringTab() {
                   <br />
                   Bid 5 &rarr; <strong>15</strong>
                 </td>
-                <td className="border-l border-gray-200 py-1.5 pr-2 pl-2 text-gray-700">10 + bid</td>
+                <td className="border-l border-gray-200 py-1.5 pr-2 pl-2 text-gray-700">10 + 5 &times; bid</td>
                 <td className="py-1.5 text-gray-700">
-                  Bid 2 &rarr; <strong>12</strong>
+                  Bid 2 &rarr; <strong>20</strong>
                   <br />
-                  Bid 5 &rarr; <strong>15</strong>
+                  Bid 5 &rarr; <strong>35</strong>
                 </td>
               </tr>
               <tr className="bg-green-50">
@@ -283,9 +284,9 @@ function ScoringTab() {
                 <td className="py-1.5 pr-2 text-gray-700">
                   Bid 3, won 5 &rarr; <strong>0</strong>
                 </td>
-                <td className="border-l border-gray-200 py-1.5 pr-2 pl-2 text-gray-700">&minus;bid</td>
+                <td className="border-l border-gray-200 py-1.5 pr-2 pl-2 text-gray-700">&minus;5 per hand off</td>
                 <td className="py-1.5 text-gray-700">
-                  Bid 3, won 5 &rarr; <strong>&minus;3</strong>
+                  Bid 3, won 5 &rarr; <strong>&minus;10</strong>
                 </td>
               </tr>
               <tr className="bg-red-50">
@@ -298,9 +299,9 @@ function ScoringTab() {
                 <td className="py-1.5 pr-2 text-gray-700">
                   Bid 0, won 2 &rarr; <strong>0</strong>
                 </td>
-                <td className="border-l border-gray-200 py-1.5 pr-2 pl-2 text-gray-700">&minus;1</td>
+                <td className="border-l border-gray-200 py-1.5 pr-2 pl-2 text-gray-700">&minus;5 per hand won</td>
                 <td className="py-1.5 text-gray-700">
-                  Bid 0, won 2 &rarr; <strong>&minus;1</strong>
+                  Bid 0, won 2 &rarr; <strong>&minus;10</strong>
                 </td>
               </tr>
             </tbody>
@@ -309,9 +310,22 @@ function ScoringTab() {
         <p className="mt-2 text-[11px] text-gray-500">
           In <strong>Classic</strong>, a single high bid can swing the game &mdash; risky bids are worth chasing. In{' '}
           <strong>Advance</strong>, every met bid is worth nearly the same, so steady accurate bidding wins.{' '}
-          <strong>Pro</strong> plays like Advance but punishes missed bids &mdash; the bigger the miss, the bigger the
+          <strong>Pro</strong> pays more for higher bids and punishes a miss &mdash; the bigger the miss, the bigger the
           loss.
         </p>
+      </section>
+
+      <section>
+        <h3 className="mb-1 font-semibold text-gray-900">Pro Bonuses</h3>
+        <ul className="list-disc space-y-1 pl-4 text-gray-600">
+          <li>
+            <strong>Streak:</strong> your 3rd exact bid in a row adds <strong>10</strong> points, and so does every one
+            after it until you miss. Zero bids count too.
+          </li>
+          <li>
+            <strong>Last play:</strong> its points count double, wins and losses alike. A streak bonus stays 10.
+          </li>
+        </ul>
       </section>
 
       {/* Scoreboard Reading Guide */}
@@ -329,6 +343,10 @@ function ScoringTab() {
           <li>
             <span className="rounded bg-green-50 px-1 text-xs">Green cell</span> = bid met,{' '}
             <span className="rounded bg-red-50 px-1 text-xs">red cell</span> = missed
+          </li>
+          <li>
+            In Pro, <StreakBonusTag bonus={10} className="rounded-full leading-3.5" /> marks a streak bonus, already in
+            the score, and <DoublePointsTag /> marks the last play
           </li>
           <li>
             Header shows cumulative scores, <span className="text-sm">👑</span> for the leader

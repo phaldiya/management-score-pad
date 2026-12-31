@@ -10,10 +10,12 @@ import PlayerAvatar from '../shared/PlayerAvatar.tsx';
 import { Popup, PopupBody, PopupFooter, PopupHeader } from '../shared/Popup.tsx';
 import { Tooltip } from '../shared/Tooltip.tsx';
 import PlayCard from './PlayCard.tsx';
+import { DoublePointsTag } from './ScoreTags.tsx';
 import Stepper from './Stepper.tsx';
 
 interface Base {
   players: Player[];
+  isDouble: boolean;
   onClose: () => void;
 }
 
@@ -64,7 +66,7 @@ function createPlaySchema(players: Player[], cardCount: number, mode: 'bid' | 'r
 }
 
 export default function PlayFormPopup(props: PlayFormPopupProps) {
-  const { players, onClose, mode } = props;
+  const { players, isDouble, onClose, mode } = props;
   const [isEditingBids, setIsEditingBids] = useState(false);
 
   const cardCount = mode === 'bid' ? props.cardCount : props.round.cardCount;
@@ -163,6 +165,7 @@ export default function PlayFormPopup(props: PlayFormPopupProps) {
             <span className="block text-lg font-bold text-gray-900">{action}</span>
             <span className="block text-xs font-normal text-gray-500">
               Play {gameNumber} &middot; {cardCount} {cardCount === 1 ? 'card' : 'cards'}
+              {isDouble && <DoublePointsTag className="ml-1.5" />}
             </span>
           </h2>
         </div>

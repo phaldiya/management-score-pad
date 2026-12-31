@@ -1,7 +1,7 @@
 import { createContext, type ReactNode, useContext, useEffect, useReducer } from 'react';
 
 import { generateCardSequence, getMaxCardsPerPlayer, getTotalGames, getTrumpForGame } from '../lib/gameLogic.ts';
-import { computeRoundScores } from '../lib/scoreCalculation.ts';
+import { scoreRounds } from '../lib/scoreCalculation.ts';
 import {
   clearActiveGame,
   loadActiveGame,
@@ -24,11 +24,13 @@ export const initialState: AppState = {
   totalGames: 0,
 };
 
-function saveIfFinished(state: AppState): void {
+function isFinished(state: AppState): boolean {
   const completedCount = state.rounds.filter((r) => r.phase === 'completed').length;
-  if (state.totalGames > 0 && completedCount === state.totalGames) {
-    saveCompletedGame(state);
-  }
+  return state.totalGames > 0 && completedCount === state.totalGames;
+}
+
+function saveIfFinished(state: AppState): void {
+  if (isFinished(state)) saveCompletedGame(state);
 }
 
 export function appReducer(state: AppState, action: AppAction): AppState {
@@ -92,10 +94,10 @@ export function appReducer(state: AppState, action: AppAction): AppState {
           result: resultEntry?.result ?? 0,
         };
       });
-      current.playerData = computeRoundScores(updatedPlayerData, state.gameMode);
+      current.playerData = updatedPlayerData;
       current.phase = 'completed';
       rounds[state.currentRoundIndex] = current;
-      const newState = { ...state, rounds };
+      const newState = { ...state, rounds: scoreRounds(rounds, state.gameMode, state.totalGames) };
       saveIfFinished(newState);
       return newState;
     }
@@ -108,9 +110,9 @@ export function appReducer(state: AppState, action: AppAction): AppState {
           const play = action.plays.find((p) => p.playerId === pd.playerId);
           return play ? { ...pd, bid: play.bid, result: play.result } : pd;
         });
-        return { ...round, playerData: computeRoundScores(playerData, state.gameMode) };
+        return { ...round, playerData };
       });
-      const newState = { ...state, rounds };
+      const newState = { ...state, rounds: scoreRounds(rounds, state.gameMode, state.totalGames) };
       // Correcting a finished game has to correct its history entry too.
       saveIfFinished(newState);
       return newState;
@@ -120,11 +122,7 @@ export function appReducer(state: AppState, action: AppAction): AppState {
       if (action.mode === state.gameMode) return state;
       saveGameMode(action.mode);
       // Re-score completed rounds so the scoreboard stays consistent with the new mode.
-      const rounds = state.rounds.map((round) =>
-        round.phase === 'completed'
-          ? { ...round, playerData: computeRoundScores(round.playerData, action.mode) }
-          : round,
-      );
+      const rounds = scoreRounds(state.rounds, action.mode, state.totalGames);
       const newState = { ...state, gameMode: action.mode, rounds };
       // Switching after the last play would leave the stored history entry with stale scores.
       saveIfFinished(newState);
@@ -163,9 +161,13 @@ export function appReducer(state: AppState, action: AppAction): AppState {
       clearActiveGame();
       return { ...initialState, gameMode: state.gameMode };
 
-    case 'LOAD_STATE':
+    case 'LOAD_STATE': {
       // Older saved games predate gameMode — treat them as classic.
-      return { ...action.state, gameMode: action.state.gameMode ?? 'classic' };
+      const loaded = { ...action.state, gameMode: action.state.gameMode ?? 'classic' };
+      // An unfinished Pro game may hold scores from the first Pro rules. A finished one has to keep matching its history.
+      if (loaded.gameMode !== 'pro' || isFinished(loaded)) return loaded;
+      return { ...loaded, rounds: scoreRounds(loaded.rounds, loaded.gameMode, loaded.totalGames) };
+    }
 
     default:
       return state;

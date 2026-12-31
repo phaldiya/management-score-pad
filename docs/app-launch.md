@@ -20,7 +20,7 @@ These could get the app rejected, or would break inside it.
 - [X] **Show the game mode switch openly.** A button in the header shows the current mode and switches it during a game. The secret taps are gone, because Apple bans hidden features (rule 2.5.19) (1.20.0).
 - [ ] **Give share links a fixed web address.** Links use the current page address, which would be wrong inside an app.
   - Done when: every shared link and QR code starts with the public website address.
-- [X] **Make PDF export work on phones.** Export PDF in the menu creates a real PDF file. Phones open the share sheet and computers download it (not released yet).
+- [X] **Make PDF export work on phones.** Export PDF in the menu creates a real PDF file. Phones open the share sheet and computers download it (1.21.0).
 - [ ] **Clear the artwork rights.** The dealer icon came from Flaticon, and the Croodles avatars (CC BY 4.0) require credit.
   - Done when: the icon is replaced or its licence is confirmed, and the app has a credits page.
 - [ ] **Publish a privacy policy.** Apple requires a link in the app and in the store listing (rule 5.1.1).
