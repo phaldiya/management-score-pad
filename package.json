@@ -24,7 +24,7 @@
     "haldiyas"
   ],
   "private": true,
-  "version": "1.21.1",
+  "version": "1.22.0",
   "type": "module",
   "scripts": {
     "dev": "vite",

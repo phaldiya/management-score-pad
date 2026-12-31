@@ -1,3 +1,14 @@
+# [1.22.0](https://github.com/phaldiya/management-score-pad/compare/v1.21.1...v1.22.0) (2026-12-31)
+
+### Bug Fixes
+
+* **header:** show the game mode icon in the mode button ([56f9ae6](https://github.com/phaldiya/management-score-pad/commit/56f9ae681ef3fc5cac7610e92ee4b70289601b3f))
+
+### Features
+
+* **scoring:** add streaks, a double last play and bigger stakes to Pro ([27a3982](https://github.com/phaldiya/management-score-pad/commit/27a3982a88703643c0812171212e3b6c3d89da8e))
+* **scoring:** raise Advance bids and double its last play ([0ec12a7](https://github.com/phaldiya/management-score-pad/commit/0ec12a773e7a25ba106474cf08b446585613716d))
+
 ## [1.21.1](https://github.com/phaldiya/management-score-pad/compare/v1.21.0...v1.21.1) (2026-12-29)
 
 ### Bug Fixes
