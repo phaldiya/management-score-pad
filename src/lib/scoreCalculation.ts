@@ -19,6 +19,24 @@ export function getDoubleReason(gameIndex: number, game: ScoringGame): DoubleRea
   return gameIndex === game.totalGames - 1 ? 'last-play' : null;
 }
 
+function getDoubledPlays(rounds: GameRound[], game: ScoringGame): number[] {
+  return rounds.filter((round) => getDoubleReason(round.gameIndex, game)).map((round) => round.gameNumber);
+}
+
+/** Why a switch is blocked. Names only plays that have started, so it never gives away a Power Play still to come. */
+export function getSwitchBlocker(rounds: GameRound[], game: ScoringGame, newMode: GameMode): string | null {
+  const before = getDoubledPlays(rounds, game);
+  const after = getDoubledPlays(rounds, { ...game, gameMode: newMode });
+  // A mode uses all the Power Plays of the mode below it, so a switch only ever adds or only removes some.
+  const isAdding = after.length > before.length;
+  const changed = isAdding
+    ? after.filter((play) => !before.includes(play))
+    : before.filter((play) => !after.includes(play));
+  if (changed.length === 0) return null;
+  const plays = `${changed.length === 1 ? 'play' : 'plays'} ${changed.join(' and ')}`;
+  return `${plays} would ${isAdding ? 'start to' : 'no longer'} count double`;
+}
+
 /** Scores the whole game at once, because a streak bonus depends on the plays before it. */
 export function scoreRounds(rounds: GameRound[], game: ScoringGame): GameRound[] {
   const mode = game.gameMode;

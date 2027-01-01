@@ -43,7 +43,7 @@ Trump suit cycles each round:
 
 ## Scoring
 
-There are three modes. You can switch at any time, and every finished play is scored again.
+There are three modes. You can switch during a game, and every finished play is scored again.
 
 ### Power Plays ⚡
 
@@ -61,6 +61,7 @@ When a game starts, the app picks random plays that count double for everyone.
 - In Pro, losses count double too.
 - A streak bonus is never doubled. It stays 10.
 - Switching modes keeps the same plays and only changes how many of them count.
+- You can't switch to a mode that would change whether a play that has already started counts double.
 - A rematch picks new ones. Games started before this rule have none.
 
 ### Classic

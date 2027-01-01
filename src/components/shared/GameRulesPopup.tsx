@@ -332,6 +332,9 @@ function ScoringTab() {
             <strong>Last play (all modes):</strong> its points count double, and so do losses in Pro.
           </li>
           <li>A streak bonus is never doubled. It stays 10.</li>
+          <li>
+            You can&rsquo;t switch to a mode that would change whether a play that has already started counts double.
+          </li>
         </ul>
       </section>
 

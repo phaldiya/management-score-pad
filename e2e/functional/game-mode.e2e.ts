@@ -262,10 +262,15 @@ test.describe('Game Mode', () => {
     await expect(firstCell).toContainText('40');
 
     await page.getByRole('button', { name: /^Game mode/ }).click();
-    await page.getByRole('dialog').getByRole('button', { name: 'Classic' }).click();
-    await page.getByRole('button', { name: 'Switch Mode' }).click();
-    await expect(firstCell).toContainText('20');
-    await expect(page.getByRole('button', { name: 'View play 1 details', exact: true })).toBeVisible();
+    // Classic would take back the double of play 1. Pro only adds play 2, which has not started yet.
+    const switchPopup = page.getByRole('dialog');
+    const classic = switchPopup.getByRole('button', { name: 'Classic' });
+    await expect(classic).toBeDisabled();
+    await expect(classic).toContainText('Can’t switch: play 1 would no longer count double');
+    await switchPopup.getByRole('button', { name: 'Pro' }).click();
+    await switchPopup.getByRole('button', { name: 'Switch Mode' }).click();
+    await expect(page.getByRole('button', { name: /^Game mode/ })).toHaveAccessibleName('Game mode: Pro');
+    await expect(firstCell).toContainText('40');
   });
 
   test('restoring a stored game overrides the selected game mode', async ({ page }) => {

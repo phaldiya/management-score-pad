@@ -2,7 +2,13 @@ import { describe, expect, it } from 'vitest';
 
 import { completedRound, inProgressRound } from '../../tests/helpers/fixtures.ts';
 import type { GameMode, GameRound, PlayerRoundData } from '../types/index.ts';
-import { calculateScore, getCumulativeScore, getDoubleReason, scoreRounds } from './scoreCalculation.ts';
+import {
+  calculateScore,
+  getCumulativeScore,
+  getDoubleReason,
+  getSwitchBlocker,
+  scoreRounds,
+} from './scoreCalculation.ts';
 
 function scoreGame(rounds: GameRound[], gameMode: GameMode, totalGames: number, powerPlays: number[] = []) {
   return scoreRounds(rounds, { gameMode, totalGames, powerPlays });
@@ -338,5 +344,33 @@ describe('getDoubleReason', () => {
     ['pro', ['power-play', 'power-play', null, 'power-play', 'last-play']],
   ])('says why plays count double in %s', (mode, expected) => {
     expect(reasons(mode)).toEqual(expected);
+  });
+});
+
+describe('getSwitchBlocker', () => {
+  const blocker = (from: GameMode, to: GameMode, startedPlays = 6) => {
+    const rounds = Array.from({ length: startedPlays }, (_, i) => ({
+      ...completedRound,
+      gameIndex: i,
+      gameNumber: i + 1,
+    }));
+    return getSwitchBlocker(rounds, { gameMode: from, totalGames: 8, powerPlays: [5, 1, 3] }, to);
+  };
+
+  it.each<[GameMode, GameMode, string | null]>([
+    ['pro', 'advance', 'play 4 would no longer count double'],
+    ['pro', 'classic', 'plays 2 and 4 would no longer count double'],
+    ['advance', 'pro', 'play 4 would start to count double'],
+    ['classic', 'pro', 'plays 2 and 4 would start to count double'],
+    ['pro', 'pro', null],
+  ])('says what would change from %s to %s', (from, to, expected) => {
+    expect(blocker(from, to)).toBe(expected);
+  });
+
+  it('allows a switch that only changes plays still to come', () => {
+    expect(blocker('classic', 'pro', 1)).toBeNull();
+    expect(blocker('classic', 'pro', 3)).toBe('play 2 would start to count double');
+    expect(blocker('classic', 'advance', 5)).toBe('play 2 would start to count double');
+    expect(blocker('advance', 'pro', 3)).toBeNull();
   });
 });
