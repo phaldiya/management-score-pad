@@ -261,6 +261,8 @@ test.describe('Max Players & Layout', () => {
 test.describe('Winner Screen', () => {
   test('scoreboard with Game Complete button (3 players)', async ({ page }) => {
     await playFullGame(page, ['Alice', 'Bob', 'Charlie']);
+    // The totals count up to their final value.
+    await expect(page.locator('thead')).toContainText('240');
     await page.waitForTimeout(500);
     await expect(page).toHaveScreenshot('winner-scoreboard-complete.png');
   });

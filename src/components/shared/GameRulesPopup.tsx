@@ -329,7 +329,7 @@ function ScoringTab() {
             earn the bonus.
           </li>
           <li>
-            <strong>Last play (Advance and Pro):</strong> its points count double, and so do losses in Pro.
+            <strong>Last play (all modes):</strong> its points count double, and so do losses in Pro.
           </li>
           <li>A streak bonus is never doubled. It stays 10.</li>
         </ul>

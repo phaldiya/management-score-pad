@@ -1143,7 +1143,8 @@ describe('game mode', () => {
       JSON.parse(localStorage.getItem('management-score-pad-history') ?? '[]')[0]?.players.map(
         (p: { score: number }) => p.score,
       );
-    expect(readHistoryScores()).toEqual([30, 0, 0]);
+    // The only play is also the last one, so it counts double.
+    expect(readHistoryScores()).toEqual([60, 0, 0]);
 
     state = appReducer(state, { type: 'SET_GAME_MODE', mode: 'pro' });
     expect(readHistoryScores()).toEqual([50, -10, -10]);

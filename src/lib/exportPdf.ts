@@ -196,11 +196,13 @@ export async function exportScoreboardPdf(state: AppState, modeLabel: string) {
 
   const table = buildScoreTable(players, rounds, state);
   const legend = ['Each box shows the score, then bid / won. D marks the dealer.'];
-  if (table.plays.some((play) => play.isPowerPlay)) {
-    legend.push('A lightning bolt marks a Power Play, which counts double.');
-  }
+  legend.push(
+    table.plays.some((play) => play.isPowerPlay)
+      ? 'A lightning bolt marks a Power Play. Power Plays and the last play count double.'
+      : 'The last play counts double.',
+  );
   if (state.gameMode !== 'classic') {
-    legend.push('Bids of 1 or more score 10 extra from the 3rd exact bid in a row, and the last play counts double.');
+    legend.push('Bids of 1 or more score 10 extra from the 3rd exact bid in a row.');
   }
   const date = new Date().toLocaleDateString(undefined, { dateStyle: 'medium' });
   drawScoreTable(ctx, table, `${modeLabel} scoring · Saved ${date}`, legend, page);

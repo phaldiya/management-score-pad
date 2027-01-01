@@ -16,7 +16,7 @@ export type DoubleReason = 'power-play' | 'last-play';
 
 export function getDoubleReason(gameIndex: number, game: ScoringGame): DoubleReason | null {
   if (game.powerPlays.slice(0, POWER_PLAY_COUNT[game.gameMode]).includes(gameIndex)) return 'power-play';
-  return game.gameMode !== 'classic' && gameIndex === game.totalGames - 1 ? 'last-play' : null;
+  return gameIndex === game.totalGames - 1 ? 'last-play' : null;
 }
 
 /** Scores the whole game at once, because a streak bonus depends on the plays before it. */

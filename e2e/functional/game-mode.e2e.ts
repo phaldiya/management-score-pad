@@ -110,6 +110,7 @@ test.describe('Game Mode', () => {
     await expect(advance).toHaveAttribute('aria-pressed', 'false');
     await expect(pro).toHaveAttribute('aria-pressed', 'false');
     await expect(page.getByText('Exact bid scores bid × 10').first()).toBeVisible();
+    await expect(page.getByText('Last play counts double').first()).toBeVisible();
   });
 
   test('switching to Advance updates rules and shows the + badge on the app icon', async ({ page }) => {

@@ -278,6 +278,14 @@ describe('scoreRounds', () => {
     expect(scoreGame(rounds, 'pro', LONG_GAME)[2].playerData.map((pd) => pd.score)).toEqual([25, 15]);
   });
 
+  it.each<[GameMode, number[]]>([
+    ['classic', [20, 20, 40]],
+    ['advance', [20, 20, 50]],
+    ['pro', [20, 20, 50]],
+  ])('doubles the last play in %s', (mode, expected) => {
+    expect(scores(scoreGame(game([2, 2], [2, 2], [2, 2]), mode, 3))).toEqual(expected);
+  });
+
   it('doubles the last play, wins and losses alike', () => {
     expect(scores(scoreGame(game([1, 2], [2, 2]), 'pro', 2))).toEqual([-5, 40]);
     expect(scores(scoreGame(game([1, 1], [2, 4]), 'pro', 2))).toEqual([15, -20]);
@@ -295,7 +303,7 @@ describe('scoreRounds', () => {
   });
 
   it.each<[GameMode, number[]]>([
-    ['classic', [20, 20, 40, 20, 20]],
+    ['classic', [20, 20, 40, 20, 40]],
     ['advance', [40, 20, 50, 30, 50]],
     ['pro', [40, 40, 50, 30, 50]],
   ])('doubles the Power Plays %s uses, without the streak bonus', (mode, expected) => {
@@ -307,10 +315,10 @@ describe('scoreRounds', () => {
     expect(scores(scoreGame(game([1, 3]), 'pro', LONG_GAME, [0]))).toEqual([-20]);
   });
 
-  it('gives no bonuses in classic, even after switching from pro', () => {
+  it('gives no streak bonuses in classic, even after switching from pro', () => {
     const pro = scoreGame(game([1, 1], [1, 1], [1, 1]), 'pro', 3);
     const rounds = scoreGame(pro, 'classic', 3);
-    expect(scores(rounds)).toEqual([10, 10, 10]);
+    expect(scores(rounds)).toEqual([10, 10, 20]);
     expect(rounds[2].playerData[0]).not.toHaveProperty('bonus');
   });
 
@@ -325,7 +333,7 @@ describe('getDoubleReason', () => {
     [0, 1, 2, 3, 4].map((i) => getDoubleReason(i, { gameMode, totalGames: 5, powerPlays: [3, 0, 1] }));
 
   it.each<[GameMode, ReturnType<typeof reasons>]>([
-    ['classic', [null, null, null, 'power-play', null]],
+    ['classic', [null, null, null, 'power-play', 'last-play']],
     ['advance', ['power-play', null, null, 'power-play', 'last-play']],
     ['pro', ['power-play', 'power-play', null, 'power-play', 'last-play']],
   ])('says why plays count double in %s', (mode, expected) => {

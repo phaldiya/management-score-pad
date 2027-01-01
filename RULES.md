@@ -71,6 +71,8 @@ When a game starts, the app picks random plays that count double for everyone.
 | Bid zero met       | 10        | Bid 0, won 0 → **10** |
 | Bid missed         | 0         | Bid 3, won 5 → **0**  |
 
+- **Last play:** its points count double.
+
 ### Advance
 
 | Situation          | Points       | Example                |
@@ -100,7 +102,7 @@ When a game starts, the app picks random plays that count double for everyone.
 - Green cell background = bid met, red cell = missed
 - **+10** tag = streak bonus, already in the score (Advance and Pro)
 - ⚡ on the card = a Power Play, which counts double
-- **×2** tag = the last play, which counts double (Advance and Pro)
+- **×2** tag = the last play, which counts double
 - Header shows cumulative scores, 👑 for the leader
 
 ## Winning

@@ -12,6 +12,7 @@ export const GAME_MODES: { value: GameMode; label: string; activeClass: string; 
       'Zero bid scores 10',
       'Missed bid scores 0',
       '1 random Power Play ⚡ counts double',
+      'Last play counts double',
     ],
   },
   {
