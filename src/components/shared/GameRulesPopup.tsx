@@ -309,8 +309,8 @@ function ScoringTab() {
         </div>
         <p className="mt-2 text-[11px] text-gray-500">
           In <strong>Classic</strong>, a single high bid can swing the game &mdash; risky bids are worth chasing.{' '}
-          <strong>Advance</strong> rewards higher bids less steeply, so steady bidding keeps you in the game.{' '}
-          <strong>Pro</strong> adds streaks and punishes a miss &mdash; the bigger the miss, the bigger the loss.
+          <strong>Advance</strong> evens out the bids, pays for streaks and never charges for a miss.{' '}
+          <strong>Pro</strong> also punishes a miss &mdash; the bigger the miss, the bigger the loss.
         </p>
       </section>
 
@@ -318,8 +318,9 @@ function ScoringTab() {
         <h3 className="mb-1 font-semibold text-gray-900">Bonuses</h3>
         <ul className="list-disc space-y-1 pl-4 text-gray-600">
           <li>
-            <strong>Streak (Pro):</strong> your 3rd exact bid in a row adds <strong>10</strong> points, and so does
-            every one after it until you miss. Zero bids count too.
+            <strong>Streak (Advance and Pro):</strong> your 3rd exact bid in a row adds <strong>10</strong> points, and
+            so does every one after it until you miss. An exact zero keeps the streak going, but only bids of 1 or more
+            earn the bonus.
           </li>
           <li>
             <strong>Last play (Advance and Pro):</strong> its points count double, and so do losses in Pro. A streak

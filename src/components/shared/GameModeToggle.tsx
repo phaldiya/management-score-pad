@@ -13,7 +13,13 @@ export const GAME_MODES: { value: GameMode; label: string; activeClass: string; 
     value: 'advance',
     label: 'Advance',
     activeClass: 'bg-green-500 text-white shadow-sm',
-    rules: ['Exact bid scores 10 + 5 × bid', 'Zero bid scores 10', 'Missed bid scores 0', 'Last play counts double'],
+    rules: [
+      'Exact bid scores 10 + 5 × bid',
+      'Zero bid scores 10',
+      'Missed bid scores 0',
+      'From the 3rd exact bid in a row, bids of 1 or more add +10',
+      'Last play counts double',
+    ],
   },
   {
     value: 'pro',
@@ -23,7 +29,7 @@ export const GAME_MODES: { value: GameMode; label: string; activeClass: string; 
       'Exact bid scores 10 + 5 × bid',
       'Zero bid scores 10',
       'Missed bid scores −5 for each hand over or under',
-      'From the 3rd exact bid in a row, each adds +10',
+      'From the 3rd exact bid in a row, bids of 1 or more add +10',
       'Last play counts double',
     ],
   },

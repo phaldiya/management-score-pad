@@ -4,7 +4,7 @@
 
 Management Score Pad — a card game scoring app for the Management (Judgement) card game. Supports 3–9 players (`MIN_PLAYERS` and `MAX_PLAYERS` in `src/lib/gameLogic.ts`). Tracks bids, results, and cumulative scores across rounds.
 
-Three scoring modes: Classic, Advance and Pro. `scoreRounds` in `src/lib/scoreCalculation.ts` scores the whole game at once, because Pro streak bonuses depend on earlier plays. When a scoring rule changes, also update `GAME_MODES` (`GameModeToggle.tsx`), `GameRulesPopup.tsx`, the PDF legend (`exportPdf.ts`), `README.md` and `RULES.md`.
+Three scoring modes: Classic, Advance and Pro. `scoreRounds` in `src/lib/scoreCalculation.ts` scores the whole game at once, because streak bonuses depend on earlier plays. When a scoring rule changes, also update `GAME_MODES` (`GameModeToggle.tsx`), `GameRulesPopup.tsx`, the PDF legend (`exportPdf.ts`), `README.md` and `RULES.md`.
 
 ## Tech Stack
 

@@ -15,7 +15,7 @@ export function countsDouble(gameIndex: number, totalGames: number, mode: GameMo
   return mode !== 'classic' && gameIndex === totalGames - 1;
 }
 
-/** Scores the whole game at once, because a Pro streak bonus depends on the plays before it. */
+/** Scores the whole game at once, because a streak bonus depends on the plays before it. */
 export function scoreRounds(rounds: GameRound[], mode: GameMode, totalGames: number): GameRound[] {
   const streaks = new Map<string, number>();
 
@@ -29,7 +29,8 @@ export function scoreRounds(rounds: GameRound[], mode: GameMode, totalGames: num
 
       const streak = play.bid === play.result ? (streaks.get(play.playerId) ?? 0) + 1 : 0;
       streaks.set(play.playerId, streak);
-      const earnsBonus = mode === 'pro' && streak >= STREAK_START;
+      // An exact zero keeps a streak going but earns nothing extra, or the safest bid would be the best one.
+      const earnsBonus = mode !== 'classic' && streak >= STREAK_START && play.bid > 0;
       return earnsBonus ? { ...play, score: score + STREAK_BONUS, bonus: STREAK_BONUS } : { ...play, score };
     });
     return { ...round, playerData };

@@ -130,7 +130,7 @@ test.describe('Game Mode', () => {
 
     await expect(page.getByRole('button', { name: 'Pro' }).first()).toHaveAttribute('aria-pressed', 'true');
     await expect(page.getByText('Missed bid scores −5 for each hand over or under').first()).toBeVisible();
-    await expect(page.getByText('From the 3rd exact bid in a row, each adds +10').first()).toBeVisible();
+    await expect(page.getByText('From the 3rd exact bid in a row, bids of 1 or more add +10').first()).toBeVisible();
     await expect(page.getByText('Last play counts double').first()).toBeVisible();
     await expect(page.getByTestId('pro-mode-badge').first()).toBeVisible();
     await expect(page.getByTestId('advance-mode-badge')).toHaveCount(0);
@@ -212,8 +212,8 @@ test.describe('Game Mode', () => {
     await playRound(page, [0, 0, 15], [0, 1, 16]);
     await playRound(page, [0, 0, 14], [0, 1, 15]);
     await expect(page.getByText('streak bonus')).toHaveCount(0);
-    await playRound(page, [0, 0, 13], [0, 1, 14]);
-    await expect(cell(2, 1)).toContainText('20');
+    await playRound(page, [2, 0, 12], [2, 1, 12]);
+    await expect(cell(2, 1)).toContainText('30');
     await expect(cell(2, 1)).toContainText('+10 streak bonus');
     await expect(cell(2, 2)).not.toContainText('streak bonus');
     await expect(page.getByText('Last play counts double')).toHaveCount(0);

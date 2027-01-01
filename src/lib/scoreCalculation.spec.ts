@@ -249,11 +249,14 @@ describe('scoreRounds', () => {
   const scores = (rounds: GameRound[]) => rounds.map((r) => r.playerData[0].score);
   const bonuses = (rounds: GameRound[]) => rounds.map((r) => r.playerData[0].bonus);
 
-  it('adds 10 from the third exact bid in a row on, zero bids included', () => {
-    const rounds = scoreRounds(game([1, 1], [0, 0], [2, 2], [1, 1], [0, 0]), 'pro', LONG_GAME);
-    expect(scores(rounds)).toEqual([15, 10, 30, 25, 20]);
-    expect(bonuses(rounds)).toEqual([undefined, undefined, 10, 10, 10]);
-  });
+  it.each<GameMode>(['advance', 'pro'])(
+    'adds 10 from the third exact bid in a row on in %s, but not to a zero bid',
+    (mode) => {
+      const rounds = scoreRounds(game([1, 1], [0, 0], [2, 2], [0, 0], [1, 1]), mode, LONG_GAME);
+      expect(scores(rounds)).toEqual([15, 10, 30, 10, 25]);
+      expect(bonuses(rounds)).toEqual([undefined, undefined, 10, undefined, 10]);
+    },
+  );
 
   it('starts the count again after a miss', () => {
     const rounds = scoreRounds(game([1, 1], [1, 1], [1, 2], [1, 1], [1, 1], [1, 1]), 'pro', LONG_GAME);
@@ -287,13 +290,10 @@ describe('scoreRounds', () => {
     expect(scores(scoreRounds(game([1, 1], [1, 1], [1, 1]), 'pro', 3))).toEqual([15, 15, 40]);
   });
 
-  it.each<[GameMode, number[]]>([
-    ['classic', [10, 10, 10]],
-    ['advance', [15, 15, 30]],
-  ])('gives no streak bonus in %s', (mode, expected) => {
+  it('gives no bonuses in classic, even after switching from pro', () => {
     const pro = scoreRounds(game([1, 1], [1, 1], [1, 1]), 'pro', 3);
-    const rounds = scoreRounds(pro, mode, 3);
-    expect(scores(rounds)).toEqual(expected);
+    const rounds = scoreRounds(pro, 'classic', 3);
+    expect(scores(rounds)).toEqual([10, 10, 10]);
     expect(rounds[2].playerData[0]).not.toHaveProperty('bonus');
   });
 

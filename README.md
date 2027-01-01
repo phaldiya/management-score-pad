@@ -22,10 +22,10 @@ Score tracking app for the **Management** (a.k.a. **Judgement** or **Kachuful**)
 | Exact bid | `bid * 10` | `10 + 5 * bid` | `10 + 5 * bid` |
 | Exact zero bid | `10` | `10` | `10` |
 | Missed bid | `0` | `0` | `-5` for each hand over or under |
-| 3rd exact bid in a row, and each one after it | - | - | `+10` each, until a miss |
-| Last play of the game | Normal | Counts double | Counts double (the streak bonus stays `10`) |
+| 3rd exact bid in a row, and each one after it until a miss | - | `+10` for bids of 1 or more | `+10` for bids of 1 or more |
+| Last play of the game | Normal | Counts double | Counts double |
 
-See [RULES.md](RULES.md) for the full rules with examples.
+An exact zero keeps a streak going without earning the bonus, and the last play doesn't double the bonus. See [RULES.md](RULES.md) for the full rules with examples.
 
 ## Features
 
@@ -35,7 +35,7 @@ See [RULES.md](RULES.md) for the full rules with examples.
 - Result entry with validation (total results must equal card count)
 - Automatic score calculation and cumulative standings
 - Classic, Advance and Pro scoring modes, switchable at any time from the header
-- The last play counts double in Advance and Pro, and Pro adds streak bonuses and penalties for missed bids
+- Advance and Pro add streak bonuses and a last play that counts double, and Pro adds penalties for missed bids
 - Correct the bids or results of any finished round, with every total updated
 - Crown indicator for the current leader
 - Dealer rotation tracking

@@ -187,9 +187,8 @@ export async function exportScoreboardPdf(
   ctx.scale(PIXELS_PER_POINT, PIXELS_PER_POINT);
 
   const legend = ['Each box shows the score, then bid / won. D marks the dealer.'];
-  if (mode.value === 'advance') legend.push('The last play counts double.');
-  if (mode.value === 'pro') {
-    legend.push('Scores include 10 extra from the 3rd exact bid in a row, and the last play counts double.');
+  if (mode.value !== 'classic') {
+    legend.push('Bids of 1 or more score 10 extra from the 3rd exact bid in a row, and the last play counts double.');
   }
   const date = new Date().toLocaleDateString(undefined, { dateStyle: 'medium' });
   drawScoreTable(ctx, buildScoreTable(players, rounds), `${mode.label} scoring · Saved ${date}`, legend, page);

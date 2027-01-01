@@ -61,7 +61,8 @@ There are three modes. You can switch at any time, and every finished play is sc
 | Bid zero met       | 10           | Bid 0, won 0 → **10** |
 | Bid missed         | 0            | Bid 3, won 5 → **0**  |
 
-- **Last play:** its points count double.
+- **Streak:** the 3rd exact bid in a row adds 10 points, and so does every one after it until you miss. An exact zero keeps the streak going, but only bids of 1 or more earn the bonus.
+- **Last play:** its points count double. A streak bonus stays 10.
 
 ### Pro
 
@@ -71,7 +72,7 @@ There are three modes. You can switch at any time, and every finished play is sc
 | Bid zero met       | 10                             | Bid 0, won 0 → **10**  |
 | Bid missed         | −5 for each hand over or under | Bid 3, won 5 → **−10** |
 
-- **Streak:** the 3rd exact bid in a row adds 10 points, and so does every one after it until you miss. Zero bids count too.
+- **Streak:** the same as in Advance.
 - **Last play:** its points count double, and so do losses. A streak bonus stays 10.
 
 ## Reading the Scoreboard
@@ -79,7 +80,7 @@ There are three modes. You can switch at any time, and every finished play is sc
 - Large number = **score** for that round
 - Small colored badges: blue = bid, green = result
 - Green cell background = bid met, red cell = missed
-- **+10** tag = streak bonus, already in the score (Pro)
+- **+10** tag = streak bonus, already in the score (Advance and Pro)
 - **×2** tag = the last play, which counts double (Advance and Pro)
 - Header shows cumulative scores, 👑 for the leader
 
