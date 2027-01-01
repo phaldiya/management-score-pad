@@ -78,6 +78,15 @@ describe('compactGame', () => {
     expectRoundTrip(startGame());
   });
 
+  it('restores the Power Plays in the order the modes use them', () => {
+    const state = { ...startGame({ playerCount: 3 }), powerPlays: [31, 0, 7] };
+    expect(decodeCompactGame(encodeCompactGame(state)).powerPlays).toEqual([31, 0, 7]);
+  });
+
+  it('restores a game from before Power Plays', () => {
+    expectRoundTrip({ ...playGame({ roundCount: 3 }), powerPlays: [] });
+  });
+
   it('restores a round that is still in progress', () => {
     const state = startRound(playGame({ roundCount: 2 }));
     expect(state.rounds.at(-1)?.phase).toBe('in_progress');
@@ -118,6 +127,7 @@ describe('compactGame', () => {
 
   it('is told apart from the older JSON links', () => {
     expect(isCompactGame(encodeCompactGame(startGame()))).toBe(true);
+    expect(isCompactGame(encodeCompactGame({ ...startGame(), powerPlays: [] }))).toBe(true);
     expect(isCompactGame(new TextEncoder().encode('{"v":1}'))).toBe(false);
     expect(isCompactGame(new Uint8Array([0x78, 0x9c]))).toBe(false);
   });

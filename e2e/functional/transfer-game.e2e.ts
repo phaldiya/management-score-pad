@@ -1,6 +1,6 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 
-import { openFromMenu, setStepperValue } from '../helpers.ts';
+import { openFromMenu, setStepperValue, test } from '../helpers.ts';
 
 /** Compress current localStorage game state into a transfer URL path. */
 async function getTransferUrl(page: Page): Promise<string> {

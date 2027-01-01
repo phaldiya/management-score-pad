@@ -1,6 +1,6 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 
-import { openFromMenu, setStepperValue } from '../helpers.ts';
+import { openFromMenu, setStepperValue, test } from '../helpers.ts';
 
 /** Set up a 3-player game, navigate to game page, and play one round. */
 async function setupGameWithOneRound(page: Page) {

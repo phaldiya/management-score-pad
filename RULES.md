@@ -45,6 +45,24 @@ Trump suit cycles each round:
 
 There are three modes. You can switch at any time, and every finished play is scored again.
 
+### Power Plays ⚡
+
+When a game starts, the app picks random plays that count double for everyone.
+
+| Mode    | Power Plays |
+|---------|-------------|
+| Classic | 1           |
+| Advance | 2           |
+| Pro     | 3           |
+
+- You find out just before you bid, and the card shows ⚡ from then on.
+- They are always plays with a bigger hand: at least half of the biggest one.
+- At least one comes in the second half of the game, and the last play is never one.
+- In Pro, losses count double too.
+- A streak bonus is never doubled. It stays 10.
+- Switching modes keeps the same plays and only changes how many of them count.
+- A rematch picks new ones. Games started before this rule have none.
+
 ### Classic
 
 | Situation          | Points    | Example                |
@@ -62,7 +80,7 @@ There are three modes. You can switch at any time, and every finished play is sc
 | Bid missed         | 0            | Bid 3, won 5 → **0**  |
 
 - **Streak:** the 3rd exact bid in a row adds 10 points, and so does every one after it until you miss. An exact zero keeps the streak going, but only bids of 1 or more earn the bonus.
-- **Last play:** its points count double. A streak bonus stays 10.
+- **Last play:** its points count double.
 
 ### Pro
 
@@ -73,7 +91,7 @@ There are three modes. You can switch at any time, and every finished play is sc
 | Bid missed         | −5 for each hand over or under | Bid 3, won 5 → **−10** |
 
 - **Streak:** the same as in Advance.
-- **Last play:** its points count double, and so do losses. A streak bonus stays 10.
+- **Last play:** its points count double, and so do losses.
 
 ## Reading the Scoreboard
 
@@ -81,6 +99,7 @@ There are three modes. You can switch at any time, and every finished play is sc
 - Small colored badges: blue = bid, green = result
 - Green cell background = bid met, red cell = missed
 - **+10** tag = streak bonus, already in the score (Advance and Pro)
+- ⚡ on the card = a Power Play, which counts double
 - **×2** tag = the last play, which counts double (Advance and Pro)
 - Header shows cumulative scores, 👑 for the leader
 

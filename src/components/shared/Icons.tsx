@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import { isSuitRed } from '../../lib/gameLogic.ts';
+import { isSuitRed, POWER_PLAY_PATH } from '../../lib/gameLogic.ts';
 import type { GameMode, Suit } from '../../types/index.ts';
 
 interface IconProps {
@@ -337,6 +337,22 @@ export function ChevronDownIcon({ className = 'h-5 w-5' }: IconProps) {
       className={className}
     >
       <path strokeLinecap="round" strokeLinejoin="round" d="M6 9l6 6 6-6" />
+    </svg>
+  );
+}
+
+export function BoltIcon({ className = 'h-4 w-4' }: IconProps) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      stroke="currentColor"
+      strokeWidth={1.5}
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d={POWER_PLAY_PATH} />
     </svg>
   );
 }

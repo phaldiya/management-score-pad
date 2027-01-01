@@ -1,6 +1,6 @@
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 
-import { openFromMenu } from '../helpers.ts';
+import { openFromMenu, test } from '../helpers.ts';
 
 const PLAYERS = ['Alexandria Stone', 'Bob', 'Christopher', 'Dave', 'Evangeline', 'Frank'];
 const MIN_TARGET = 44;

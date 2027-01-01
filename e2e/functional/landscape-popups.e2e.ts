@@ -1,6 +1,6 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 
-import { openFromMenu, setStepperValue } from '../helpers.ts';
+import { openFromMenu, setStepperValue, test } from '../helpers.ts';
 
 const PLAYERS = ['Isabella', 'Jonathan', 'Kimberly', 'Lawrence', 'Margaret', 'Nicholas'];
 

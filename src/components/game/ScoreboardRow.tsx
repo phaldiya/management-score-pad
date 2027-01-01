@@ -1,5 +1,6 @@
 import { forwardRef } from 'react';
 
+import type { DoubleReason } from '../../lib/scoreCalculation.ts';
 import type { GameRound, Player } from '../../types/index.ts';
 import { TrashIcon } from '../shared/Icons.tsx';
 import { Tooltip } from '../shared/Tooltip.tsx';
@@ -11,15 +12,17 @@ interface ScoreboardRowProps {
   round: GameRound;
   players: Player[];
   leaderIds?: Set<string>;
-  isDouble?: boolean;
+  doubleReason?: DoubleReason | null;
   onPlayCardClick?: () => void;
   onUndo?: () => void;
 }
 
 const ScoreboardRow = forwardRef<HTMLTableRowElement, ScoreboardRowProps>(function ScoreboardRow(
-  { round, players, leaderIds, isDouble, onPlayCardClick, onUndo },
+  { round, players, leaderIds, doubleReason, onPlayCardClick, onUndo },
   ref,
 ) {
+  const isPowerPlay = doubleReason === 'power-play';
+
   return (
     <tr
       ref={ref}
@@ -38,7 +41,9 @@ const ScoreboardRow = forwardRef<HTMLTableRowElement, ScoreboardRowProps>(functi
         }
         role={onPlayCardClick ? 'button' : undefined}
         tabIndex={onPlayCardClick ? 0 : undefined}
-        aria-label={onPlayCardClick ? `View play ${round.gameNumber} details` : undefined}
+        aria-label={
+          onPlayCardClick ? `View play ${round.gameNumber} details${isPowerPlay ? ', Power Play' : ''}` : undefined
+        }
       >
         <div className="relative flex items-center justify-center p-1">
           {onPlayCardClick ? (
@@ -48,6 +53,7 @@ const ScoreboardRow = forwardRef<HTMLTableRowElement, ScoreboardRowProps>(functi
                 trump={round.trump}
                 size="sm"
                 highlight={round.phase === 'in_progress'}
+                isPowerPlay={isPowerPlay}
               />
             </Tooltip>
           ) : (
@@ -56,9 +62,12 @@ const ScoreboardRow = forwardRef<HTMLTableRowElement, ScoreboardRowProps>(functi
               trump={round.trump}
               size="sm"
               highlight={round.phase === 'in_progress'}
+              isPowerPlay={isPowerPlay}
             />
           )}
-          {isDouble && <DoublePointsTag className="absolute bottom-0 left-0" />}
+          {doubleReason === 'last-play' && (
+            <DoublePointsTag reason={doubleReason} className="absolute bottom-0 left-0" />
+          )}
           {/* Too small a cell for two finger-sized targets: on touch, delete lives in the details popup instead. */}
           {onUndo && (
             <Tooltip text="Delete this play (Shift+D)">

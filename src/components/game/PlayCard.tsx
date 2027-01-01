@@ -1,15 +1,17 @@
 import { isSuitRed } from '../../lib/gameLogic.ts';
 import type { Suit } from '../../types/index.ts';
 import { SuitIcon } from '../shared/Icons.tsx';
+import { PowerPlayBadge } from './ScoreTags.tsx';
 
 interface PlayCardProps {
   cardCount: number;
   trump: Suit;
   size?: 'xs' | 'sm' | 'lg' | 'xl';
   highlight?: boolean;
+  isPowerPlay?: boolean;
 }
 
-export default function PlayCard({ cardCount, trump, size = 'lg', highlight }: PlayCardProps) {
+export default function PlayCard({ cardCount, trump, size = 'lg', highlight, isPowerPlay }: PlayCardProps) {
   const isRed = isSuitRed(trump);
   const textColor = isRed ? 'text-red-600' : 'text-gray-900';
 
@@ -23,6 +25,7 @@ export default function PlayCard({ cardCount, trump, size = 'lg', highlight }: P
         <span className={`absolute right-0.5 bottom-0.5 rotate-180 text-[7px] leading-none font-bold ${textColor}`}>
           {cardCount}
         </span>
+        {isPowerPlay && <PowerPlayBadge className="absolute -bottom-1 -left-1 h-4 w-4" />}
       </div>
     );
   }
@@ -35,6 +38,7 @@ export default function PlayCard({ cardCount, trump, size = 'lg', highlight }: P
           <SuitIcon suit={trump} className="h-4 w-4" />
         </span>
         <span className={`absolute right-0.5 bottom-0 rotate-180 text-[10px] font-bold ${textColor}`}>{cardCount}</span>
+        {isPowerPlay && <PowerPlayBadge className="absolute -bottom-0.5 -left-0.5 h-5 w-5" />}
       </div>
     );
   }
@@ -52,6 +56,7 @@ export default function PlayCard({ cardCount, trump, size = 'lg', highlight }: P
           <SuitIcon suit={trump} className="h-16 w-16" />
         </span>
         <span className={`absolute right-2.5 bottom-2 rotate-180 text-base font-bold ${textColor}`}>{cardCount}</span>
+        {isPowerPlay && <PowerPlayBadge className="absolute -bottom-2.5 -left-2.5 h-10 w-10" />}
       </div>
     );
   }
@@ -65,6 +70,7 @@ export default function PlayCard({ cardCount, trump, size = 'lg', highlight }: P
         <SuitIcon suit={trump} className="h-10 w-10" />
       </span>
       <span className={`absolute right-2 bottom-1.5 rotate-180 text-sm font-bold ${textColor}`}>{cardCount}</span>
+      {isPowerPlay && <PowerPlayBadge className="absolute -bottom-2 -left-2 h-8 w-8" />}
     </div>
   );
 }

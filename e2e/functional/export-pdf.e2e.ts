@@ -1,8 +1,8 @@
 import { readFile } from 'node:fs/promises';
 
-import { expect, test, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 
-import { openFromMenu } from '../helpers.ts';
+import { openFromMenu, test } from '../helpers.ts';
 
 async function startPlay(page: Page) {
   await page.goto('/');

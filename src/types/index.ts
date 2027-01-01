@@ -47,7 +47,11 @@ export interface AppState {
   cardSequence: number[];
   maxCardsPerPlayer: number;
   totalGames: number;
+  /** Game indexes picked at the start, in the order the modes use them. Empty for games from before Power Plays. */
+  powerPlays: number[];
 }
+
+export type ScoringGame = Pick<AppState, 'gameMode' | 'totalGames' | 'powerPlays'>;
 
 export type AppAction =
   | { type: 'SET_PLAYERS'; players: Player[] }

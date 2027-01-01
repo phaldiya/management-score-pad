@@ -1,8 +1,9 @@
-import type { GameMode, GameRound, PlayerRoundData } from '../types/index.ts';
+import type { GameMode, GameRound, PlayerRoundData, ScoringGame } from '../types/index.ts';
 
 const POINTS_PER_HAND = 5;
 const STREAK_START = 3;
 const STREAK_BONUS = 10;
+const POWER_PLAY_COUNT: Record<GameMode, number> = { classic: 1, advance: 2, pro: 3 };
 
 export function calculateScore(bid: number, result: number, mode: GameMode = 'classic'): number {
   const handsOff = Math.abs(bid - result);
@@ -11,17 +12,21 @@ export function calculateScore(bid: number, result: number, mode: GameMode = 'cl
   return 10 + POINTS_PER_HAND * bid;
 }
 
-export function countsDouble(gameIndex: number, totalGames: number, mode: GameMode): boolean {
-  return mode !== 'classic' && gameIndex === totalGames - 1;
+export type DoubleReason = 'power-play' | 'last-play';
+
+export function getDoubleReason(gameIndex: number, game: ScoringGame): DoubleReason | null {
+  if (game.powerPlays.slice(0, POWER_PLAY_COUNT[game.gameMode]).includes(gameIndex)) return 'power-play';
+  return game.gameMode !== 'classic' && gameIndex === game.totalGames - 1 ? 'last-play' : null;
 }
 
 /** Scores the whole game at once, because a streak bonus depends on the plays before it. */
-export function scoreRounds(rounds: GameRound[], mode: GameMode, totalGames: number): GameRound[] {
+export function scoreRounds(rounds: GameRound[], game: ScoringGame): GameRound[] {
+  const mode = game.gameMode;
   const streaks = new Map<string, number>();
 
   return rounds.map((round) => {
     if (round.phase !== 'completed') return round;
-    const multiplier = countsDouble(round.gameIndex, totalGames, mode) ? 2 : 1;
+    const multiplier = getDoubleReason(round.gameIndex, game) ? 2 : 1;
 
     const playerData = round.playerData.map(({ bonus: _, ...play }): PlayerRoundData => {
       if (play.result == null) return { ...play, score: null };

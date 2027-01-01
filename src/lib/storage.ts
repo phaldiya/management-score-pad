@@ -84,7 +84,7 @@ export function loadActiveGame(): AppState | null {
     if (!raw) return null;
     // Saves from before game modes existed lack gameMode — treat them as classic.
     const parsed = JSON.parse(raw) as AppState;
-    return { ...parsed, gameMode: parsed.gameMode ?? 'classic' };
+    return { ...parsed, gameMode: parsed.gameMode ?? 'classic', powerPlays: parsed.powerPlays ?? [] };
   } catch {
     return null;
   }

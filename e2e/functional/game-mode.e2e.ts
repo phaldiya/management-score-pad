@@ -1,6 +1,6 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 
-import { openFromMenu, setStepperValue } from '../helpers.ts';
+import { openFromMenu, setStepperValue, test } from '../helpers.ts';
 
 const PLAYERS = ['Alice', 'Bob', 'Charlie'];
 // 3 players → 17 cards. Bids must NOT total 17 (dealer rule); results MUST total 17.
@@ -232,7 +232,34 @@ test.describe('Game Mode', () => {
     // Bid 2 is worth 20, doubled to 40, plus the streak bonus.
     await expect(cell(3, 1)).toContainText('50');
     await expect(cell(3, 2)).toContainText('-10');
-    await expect(cell(3, 0)).toContainText('Counts double');
+    await expect(cell(3, 0)).toContainText('Last play counts double');
+  });
+
+  test('a Power Play is announced before the bids, marked on its card and counts double', async ({ page }) => {
+    // With this, the first two picks are play 25 and play 1, so Advance doubles play 1 and Classic does not.
+    await page.addInitScript(() => {
+      Math.random = () => 0;
+    });
+    await page.reload();
+    await page.getByRole('button', { name: 'Advance' }).first().click();
+    await startGame(page);
+    const firstCell = page.locator('tbody tr').first().locator('td').nth(1);
+
+    await expect(page.getByText('Power Play counts double')).toBeVisible();
+    await playRound(page, [2, 0, 14], [2, 1, 14]);
+    await expect(firstCell).toContainText('40');
+    await expect(page.getByRole('button', { name: 'View play 1 details, Power Play' })).toBeVisible();
+    await expect(page.getByText('Power Play counts double')).toHaveCount(0);
+
+    await page.reload();
+    await page.getByRole('button', { name: 'Restore Game' }).click();
+    await expect(firstCell).toContainText('40');
+
+    await page.getByRole('button', { name: /^Game mode/ }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Classic' }).click();
+    await page.getByRole('button', { name: 'Switch Mode' }).click();
+    await expect(firstCell).toContainText('20');
+    await expect(page.getByRole('button', { name: 'View play 1 details', exact: true })).toBeVisible();
   });
 
   test('restoring a stored game overrides the selected game mode', async ({ page }) => {

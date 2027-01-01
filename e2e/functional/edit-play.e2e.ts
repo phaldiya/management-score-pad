@@ -1,6 +1,6 @@
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 
-import { setStepperValue } from '../helpers.ts';
+import { setStepperValue, test } from '../helpers.ts';
 
 const PLAYERS = ['Alice', 'Bob', 'Charlie'];
 

@@ -1,6 +1,6 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
 
-import { openFromMenu } from '../helpers.ts';
+import { openFromMenu, test } from '../helpers.ts';
 
 test.describe('Share App', () => {
   test.beforeEach(async ({ page }) => {

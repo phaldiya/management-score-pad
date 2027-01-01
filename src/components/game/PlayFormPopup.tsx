@@ -4,18 +4,19 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
 import { vibrateOnTap } from '../../lib/haptics.ts';
+import type { DoubleReason } from '../../lib/scoreCalculation.ts';
 import type { GameRound, Player, Suit } from '../../types/index.ts';
 import { PencilIcon } from '../shared/Icons.tsx';
 import PlayerAvatar from '../shared/PlayerAvatar.tsx';
 import { Popup, PopupBody, PopupFooter, PopupHeader } from '../shared/Popup.tsx';
 import { Tooltip } from '../shared/Tooltip.tsx';
 import PlayCard from './PlayCard.tsx';
-import { DoublePointsTag } from './ScoreTags.tsx';
+import PlayTitle from './PlayTitle.tsx';
 import Stepper from './Stepper.tsx';
 
 interface Base {
   players: Player[];
-  isDouble: boolean;
+  doubleReason: DoubleReason | null;
   onClose: () => void;
 }
 
@@ -66,7 +67,8 @@ function createPlaySchema(players: Player[], cardCount: number, mode: 'bid' | 'r
 }
 
 export default function PlayFormPopup(props: PlayFormPopupProps) {
-  const { players, isDouble, onClose, mode } = props;
+  const { players, doubleReason, onClose, mode } = props;
+  const isPowerPlay = doubleReason === 'power-play';
   const [isEditingBids, setIsEditingBids] = useState(false);
 
   const cardCount = mode === 'bid' ? props.cardCount : props.round.cardCount;
@@ -159,16 +161,14 @@ export default function PlayFormPopup(props: PlayFormPopupProps) {
       className="short:max-w-[min(40rem,calc(100vw-40px))] max-w-[min(32rem,calc(100vw-40px))]"
     >
       <PopupHeader onClose={onClose} closeTooltip="Close (Esc)">
-        <div className="flex items-center gap-2.5">
-          <PlayCard cardCount={cardCount} trump={trump} size="xs" />
-          <h2 id="play-form-title" className="leading-tight">
-            <span className="block text-lg font-bold text-gray-900">{action}</span>
-            <span className="block text-xs font-normal text-gray-500">
-              Play {gameNumber} &middot; {cardCount} {cardCount === 1 ? 'card' : 'cards'}
-              {isDouble && <DoublePointsTag className="ml-1.5" />}
-            </span>
-          </h2>
-        </div>
+        <PlayTitle
+          id="play-form-title"
+          title={action}
+          gameNumber={gameNumber}
+          cardCount={cardCount}
+          trump={trump}
+          doubleReason={doubleReason}
+        />
       </PopupHeader>
 
       <Wrapper onSubmit={onFormSubmit} className="flex min-h-0 flex-col">
@@ -298,10 +298,16 @@ export default function PlayFormPopup(props: PlayFormPopupProps) {
             <div className="short:hidden hidden shrink-0 flex-col items-center justify-center @sm:mr-2 @sm:flex @md:mr-4">
               {/* Trump grows to fill available width, capped at the xl card on wide popups. */}
               <div className="@md:hidden">
-                <PlayCard cardCount={cardCount} trump={trump} highlight={isActivePlay} />
+                <PlayCard cardCount={cardCount} trump={trump} highlight={isActivePlay} isPowerPlay={isPowerPlay} />
               </div>
               <div className="hidden @md:block">
-                <PlayCard cardCount={cardCount} trump={trump} size="xl" highlight={isActivePlay} />
+                <PlayCard
+                  cardCount={cardCount}
+                  trump={trump}
+                  size="xl"
+                  highlight={isActivePlay}
+                  isPowerPlay={isPowerPlay}
+                />
               </div>
             </div>
           </div>

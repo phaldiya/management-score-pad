@@ -6,6 +6,9 @@ import {
   getTotalGames,
   getTrumpForGame,
   isSuitRed,
+  MAX_PLAYERS,
+  MIN_PLAYERS,
+  pickPowerPlays,
   SUIT_SYMBOLS,
 } from './gameLogic.ts';
 
@@ -188,5 +191,25 @@ describe('gameLogic – deep', () => {
     it('3 players → maxCards = 17', () => {
       expect(getMaxCardsPerPlayer(3)).toBe(17);
     });
+  });
+});
+
+describe('pickPowerPlays', () => {
+  const playerCounts = Array.from({ length: MAX_PLAYERS - MIN_PLAYERS + 1 }, (_, i) => MIN_PLAYERS + i);
+
+  it.each(playerCounts)('picks 3 different plays with bigger hands for %i players, never the last', (playerCount) => {
+    const cards = generateCardSequence(getMaxCardsPerPlayer(playerCount));
+    const lastPlay = cards.length - 1;
+    for (let i = 0; i < 200; i++) {
+      const picks = pickPowerPlays(cards);
+      expect(new Set(picks).size).toBe(3);
+      expect(picks).not.toContain(lastPlay);
+      expect(Math.min(...picks.map((pick) => cards[pick]))).toBeGreaterThanOrEqual(cards[0] / 2);
+      expect(picks[0]).toBeGreaterThan(lastPlay / 2);
+    }
+  });
+
+  it('picks nothing when the only play is the last one', () => {
+    expect(pickPowerPlays([1])).toEqual([]);
   });
 });

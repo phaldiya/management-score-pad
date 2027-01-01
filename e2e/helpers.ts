@@ -1,4 +1,14 @@
-import { expect, type Locator, type Page } from '@playwright/test';
+import { expect, type Locator, type Page, test as base } from '@playwright/test';
+
+/** Power Plays are picked at random. This puts them at the end of the game, past the plays most tests score. */
+export const test = base.extend({
+  page: async ({ page }, use) => {
+    await page.addInitScript(() => {
+      Math.random = () => 0.999;
+    });
+    await use(page);
+  },
+});
 
 /** Set a read-only stepper input to `value` by clicking its sibling +/- buttons. */
 export async function setStepperValue(input: Locator, value: number) {

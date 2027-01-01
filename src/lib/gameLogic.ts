@@ -27,6 +27,25 @@ export function getTotalGames(maxCards: number): number {
   return 2 * maxCards - 1;
 }
 
+const MAX_POWER_PLAYS = 3;
+
+/** Classic uses the first pick, Advance the first two and Pro all of them, so switching modes keeps the same plays. */
+export function pickPowerPlays(cardSequence: number[]): number[] {
+  const lastPlay = cardSequence.length - 1;
+  const smallestHand = Math.max(...cardSequence) / 2;
+  const candidates = [...cardSequence.keys()].filter((i) => i !== lastPlay && cardSequence[i] >= smallestHand);
+  // One always comes late, so players who are behind have something left to play for.
+  const lateCandidates = candidates.filter((i) => i > lastPlay / 2);
+
+  const picks: number[] = [];
+  while (picks.length < MAX_POWER_PLAYS) {
+    const pool = (picks.length === 0 ? lateCandidates : candidates).filter((i) => !picks.includes(i));
+    if (pool.length === 0) break;
+    picks.push(pool[Math.floor(Math.random() * pool.length)]);
+  }
+  return picks;
+}
+
 export function getTrumpForGame(gameIndex: number): Suit {
   return TRUMP_ORDER[gameIndex % 4];
 }
@@ -37,6 +56,9 @@ export const SUIT_SYMBOLS: Record<Suit, string> = {
   clubs: '\u2663',
   diamonds: '\u2666',
 };
+
+/** A lightning bolt, drawn in a 24 × 24 box. */
+export const POWER_PLAY_PATH = 'M13.5 2 4 13.5h6.5L9.5 22 20 9.5h-7z';
 
 export function isSuitRed(suit: Suit): boolean {
   return suit === 'hearts' || suit === 'diamonds';

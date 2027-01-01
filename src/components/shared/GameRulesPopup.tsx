@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 
 import { getMaxCardsPerPlayer, getTotalGames, isSuitRed, MAX_PLAYERS, MIN_PLAYERS } from '../../lib/gameLogic.ts';
 import { generateQrDataUrl } from '../../lib/transfer.ts';
-import { DoublePointsTag, StreakBonusTag } from '../game/ScoreTags.tsx';
+import { DoublePointsTag, PowerPlayBadge, StreakBonusTag } from '../game/ScoreTags.tsx';
 import { AppIcon, SuitIcon } from './Icons.tsx';
 import { Popup, PopupHeader } from './Popup.tsx';
 
@@ -318,14 +318,20 @@ function ScoringTab() {
         <h3 className="mb-1 font-semibold text-gray-900">Bonuses</h3>
         <ul className="list-disc space-y-1 pl-4 text-gray-600">
           <li>
+            <strong>Power Play (all modes):</strong> the app picks random plays that count double for everyone, and so
+            do losses in Pro: <strong>1</strong> in Classic, <strong>2</strong> in Advance and <strong>3</strong> in
+            Pro. You find out just before you bid. It is always a play with a bigger hand, never the last one, and at
+            least one comes in the second half of the game.
+          </li>
+          <li>
             <strong>Streak (Advance and Pro):</strong> your 3rd exact bid in a row adds <strong>10</strong> points, and
             so does every one after it until you miss. An exact zero keeps the streak going, but only bids of 1 or more
             earn the bonus.
           </li>
           <li>
-            <strong>Last play (Advance and Pro):</strong> its points count double, and so do losses in Pro. A streak
-            bonus stays 10.
+            <strong>Last play (Advance and Pro):</strong> its points count double, and so do losses in Pro.
           </li>
+          <li>A streak bonus is never doubled. It stays 10.</li>
         </ul>
       </section>
 
@@ -347,7 +353,10 @@ function ScoringTab() {
           </li>
           <li>
             <StreakBonusTag bonus={10} className="rounded-full leading-3.5" /> marks a streak bonus, already in the
-            score, and <DoublePointsTag /> marks the last play
+            score, and <DoublePointsTag reason="last-play" /> marks the last play
+          </li>
+          <li>
+            <PowerPlayBadge className="h-4 w-4 align-text-bottom" /> on the card marks a Power Play
           </li>
           <li>
             Header shows cumulative scores, <span className="text-sm">👑</span> for the leader

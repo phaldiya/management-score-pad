@@ -39,6 +39,7 @@ const AppStateSchema = z.object({
   cardSequence: z.array(z.number()),
   maxCardsPerPlayer: z.number(),
   totalGames: z.number(),
+  powerPlays: z.array(z.number()).default([]),
 });
 
 // Links shared before the compact format carry the whole state as deflated JSON. Keep them importable.

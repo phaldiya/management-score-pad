@@ -1,18 +1,18 @@
 import { useEffect } from 'react';
 
-import { getCumulativeScore } from '../../lib/scoreCalculation.ts';
+import { type DoubleReason, getCumulativeScore } from '../../lib/scoreCalculation.ts';
 import type { GameRound, Player } from '../../types/index.ts';
 import { CheckIcon, CrossIcon, PencilIcon, TrashIcon } from '../shared/Icons.tsx';
 import PlayerAvatar from '../shared/PlayerAvatar.tsx';
 import { Popup, PopupBody, PopupFooter, PopupHeader } from '../shared/Popup.tsx';
-import PlayCard from './PlayCard.tsx';
-import { DoublePointsTag, StreakBonusTag } from './ScoreTags.tsx';
+import PlayTitle from './PlayTitle.tsx';
+import { StreakBonusTag } from './ScoreTags.tsx';
 
 interface RoundDetailsPopupProps {
   round: GameRound;
   rounds: GameRound[];
   players: Player[];
-  isDouble: boolean;
+  doubleReason: DoubleReason | null;
   onClose: () => void;
   onEdit: () => void;
   onDelete?: () => void;
@@ -22,7 +22,7 @@ export default function RoundDetailsPopup({
   round,
   rounds,
   players,
-  isDouble,
+  doubleReason,
   onClose,
   onEdit,
   onDelete,
@@ -38,24 +38,22 @@ export default function RoundDetailsPopup({
   return (
     <Popup labelledBy="round-details-title" className="max-w-[min(28rem,calc(100vw-40px))]">
       <PopupHeader onClose={onClose}>
-        <div className="flex items-center gap-2.5">
-          <PlayCard cardCount={round.cardCount} trump={round.trump} size="xs" />
-          <h2 id="round-details-title" className="leading-tight">
-            <span className="block text-lg font-bold text-gray-900">Details</span>
-            <span className="block text-xs font-normal text-gray-500">
-              Play {round.gameNumber} &middot; {round.cardCount} {round.cardCount === 1 ? 'card' : 'cards'}
-              {isDouble && <DoublePointsTag className="ml-1.5" />}
-            </span>
-          </h2>
-        </div>
+        <PlayTitle
+          id="round-details-title"
+          title="Details"
+          gameNumber={round.gameNumber}
+          cardCount={round.cardCount}
+          trump={round.trump}
+          doubleReason={doubleReason}
+        />
         <button
           type="button"
           onClick={onEdit}
           aria-label={`Edit play ${round.gameNumber}`}
-          className="mr-2 ml-auto flex shrink-0 items-center gap-1.5 rounded-lg border border-gray-300 px-3 py-1 text-sm font-medium text-gray-700 hover:border-blue-400 hover:text-blue-600 dark:hover:text-blue-400"
+          className="mr-2 ml-auto flex shrink-0 items-center justify-center gap-1.5 rounded-lg border border-gray-300 px-2 py-1 text-sm font-medium text-gray-700 hover:border-blue-400 hover:text-blue-600 sm:px-3 dark:hover:text-blue-400"
         >
           <PencilIcon className="h-4 w-4" />
-          Edit
+          <span className="max-[359px]:hidden">Edit</span>
         </button>
       </PopupHeader>
 

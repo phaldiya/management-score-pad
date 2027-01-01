@@ -2,10 +2,14 @@ import { describe, expect, it } from 'vitest';
 
 import { completedRound, inProgressRound } from '../../tests/helpers/fixtures.ts';
 import type { GameMode, GameRound, PlayerRoundData } from '../types/index.ts';
-import { calculateScore, getCumulativeScore, scoreRounds } from './scoreCalculation.ts';
+import { calculateScore, getCumulativeScore, getDoubleReason, scoreRounds } from './scoreCalculation.ts';
+
+function scoreGame(rounds: GameRound[], gameMode: GameMode, totalGames: number, powerPlays: number[] = []) {
+  return scoreRounds(rounds, { gameMode, totalGames, powerPlays });
+}
 
 function scoreRound(playerData: PlayerRoundData[], mode: GameMode = 'classic'): PlayerRoundData[] {
-  return scoreRounds([{ ...completedRound, playerData }], mode, 33)[0].playerData;
+  return scoreGame([{ ...completedRound, playerData }], mode, 33)[0].playerData;
 }
 
 describe('scoreCalculation spec', () => {
@@ -252,14 +256,14 @@ describe('scoreRounds', () => {
   it.each<GameMode>(['advance', 'pro'])(
     'adds 10 from the third exact bid in a row on in %s, but not to a zero bid',
     (mode) => {
-      const rounds = scoreRounds(game([1, 1], [0, 0], [2, 2], [0, 0], [1, 1]), mode, LONG_GAME);
+      const rounds = scoreGame(game([1, 1], [0, 0], [2, 2], [0, 0], [1, 1]), mode, LONG_GAME);
       expect(scores(rounds)).toEqual([15, 10, 30, 10, 25]);
       expect(bonuses(rounds)).toEqual([undefined, undefined, 10, undefined, 10]);
     },
   );
 
   it('starts the count again after a miss', () => {
-    const rounds = scoreRounds(game([1, 1], [1, 1], [1, 2], [1, 1], [1, 1], [1, 1]), 'pro', LONG_GAME);
+    const rounds = scoreGame(game([1, 1], [1, 1], [1, 2], [1, 1], [1, 1], [1, 1]), 'pro', LONG_GAME);
     expect(scores(rounds)).toEqual([15, 15, -5, 15, 15, 25]);
   });
 
@@ -271,34 +275,60 @@ describe('scoreRounds', () => {
         { playerId: 'p2', bid: 1, result: i === 1 ? 0 : 1, score: null, isDealer: false },
       ],
     }));
-    expect(scoreRounds(rounds, 'pro', LONG_GAME)[2].playerData.map((pd) => pd.score)).toEqual([25, 15]);
+    expect(scoreGame(rounds, 'pro', LONG_GAME)[2].playerData.map((pd) => pd.score)).toEqual([25, 15]);
   });
 
   it('doubles the last play, wins and losses alike', () => {
-    expect(scores(scoreRounds(game([1, 2], [2, 2]), 'pro', 2))).toEqual([-5, 40]);
-    expect(scores(scoreRounds(game([1, 1], [2, 4]), 'pro', 2))).toEqual([15, -20]);
+    expect(scores(scoreGame(game([1, 2], [2, 2]), 'pro', 2))).toEqual([-5, 40]);
+    expect(scores(scoreGame(game([1, 1], [2, 4]), 'pro', 2))).toEqual([15, -20]);
   });
 
   it.each<[GameMode, number[]]>([
     ['classic', [20, 20, 0]],
     ['advance', [20, 20, 0]],
   ])('never charges for a miss in %s', (mode, expected) => {
-    expect(scores(scoreRounds(game([2, 2], [2, 2], [2, 4]), mode, 3))).toEqual(expected);
+    expect(scores(scoreGame(game([2, 2], [2, 2], [2, 4]), mode, 3))).toEqual(expected);
   });
 
   it('does not double a streak bonus on the last play', () => {
-    expect(scores(scoreRounds(game([1, 1], [1, 1], [1, 1]), 'pro', 3))).toEqual([15, 15, 40]);
+    expect(scores(scoreGame(game([1, 1], [1, 1], [1, 1]), 'pro', 3))).toEqual([15, 15, 40]);
+  });
+
+  it.each<[GameMode, number[]]>([
+    ['classic', [20, 20, 40, 20, 20]],
+    ['advance', [40, 20, 50, 30, 50]],
+    ['pro', [40, 40, 50, 30, 50]],
+  ])('doubles the Power Plays %s uses, without the streak bonus', (mode, expected) => {
+    const rounds = game([2, 2], [2, 2], [2, 2], [2, 2], [2, 2]);
+    expect(scores(scoreGame(rounds, mode, 5, [2, 0, 1]))).toEqual(expected);
+  });
+
+  it('doubles the penalty for missing a Power Play in pro', () => {
+    expect(scores(scoreGame(game([1, 3]), 'pro', LONG_GAME, [0]))).toEqual([-20]);
   });
 
   it('gives no bonuses in classic, even after switching from pro', () => {
-    const pro = scoreRounds(game([1, 1], [1, 1], [1, 1]), 'pro', 3);
-    const rounds = scoreRounds(pro, 'classic', 3);
+    const pro = scoreGame(game([1, 1], [1, 1], [1, 1]), 'pro', 3);
+    const rounds = scoreGame(pro, 'classic', 3);
     expect(scores(rounds)).toEqual([10, 10, 10]);
     expect(rounds[2].playerData[0]).not.toHaveProperty('bonus');
   });
 
   it('leaves a play that is still going unscored', () => {
-    const rounds = scoreRounds([completedRound, inProgressRound], 'pro', LONG_GAME);
+    const rounds = scoreGame([completedRound, inProgressRound], 'pro', LONG_GAME);
     expect(rounds[1]).toBe(inProgressRound);
+  });
+});
+
+describe('getDoubleReason', () => {
+  const reasons = (gameMode: GameMode) =>
+    [0, 1, 2, 3, 4].map((i) => getDoubleReason(i, { gameMode, totalGames: 5, powerPlays: [3, 0, 1] }));
+
+  it.each<[GameMode, ReturnType<typeof reasons>]>([
+    ['classic', [null, null, null, 'power-play', null]],
+    ['advance', ['power-play', null, null, 'power-play', 'last-play']],
+    ['pro', ['power-play', 'power-play', null, 'power-play', 'last-play']],
+  ])('says why plays count double in %s', (mode, expected) => {
+    expect(reasons(mode)).toEqual(expected);
   });
 });

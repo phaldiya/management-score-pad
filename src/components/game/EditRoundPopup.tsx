@@ -1,15 +1,17 @@
 import { type FormEvent, useState } from 'react';
 
 import { vibrateOnTap } from '../../lib/haptics.ts';
+import type { DoubleReason } from '../../lib/scoreCalculation.ts';
 import type { GameRound, Player, RoundPlay } from '../../types/index.ts';
 import PlayerAvatar from '../shared/PlayerAvatar.tsx';
 import { Popup, PopupBody, PopupFooter, PopupHeader } from '../shared/Popup.tsx';
-import PlayCard from './PlayCard.tsx';
+import PlayTitle from './PlayTitle.tsx';
 import Stepper from './Stepper.tsx';
 
 interface EditRoundPopupProps {
   round: GameRound;
   players: Player[];
+  doubleReason: DoubleReason | null;
   onSave: (plays: RoundPlay[]) => void;
   onClose: () => void;
 }
@@ -29,7 +31,7 @@ function TotalLine({ label, total, cardCount, error }: TotalLineProps) {
   );
 }
 
-export default function EditRoundPopup({ round, players, onSave, onClose }: EditRoundPopupProps) {
+export default function EditRoundPopup({ round, players, doubleReason, onSave, onClose }: EditRoundPopupProps) {
   const { cardCount } = round;
   const [plays, setPlays] = useState<RoundPlay[]>(() =>
     round.playerData.map(({ playerId, bid, result }) => ({ playerId, bid, result: result ?? 0 })),
@@ -56,15 +58,14 @@ export default function EditRoundPopup({ round, players, onSave, onClose }: Edit
       className="short:max-w-[min(40rem,calc(100vw-40px))] max-w-[min(32rem,calc(100vw-40px))]"
     >
       <PopupHeader onClose={onClose} closeTooltip="Close (Esc)">
-        <div className="flex items-center gap-2.5">
-          <PlayCard cardCount={cardCount} trump={round.trump} size="xs" />
-          <h2 id="edit-round-title" className="leading-tight">
-            <span className="block text-lg font-bold text-gray-900">Edit Play</span>
-            <span className="block text-xs font-normal text-gray-500">
-              Play {round.gameNumber} &middot; {cardCount} {cardCount === 1 ? 'card' : 'cards'}
-            </span>
-          </h2>
-        </div>
+        <PlayTitle
+          id="edit-round-title"
+          title="Edit Play"
+          gameNumber={round.gameNumber}
+          cardCount={cardCount}
+          trump={round.trump}
+          doubleReason={doubleReason}
+        />
       </PopupHeader>
 
       <form onSubmit={handleSubmit} className="flex min-h-0 flex-col">

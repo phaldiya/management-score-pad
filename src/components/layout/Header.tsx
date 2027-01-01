@@ -71,12 +71,12 @@ export default function Header() {
 
   const exportPdf = useCallback(async () => {
     try {
-      await exportScoreboardPdf(state.players, state.rounds, currentMode);
+      await exportScoreboardPdf(state, currentMode.label);
     } catch {
       closeAllPopups();
       setShowPdfError(true);
     }
-  }, [state.players, state.rounds, currentMode, closeAllPopups]);
+  }, [state, currentMode, closeAllPopups]);
 
   const handleRematchFromHistory = useCallback(
     (players: { name: string; avatar: string }[]) => {

@@ -45,6 +45,7 @@ const mockState: AppState = {
   ],
   maxCardsPerPlayer: 17,
   totalGames: 33,
+  powerPlays: [],
 };
 
 describe('transfer', () => {
@@ -107,6 +108,19 @@ describe('transfer', () => {
     it('still opens links shared before the compact format', async () => {
       const decoded = await decompressState(`${legacyEncode({ v: 1, state: mockState }, true)}.`);
       expect(decoded).toEqual(mockState);
+    });
+
+    it('still opens links shared before Power Plays, and keeps making them for games without one', async () => {
+      const shared =
+        'IPyuMHl1HSpawyH4dLzpLXA0FsaWNlAOxN7o6OjmdObKyshiAITexAHY3Jvb2RsZXM6c2VlZDIAQ2hhcmxpZQDuDS8MrYguTodObKyshmAAwoElAwO5m';
+      expect(await decompressState(`${shared}.`)).toEqual(mockState);
+      expect(compressState(mockState)).toBe(shared);
+    });
+
+    it('opens an old-format link from before Power Plays without any', async () => {
+      const { powerPlays: _omitted, ...olderState } = mockState;
+      const decoded = await decompressState(legacyEncode({ v: 1, state: olderState }));
+      expect(decoded.powerPlays).toEqual([]);
     });
 
     it('rejects a link that was cut off, wherever the cut is', async () => {

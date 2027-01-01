@@ -19,6 +19,9 @@ import { scoreRounds } from './scoreCalculation.ts';
  * the avatar categories and the avatars in each category are stored by position, so only ever append to them.
  */
 const COMPACT_VERSION = 2;
+// The same layout followed by the Power Plays. Games from before Power Plays still use version 2.
+const POWER_PLAY_VERSION = 3;
+const POWER_PLAY_COUNT_BITS = 2;
 const VERSION_BITS = 4;
 
 const GAME_MODES: GameMode[] = ['classic', 'advance', 'pro'];
@@ -90,14 +93,14 @@ function checksum(bytes: Uint8Array): number {
 }
 
 export function isCompactGame(bytes: Uint8Array): boolean {
-  return bytes[0] >> (8 - VERSION_BITS) === COMPACT_VERSION;
+  return [COMPACT_VERSION, POWER_PLAY_VERSION].includes(bytes[0] >> (8 - VERSION_BITS));
 }
 
 export function encodeCompactGame(state: AppState): Uint8Array {
-  const { players, rounds } = state;
+  const { players, rounds, powerPlays } = state;
   const writer = new BitWriter();
 
-  writer.write(COMPACT_VERSION, VERSION_BITS);
+  writer.write(powerPlays.length > 0 ? POWER_PLAY_VERSION : COMPACT_VERSION, VERSION_BITS);
   writer.write(GAME_MODES.indexOf(state.gameMode), MODE_BITS);
   writeGameId(writer, state.gameId ?? '');
 
@@ -125,6 +128,11 @@ export function encodeCompactGame(state: AppState): Uint8Array {
     }
   });
 
+  if (powerPlays.length > 0) {
+    writer.write(powerPlays.length, POWER_PLAY_COUNT_BITS);
+    for (const gameIndex of powerPlays) writer.write(gameIndex, COUNT_BITS);
+  }
+
   const body = writer.toBytes();
   const sum = checksum(body);
   return new Uint8Array([...body, sum >> 8, sum & 0xff]);
@@ -136,7 +144,7 @@ export function decodeCompactGame(bytes: Uint8Array): AppState {
   if (checksum(body) !== ((high << 8) | low)) throw new Error('Game data is incomplete or corrupted');
 
   const reader = new BitReader(body);
-  reader.read(VERSION_BITS);
+  const hasPowerPlays = reader.read(VERSION_BITS) === POWER_PLAY_VERSION;
   const gameMode = GAME_MODES[reader.read(MODE_BITS)];
   if (!gameMode) throw new Error('Unknown game mode');
   const gameId = readGameId(reader);
@@ -183,15 +191,20 @@ export function decodeCompactGame(bytes: Uint8Array): AppState {
     };
   });
 
+  const powerPlays = hasPowerPlays
+    ? Array.from({ length: reader.read(POWER_PLAY_COUNT_BITS) }, () => reader.read(COUNT_BITS))
+    : [];
+
   return {
     gameId,
     gamePhase: 'playing',
     gameMode,
     players,
-    rounds: scoreRounds(rounds, gameMode, totalGames),
+    rounds: scoreRounds(rounds, { gameMode, totalGames, powerPlays }),
     currentRoundIndex: rounds.length - 1,
     cardSequence,
     maxCardsPerPlayer,
     totalGames,
+    powerPlays,
   };
 }

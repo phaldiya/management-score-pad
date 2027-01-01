@@ -4,7 +4,7 @@ import { Navigate } from 'react-router';
 import { useAppContext } from '../../context/AppContext.tsx';
 import { getTrumpForGame } from '../../lib/gameLogic.ts';
 import { vibrateOnSuccess } from '../../lib/haptics.ts';
-import { countsDouble } from '../../lib/scoreCalculation.ts';
+import { getDoubleReason } from '../../lib/scoreCalculation.ts';
 import { keepScreenAwake } from '../../lib/wakeLock.ts';
 import { SuitIcon } from '../shared/Icons.tsx';
 import { Popup, PopupBody, PopupFooter, PopupHeader } from '../shared/Popup.tsx';
@@ -96,7 +96,6 @@ export default function GamePage() {
   const nextCardCount = cardSequence[nextGameIndex] ?? 0;
   const nextTrump = getTrumpForGame(nextGameIndex);
   const dealerId = players[nextGameIndex % players.length].id;
-  const isDouble = (gameIndex: number) => countsDouble(gameIndex, totalGames, state.gameMode);
   const activeGameIndex = currentRound?.phase === 'in_progress' ? currentRoundIndex : nextGameIndex;
 
   return (
@@ -120,7 +119,7 @@ export default function GamePage() {
           nextGameIndex={nextGameIndex}
           completedCount={completedCount}
           totalGames={totalGames}
-          isDouble={isDouble(activeGameIndex)}
+          doubleReason={getDoubleReason(activeGameIndex, state)}
         />
         <NextGameButton
           currentRound={currentRound}
@@ -137,7 +136,7 @@ export default function GamePage() {
         <PlayFormPopup
           mode="bid"
           players={players}
-          isDouble={isDouble(nextGameIndex)}
+          doubleReason={getDoubleReason(nextGameIndex, state)}
           cardCount={nextCardCount}
           trump={nextTrump}
           gameNumber={nextGameIndex + 1}
@@ -154,7 +153,7 @@ export default function GamePage() {
         <PlayFormPopup
           mode="result"
           players={players}
-          isDouble={isDouble(currentRoundIndex)}
+          doubleReason={getDoubleReason(currentRoundIndex, state)}
           round={currentRound}
           onSubmit={(results) => {
             dispatch({ type: 'COMPLETE_ROUND', results });
@@ -169,7 +168,7 @@ export default function GamePage() {
         <PlayFormPopup
           mode="details"
           players={players}
-          isDouble={isDouble(currentRoundIndex)}
+          doubleReason={getDoubleReason(currentRoundIndex, state)}
           round={currentRound}
           onClose={() => setPopup('none')}
           onEditBids={(bids) => {
@@ -233,7 +232,7 @@ export default function GamePage() {
           round={rounds[selectedRoundIndex]}
           rounds={rounds}
           players={players}
-          isDouble={isDouble(selectedRoundIndex)}
+          doubleReason={getDoubleReason(selectedRoundIndex, state)}
           onClose={() => setPopup('none')}
           onEdit={() => setPopup('edit-round')}
           onDelete={rounds[selectedRoundIndex] === lastCompletedRound ? () => setPopup('undo') : undefined}
@@ -244,6 +243,7 @@ export default function GamePage() {
         <EditRoundPopup
           round={rounds[selectedRoundIndex]}
           players={players}
+          doubleReason={getDoubleReason(selectedRoundIndex, state)}
           onSave={(plays) => {
             dispatch({ type: 'EDIT_ROUND', roundIndex: selectedRoundIndex, plays });
             setPopup('none');

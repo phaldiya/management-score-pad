@@ -1,10 +1,19 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { completedRound, testPlayers } from '../../tests/helpers/fixtures.ts';
 import { applyActions, createTestState } from '../../tests/helpers/testReducer.ts';
 import { getCumulativeScore } from '../lib/scoreCalculation.ts';
 import type { AppState, GameMode } from '../types/index.ts';
 import { appReducer, initialState } from './AppContext.tsx';
+
+// Power Plays are picked at random. This puts them at the end of the game, past the plays these tests score.
+beforeEach(() => {
+  vi.spyOn(Math, 'random').mockReturnValue(0.999);
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 describe('reducer spec', () => {
   it('unknown action type returns state unchanged', () => {
@@ -1305,5 +1314,42 @@ describe('EDIT_ROUND', () => {
     const state = applyActions(startGame(), play([5, 5, 5], [5, 5, 7]));
     appReducer(state, { type: 'EDIT_ROUND', roundIndex: 0, plays: plays([5, 5, 7], [5, 5, 7]) });
     expect(readHistory()).toEqual([]);
+  });
+});
+
+describe('Power Plays', () => {
+  const start = (gameMode: GameMode) =>
+    applyActions(createTestState({ gameMode }), [
+      { type: 'SET_PLAYERS', players: testPlayers },
+      { type: 'START_GAME' },
+    ]);
+  const bids = testPlayers.map((p) => ({ playerId: p.id, bid: 2 }));
+  const results = testPlayers.map((p) => ({ playerId: p.id, result: 2 }));
+  const firstScore = (state: AppState) => state.rounds[0].playerData[0].score;
+
+  it('are picked when a game starts, and again for a rematch', () => {
+    const game = start('classic');
+    expect(game.powerPlays).toEqual([31, 30, 29]);
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    expect(appReducer(game, { type: 'START_GAME' }).powerPlays).toEqual([24, 0, 1]);
+  });
+
+  it('stay the same when the mode changes, which only changes how many count', () => {
+    const played = applyActions({ ...start('classic'), powerPlays: [31, 0, 1] }, [
+      { type: 'START_ROUND', bids, dealerId: 'p1' },
+      { type: 'COMPLETE_ROUND', results },
+    ]);
+    expect(firstScore(played)).toBe(20);
+
+    const advance = appReducer(played, { type: 'SET_GAME_MODE', mode: 'advance' });
+    expect(firstScore(advance)).toBe(40);
+    expect(advance.powerPlays).toEqual(played.powerPlays);
+    expect(firstScore(appReducer(advance, { type: 'SET_GAME_MODE', mode: 'classic' }))).toBe(20);
+  });
+
+  it('are never added to a game saved before they existed', () => {
+    const { powerPlays: _omitted, ...older } = start('pro');
+    const state = appReducer(createTestState(), { type: 'LOAD_STATE', state: older as AppState });
+    expect(state.powerPlays).toEqual([]);
   });
 });

@@ -1,7 +1,7 @@
-import type { GameMode, GameRound, Player, Suit } from '../types/index.ts';
-import { isSuitRed, SUIT_SYMBOLS } from './gameLogic.ts';
+import type { AppState, GameRound, Player, ScoringGame, Suit } from '../types/index.ts';
+import { isSuitRed, POWER_PLAY_PATH, SUIT_SYMBOLS } from './gameLogic.ts';
 import { createImagePdf } from './imagePdf.ts';
-import { getCumulativeScore } from './scoreCalculation.ts';
+import { getCumulativeScore, getDoubleReason } from './scoreCalculation.ts';
 import { shareOrDownload, todayForFileName } from './shareFile.ts';
 
 interface ScoreCell {
@@ -13,10 +13,10 @@ interface ScoreCell {
 
 interface ScoreTable {
   players: { name: string; total: number; isLeader: boolean }[];
-  plays: { cardCount: number; trump: Suit; cells: (ScoreCell | null)[] }[];
+  plays: { cardCount: number; trump: Suit; isPowerPlay: boolean; cells: (ScoreCell | null)[] }[];
 }
 
-export function buildScoreTable(players: Player[], rounds: GameRound[]): ScoreTable {
+export function buildScoreTable(players: Player[], rounds: GameRound[], game: ScoringGame): ScoreTable {
   const lastCompleted = rounds.findLastIndex((round) => round.phase === 'completed');
   const totals = players.map((player) => getCumulativeScore(rounds, player.id, lastCompleted));
   const topScore = Math.max(...totals);
@@ -27,9 +27,10 @@ export function buildScoreTable(players: Player[], rounds: GameRound[]): ScoreTa
       total: totals[i],
       isLeader: topScore > 0 && totals[i] === topScore,
     })),
-    plays: rounds.map(({ cardCount, trump, phase, playerData }) => ({
+    plays: rounds.map(({ gameIndex, cardCount, trump, phase, playerData }) => ({
       cardCount,
       trump,
+      isPowerPlay: getDoubleReason(gameIndex, game) === 'power-play',
       cells: players.map((player) => {
         const data = playerData.find((d) => d.playerId === player.id);
         if (!data) return null;
@@ -97,6 +98,15 @@ function drawScoreTable(
     ctx.strokeRect(x, y, width, height);
   };
 
+  const bolt = (x: number, y: number, size: number) => {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(size / 24, size / 24);
+    ctx.fillStyle = '#d97706';
+    ctx.fill(new Path2D(POWER_PLAY_PATH));
+    ctx.restore();
+  };
+
   ctx.textBaseline = 'middle';
   ctx.strokeStyle = '#d1d5db';
   ctx.lineWidth = 0.75;
@@ -127,17 +137,18 @@ function drawScoreTable(
   const firstRow = top + NAMES_HEIGHT;
   const spaceForRows = page.height - firstRow - FOOTER_HEIGHT - MARGIN;
   const rowHeight = Math.min(MAX_ROW_HEIGHT, spaceForRows / table.plays.length);
-  table.plays.forEach(({ cardCount, trump, cells }, row) => {
+  table.plays.forEach(({ cardCount, trump, isPowerPlay, cells }, row) => {
     const y = firstRow + row * rowHeight;
     const middle = y + rowHeight / 2;
     box(MARGIN, y, PLAY_COLUMN_WIDTH, rowHeight, '#ffffff');
-    text(String(cardCount), MARGIN + 20, middle, { size: 11, color: '#111827', bold: true, align: 'right' });
+    text(String(cardCount), MARGIN + 18, middle, { size: 11, color: '#111827', bold: true, align: 'right' });
     // The variation selector keeps phones from swapping the suit for an emoji.
-    text(`${SUIT_SYMBOLS[trump]}\uFE0E`, MARGIN + 24, middle, {
+    text(`${SUIT_SYMBOLS[trump]}\uFE0E`, MARGIN + 21, middle, {
       size: 12,
       color: isSuitRed(trump) ? '#dc2626' : '#111827',
       align: 'left',
     });
+    if (isPowerPlay) bolt(MARGIN + 32, middle - 5, 10);
 
     cells.forEach((cell, i) => {
       const x = columnStart(i);
@@ -169,11 +180,8 @@ function toJpeg(canvas: HTMLCanvasElement): Promise<Blob> {
   });
 }
 
-export async function exportScoreboardPdf(
-  players: Player[],
-  rounds: GameRound[],
-  mode: { value: GameMode; label: string },
-) {
+export async function exportScoreboardPdf(state: AppState, modeLabel: string) {
+  const { players, rounds } = state;
   const isUpright = players.length <= MAX_PLAYERS_UPRIGHT;
   const page: PageSize = isUpright
     ? { width: PAGE.short, height: PAGE.long }
@@ -186,12 +194,16 @@ export async function exportScoreboardPdf(
   if (!ctx) throw new Error('Drawing is not available');
   ctx.scale(PIXELS_PER_POINT, PIXELS_PER_POINT);
 
+  const table = buildScoreTable(players, rounds, state);
   const legend = ['Each box shows the score, then bid / won. D marks the dealer.'];
-  if (mode.value !== 'classic') {
+  if (table.plays.some((play) => play.isPowerPlay)) {
+    legend.push('A lightning bolt marks a Power Play, which counts double.');
+  }
+  if (state.gameMode !== 'classic') {
     legend.push('Bids of 1 or more score 10 extra from the 3rd exact bid in a row, and the last play counts double.');
   }
   const date = new Date().toLocaleDateString(undefined, { dateStyle: 'medium' });
-  drawScoreTable(ctx, buildScoreTable(players, rounds), `${mode.label} scoring · Saved ${date}`, legend, page);
+  drawScoreTable(ctx, table, `${modeLabel} scoring · Saved ${date}`, legend, page);
 
   const jpeg = new Uint8Array(await (await toJpeg(canvas)).arrayBuffer());
   const pdf = createImagePdf(
