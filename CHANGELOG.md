@@ -1,3 +1,9 @@
+# [1.25.0](https://github.com/phaldiya/management-score-pad/compare/v1.24.0...v1.25.0) (2027-01-01)
+
+### Features
+
+* **game-mode:** lock modes that would change a started play's double ([57d72f6](https://github.com/phaldiya/management-score-pad/commit/57d72f6b72fb63b59b5960743cfe04b8b283e1b7))
+
 # [1.24.0](https://github.com/phaldiya/management-score-pad/compare/v1.23.0...v1.24.0) (2027-01-01)
 
 ### Features
