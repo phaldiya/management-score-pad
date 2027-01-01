@@ -21,7 +21,7 @@ export function GameModeSwitchPopup({ onClose }: GameModeSwitchPopupProps) {
   };
 
   return (
-    <Popup labelledBy="mode-switch-title" className="max-w-[min(24rem,calc(100vw-40px))]">
+    <Popup labelledBy="mode-switch-title" className="max-w-[min(24rem,calc(100vw-40px))] sm:max-w-lg">
       <PopupHeader onClose={onClose}>
         <h2 id="mode-switch-title" className="font-bold text-gray-900">
           Switch Game Mode
