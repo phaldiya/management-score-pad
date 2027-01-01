@@ -237,7 +237,7 @@ function ScoringTab() {
                 </th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className="divide-y divide-gray-300 border-b border-gray-300">
               <tr className="bg-green-50">
                 <td className="py-1.5 pr-2 text-gray-700">Bid met (bid &gt; 0)</td>
                 <td className="border-l border-gray-200 py-1.5 pr-2 pl-2 text-gray-700">bid &times; 10</td>
