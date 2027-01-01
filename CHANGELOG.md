@@ -1,3 +1,11 @@
+# [1.23.0](https://github.com/phaldiya/management-score-pad/compare/v1.22.0...v1.23.0) (2027-01-01)
+
+### Features
+
+* **scoreboard:** explain how each score was worked out ([8534eab](https://github.com/phaldiya/management-score-pad/commit/8534eab8234024bbec959fbd182a4b934f60c252))
+* **scoring:** add random Power Plays that count double ([2f86cfc](https://github.com/phaldiya/management-score-pad/commit/2f86cfcad7b7edde6c89329c9b22b7ce91b8b5a8))
+* **scoring:** add streaks to Advance and stop paying them on zero bids ([a30292a](https://github.com/phaldiya/management-score-pad/commit/a30292a14daddaac4fc0ff6af70174d50ac9639a))
+
 # [1.22.0](https://github.com/phaldiya/management-score-pad/compare/v1.21.1...v1.22.0) (2026-12-31)
 
 ### Bug Fixes
