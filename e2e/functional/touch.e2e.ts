@@ -152,6 +152,23 @@ test.describe('on a phone', () => {
     await expect(page.getByRole('button', { name: 'Start First Play' })).toBeVisible();
   });
 
+  test('tapping a score explains it, until the next tap', async ({ page }) => {
+    await startGame(page);
+    await playFirstRound(page);
+    const tooltip = page.getByRole('tooltip');
+    const score = page.locator('tbody tr').first().locator('td').nth(1);
+
+    await score.tap();
+    await expect(tooltip).toContainText(/Bid 0, won 0.*Exact zero bid\s*10/s);
+    await score.tap();
+    await expect(tooltip).toHaveCount(0);
+
+    await score.tap();
+    await expect(tooltip).toBeVisible();
+    await page.getByText('Insights').tap();
+    await expect(tooltip).toHaveCount(0);
+  });
+
   test('keeps the screen awake during a game and lets go afterwards', async ({ page }) => {
     await page.addInitScript(() => {
       const held = { count: 0 };

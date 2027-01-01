@@ -72,6 +72,7 @@ const Scoreboard = forwardRef<HTMLTableElement, ScoreboardProps>(function Scoreb
               round={round}
               players={players}
               leaderIds={leaderIds}
+              gameMode={state.gameMode}
               doubleReason={getDoubleReason(round.gameIndex, state)}
               onPlayCardClick={
                 round.phase === 'in_progress'

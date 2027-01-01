@@ -35,6 +35,7 @@ An exact zero keeps a streak going without earning the bonus, and the bonus itse
 - Bid entry with validation (total bids cannot equal card count)
 - Result entry with validation (total results must equal card count)
 - Automatic score calculation and cumulative standings
+- Hover over or tap any score to see how it was worked out
 - Classic, Advance and Pro scoring modes, switchable at any time from the header
 - Random Power Plays ⚡ that count double for everyone, announced just before the bids
 - Advance and Pro add streak bonuses and a last play that counts double, and Pro adds penalties for missed bids

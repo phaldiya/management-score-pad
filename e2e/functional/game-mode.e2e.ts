@@ -251,6 +251,11 @@ test.describe('Game Mode', () => {
     await expect(page.getByRole('button', { name: 'View play 1 details, Power Play' })).toBeVisible();
     await expect(page.getByText('Power Play counts double')).toHaveCount(0);
 
+    await firstCell.hover();
+    await expect(page.getByRole('tooltip')).toContainText(/Bid 2, won 2.*10 \+ 5 × 2\s*20.*Power Play\s*× 2.*Score\s*40/s);
+    await page.getByRole('button', { name: 'Menu', exact: true }).hover();
+    await expect(page.getByRole('tooltip')).toHaveCount(0);
+
     await page.reload();
     await page.getByRole('button', { name: 'Restore Game' }).click();
     await expect(firstCell).toContainText('40');

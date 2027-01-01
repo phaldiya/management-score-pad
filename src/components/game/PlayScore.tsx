@@ -1,8 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 
-import type { PlayerRoundData, RoundPhase } from '../../types/index.ts';
+import type { DoubleReason } from '../../lib/scoreCalculation.ts';
+import { explainScore } from '../../lib/scoreExplanation.ts';
+import type { GameMode, PlayerRoundData, RoundPhase } from '../../types/index.ts';
 import AnimatedNumber from '../shared/AnimatedNumber.tsx';
 import { CheckIcon, CrossIcon } from '../shared/Icons.tsx';
+import { Tooltip } from '../shared/Tooltip.tsx';
+import ScoreBreakdown from './ScoreBreakdown.tsx';
 import { StreakBonusTag } from './ScoreTags.tsx';
 
 const CONFETTI_COLORS = ['#f59e0b', '#ef4444', '#3b82f6', '#22c55e', '#a855f7', '#ec4899'];
@@ -47,10 +51,12 @@ function MiniConfetti() {
 interface PlayScoreProps {
   playerData: PlayerRoundData;
   phase: RoundPhase;
+  gameMode: GameMode;
+  doubleReason: DoubleReason | null;
   isLeader?: boolean;
 }
 
-export default function PlayScore({ playerData, phase, isLeader = false }: PlayScoreProps) {
+export default function PlayScore({ playerData, phase, gameMode, doubleReason, isLeader = false }: PlayScoreProps) {
   const { bid, result, score, bonus, isDealer } = playerData;
   const prevPhaseRef = useRef(phase);
 
@@ -90,42 +96,59 @@ export default function PlayScore({ playerData, phase, isLeader = false }: PlayS
   }
 
   const resultDisplay = phase === 'completed' ? result : '-';
+  const steps = explainScore(playerData, gameMode, doubleReason);
+
+  const scoreAndBid = (
+    <div className="flex h-full w-full flex-col items-center justify-center">
+      <div
+        className={`inline-flex items-center text-lg leading-tight font-bold ${phase === 'completed' ? (made ? 'text-green-700 dark:text-green-400' : 'text-red-600 dark:text-red-400') : 'text-gray-900'}`}
+      >
+        {/* Shape cue so made/missed does not rely on color alone (WCAG 1.4.1). */}
+        {phase === 'completed' &&
+          (made ? (
+            <CheckIcon className="mr-0.5 h-3.5 w-3.5 shrink-0" />
+          ) : (
+            <CrossIcon className="mr-0.5 h-3.5 w-3.5 shrink-0" />
+          ))}
+        {phase === 'completed' ? animateScore ? <AnimatedNumber value={score ?? 0} /> : score : '-'}
+        {isDealer && (
+          <img
+            src={`${import.meta.env.BASE_URL}dealer.png`}
+            alt="Dealer"
+            className="absolute top-0.5 right-0.5 h-3 w-3 sm:static sm:ml-0.5 sm:self-start"
+          />
+        )}
+      </div>
+      <div className="mt-1.5 flex items-center gap-0.5 text-xs leading-tight sm:gap-1">
+        <span className="rounded-full bg-blue-100 px-1 py-0.5 font-medium text-blue-700 sm:px-1.5 dark:text-blue-300">
+          {bid}
+        </span>
+        <span className="text-gray-300">/</span>
+        <span className="rounded-full bg-emerald-100 px-1 py-0.5 font-medium text-emerald-700 sm:px-1.5 dark:text-emerald-300">
+          {resultDisplay}
+        </span>
+      </div>
+    </div>
+  );
+
   return (
     <td
       className={`relative h-16 border border-gray-200 px-0.5 py-1 sm:px-2 ${bgColor} ${showCellHighlight ? 'animate-cell-highlight' : ''}`}
     >
       {showConfetti && <MiniConfetti />}
       {bonus && <StreakBonusTag bonus={bonus} className="absolute top-0 left-0 rounded-br-md leading-3" />}
-      <div className="flex h-full flex-col items-center justify-center">
-        <div
-          className={`inline-flex items-center text-lg leading-tight font-bold ${phase === 'completed' ? (made ? 'text-green-700 dark:text-green-400' : 'text-red-600 dark:text-red-400') : 'text-gray-900'}`}
+      {steps ? (
+        <Tooltip
+          block
+          showOnTap
+          className="h-full cursor-help"
+          text={<ScoreBreakdown playerData={playerData} steps={steps} />}
         >
-          {/* Shape cue so made/missed does not rely on color alone (WCAG 1.4.1). */}
-          {phase === 'completed' &&
-            (made ? (
-              <CheckIcon className="mr-0.5 h-3.5 w-3.5 shrink-0" />
-            ) : (
-              <CrossIcon className="mr-0.5 h-3.5 w-3.5 shrink-0" />
-            ))}
-          {phase === 'completed' ? animateScore ? <AnimatedNumber value={score ?? 0} /> : score : '-'}
-          {isDealer && (
-            <img
-              src={`${import.meta.env.BASE_URL}dealer.png`}
-              alt="Dealer"
-              className="absolute top-0.5 right-0.5 h-3 w-3 sm:static sm:ml-0.5 sm:self-start"
-            />
-          )}
-        </div>
-        <div className="mt-1.5 flex items-center gap-0.5 text-xs leading-tight sm:gap-1">
-          <span className="rounded-full bg-blue-100 px-1 py-0.5 font-medium text-blue-700 sm:px-1.5 dark:text-blue-300">
-            {bid}
-          </span>
-          <span className="text-gray-300">/</span>
-          <span className="rounded-full bg-emerald-100 px-1 py-0.5 font-medium text-emerald-700 sm:px-1.5 dark:text-emerald-300">
-            {resultDisplay}
-          </span>
-        </div>
-      </div>
+          {scoreAndBid}
+        </Tooltip>
+      ) : (
+        scoreAndBid
+      )}
     </td>
   );
 }

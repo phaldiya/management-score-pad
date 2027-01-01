@@ -1,7 +1,7 @@
 import { forwardRef } from 'react';
 
 import type { DoubleReason } from '../../lib/scoreCalculation.ts';
-import type { GameRound, Player } from '../../types/index.ts';
+import type { GameMode, GameRound, Player } from '../../types/index.ts';
 import { TrashIcon } from '../shared/Icons.tsx';
 import { Tooltip } from '../shared/Tooltip.tsx';
 import PlayCard from './PlayCard.tsx';
@@ -12,13 +12,14 @@ interface ScoreboardRowProps {
   round: GameRound;
   players: Player[];
   leaderIds?: Set<string>;
-  doubleReason?: DoubleReason | null;
+  gameMode: GameMode;
+  doubleReason: DoubleReason | null;
   onPlayCardClick?: () => void;
   onUndo?: () => void;
 }
 
 const ScoreboardRow = forwardRef<HTMLTableRowElement, ScoreboardRowProps>(function ScoreboardRow(
-  { round, players, leaderIds, doubleReason, onPlayCardClick, onUndo },
+  { round, players, leaderIds, gameMode, doubleReason, onPlayCardClick, onUndo },
   ref,
 ) {
   const isPowerPlay = doubleReason === 'power-play';
@@ -95,7 +96,16 @@ const ScoreboardRow = forwardRef<HTMLTableRowElement, ScoreboardRowProps>(functi
       {players.map((player) => {
         const pd = round.playerData.find((d) => d.playerId === player.id);
         if (!pd) return <td key={player.id} className="border border-gray-200" />;
-        return <PlayScore key={player.id} playerData={pd} phase={round.phase} isLeader={leaderIds?.has(player.id)} />;
+        return (
+          <PlayScore
+            key={player.id}
+            playerData={pd}
+            phase={round.phase}
+            gameMode={gameMode}
+            doubleReason={doubleReason}
+            isLeader={leaderIds?.has(player.id)}
+          />
+        );
       })}
     </tr>
   );

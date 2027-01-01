@@ -95,7 +95,7 @@ When a game starts, the app picks random plays that count double for everyone.
 
 ## Reading the Scoreboard
 
-- Large number = **score** for that round
+- Large number = **score** for that round. Hover over it, or tap it on a touch screen, to see how it was worked out
 - Small colored badges: blue = bid, green = result
 - Green cell background = bid met, red cell = missed
 - **+10** tag = streak bonus, already in the score (Advance and Pro)

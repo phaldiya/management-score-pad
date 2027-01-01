@@ -340,7 +340,8 @@ function ScoringTab() {
         <h3 className="mb-1 font-semibold text-gray-900">Reading the Scoreboard</h3>
         <ul className="list-disc space-y-1 pl-4 text-gray-600">
           <li>
-            Large number = <strong>score</strong> for that round
+            Large number = <strong>score</strong> for that round. Hover over it, or tap it on a touch screen, to see how
+            it was worked out
           </li>
           <li>
             Small colored badges:{' '}
