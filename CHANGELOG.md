@@ -1,3 +1,9 @@
+# [1.24.0](https://github.com/phaldiya/management-score-pad/compare/v1.23.0...v1.24.0) (2027-01-01)
+
+### Features
+
+* **scoring:** count the last play double in Classic too ([bea0e0a](https://github.com/phaldiya/management-score-pad/commit/bea0e0a865ef6353056bbb008c0f0867d019f80d))
+
 # [1.23.0](https://github.com/phaldiya/management-score-pad/compare/v1.22.0...v1.23.0) (2027-01-01)
 
 ### Features
